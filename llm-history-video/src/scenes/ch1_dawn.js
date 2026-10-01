@@ -398,7 +398,7 @@
       }
     });
     board(x - 170, GROUND - 610, 520, 170, [[S.s18, 30, '#3A2210', 'mono', 44, 500], [S.g1, 54, '#1B1210', 'en', 104, 900], [S.g1L, 28, '#3A2210', 'cn', 146, 700]], { kind: 'paper', k: seg(t, b - .1, b + .2) });
-    seal('OpenAI', x + 400, GROUND - 560, 56, t, b + BEAT, drawOpenAI); seal('Google', x + 520, GROUND - 520, 50, t, b + BEAT * 1.5);
+    seal('OpenAI', x + 400, GROUND - 560, 56, t, b + BEAT, drawOpenAI); seal('Google', x + 520, GROUND - 520, 50, t, b + BEAT * 1.5, logo('google'));
   }
   // ---------- 2019: GPT-2, the unicorn story, then the glass ----------
   function gpt2(t, x, k) {
@@ -547,7 +547,7 @@
       text(S.tfS, W / 2, 272, { font: 'mono', w: 500, size: 24, col: '#FFF1D0', align: 'center', track: 6, alpha: seg(t, bar(4, 1.67), bar(4, 1.67) + .3) * out4 });
       text(S.tfL, W / 2, 330, { font: 'cn', w: 700, size: 34, col: '#FFE6B0', align: 'center', alpha: seg(t, bar(5), bar(5) + .3) * out4, glow: .3 });
     }
-    if (t > b4 && t < bar(6, 2)) seal('Google', 1740, 160, 66, t, bar(4, 2.22));
+    if (t > b4 && t < bar(6, 2)) seal('Google', 1740, 160, 66, t, bar(4, 2.22), logo('google'));
     const b12 = bar(12), out12 = 1 - seg(t, bar(13, 3), bar(14) - .1);
     if (t > b12 && out12 > 0) {
       X.save(); X.globalAlpha = out12;

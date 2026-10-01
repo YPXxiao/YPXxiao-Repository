@@ -66,7 +66,11 @@ function person(x, y, h, o = {}) {
   const hx = x + 2 * s * f, hy = sh - 15 * s;
   shape(ell(hx, hy, 14 * s, 15 * s, 16), key + 'h', { fill: skin, ink: inkc, lw: Math.max(1, 1.5 * s), wob: .5 * s });
   shape(ell(hx - 2 * s * f, hy - 8 * s, 13 * s, 8 * s, 14), key + 'hr', { fill: o.hair || '#2C2220', edge: 0, wob: .5 * s });
-  if (o.rim) ink([[hx + 12 * s * f, hy - 6 * s], [hx + 14 * s * f, hy + 6 * s], [x + 15 * s * f, sh + 10 * s], [x + 15 * s * f, hip]], 2.5 * s, o.rim, key + 'rim', { emit: o.rim });
+  if (o.rim) for (const [c, a] of [[X, .7], [EM, .45]]) {             // rim light: a thin edge along the back of the head and the side of the body
+    c.save(); c.strokeStyle = rgba(o.rim, a); c.lineWidth = Math.max(1, 1.3 * s); c.lineCap = 'round'; c.beginPath();
+    if (f > 0) c.ellipse(hx, hy, 14 * s, 15 * s, 0, -1.25, .55); else c.ellipse(hx, hy, 14 * s, 15 * s, 0, Math.PI - .55, Math.PI + 1.25);
+    c.moveTo(x + 15 * s * f, sh + 11 * s); c.lineTo(x + 15 * s * f, hip - 2 * s); c.stroke(); c.restore();
+  }
   if (s > .45 && !o.back) for (const d of [-1, 1]) { X.fillStyle = inkc; X.beginPath(); X.ellipse(hx + (4 * f + d * 5) * s, hy + 1 * s, 1.7 * s, 2.3 * s, 0, 0, TAU); X.fill(); }
   if (o.prop) { X.save(); X.translate(hand[0], hand[1]); o.prop(s); X.restore(); }
   return { hand, head: [hx, hy] };
