@@ -181,8 +181,14 @@
     light(560, 300, 700, a.lamp, .55);
     for (let s = 0; s < 3; s++) { X.fillStyle = mix(a.wall, '#000000', .45); X.fillRect(320, 230 + s * 90, 300, 10); for (let b = 0; b < 7; b++) { X.fillStyle = ['#A84D33', '#3E6A8A', '#6E8C52', '#C9A05A'][(b + s + i) % 4]; X.fillRect(330 + b * 34, 230 + s * 90 - 46 + (b % 3) * 6, 26, 46 - (b % 3) * 6); } }
     shape(ell(560, 260, 50, 30, 16), 'lampshade' + i, { fill: mix(a.lamp, '#FFFFFF', .3), ink: '#120F18', lw: 1.6, emit: a.lamp });
-    person(600, 900, a.h * 1.25, { pose: 'type', col: a.col, hair: a.hair, key: 'ask' + i, rim: '#CFE4FF' });
-    shape(rect(700, 900 - 54 * 2.2, 700, 24), 'tbl' + i, { fill: '#4A3222', ink: '#120F18', lw: 1.6, sharp: true });
+    const ps = a.h * 1.25 / 100, py = 930, ky = py - 46 * ps + 6;                                 // the desk sits where the hands are
+    X.fillStyle = '#26242E'; X.fillRect(1188, 790, 44, Math.max(0, ky + 14 - 790));          // the screen's stand
+    shape(rect(640, ky + 14, 820, 26), 'tbl' + i, { fill: '#4A3222', ink: '#120F18', lw: 1.6, sharp: true });
+    shape(rrect(620, ky - 8, 250, 22, 5), 'kb' + i, { fill: '#2C2A36', ink: '#120F18', lw: 1.4, sharp: true });   // a keyboard, keys lighting as they are hit
+    const hit = Math.floor((t - t0) / (BEAT / 8));
+    for (let r = 0; r < 2; r++) for (let c = 0; c < 12; c++) { const on = t - t0 < .32 && hash(hit * 7 + r * 13 + c) < .08;
+      X.fillStyle = on ? '#CFE4FF' : '#55536A'; X.fillRect(630 + c * 19.5, ky - 4 + r * 9, 15, 6); }
+    person(600, py, a.h * 1.25, { pose: 'type', col: a.col, hair: a.hair, key: 'ask' + i });
     const sx = 860, sy = 300, sw = 700, sh = 470;                                              // the laptop screen
     shape(rrect(sx - 14, sy - 14, sw + 28, sh + 28, 18), 'lid' + i, { fill: '#1A1A22', ink: '#05040A', lw: 2, sharp: true });
     X.fillStyle = '#FFFFFF'; X.fillRect(sx, sy, sw, sh); X.fillStyle = '#F7F7F8'; X.fillRect(sx, sy, 150, sh);
