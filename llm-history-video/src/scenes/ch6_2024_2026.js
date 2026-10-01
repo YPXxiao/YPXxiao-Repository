@@ -39,6 +39,12 @@
     r1: T_('DeepSeek-R1'), r1d: T_('2025.01.20 · 开源推理模型'), r1L: T_('纯强化学习，自己学会了反思'), dsq: T_('9.11 和 9.9 哪个大？'), dsHead: T_('已深度思考（用时 12 秒）'),
     dsT: ['嗯，用户问 9.11 和 9.9 哪个大。', '先比整数部分，都是 9。', '再比小数部分：0.11 和 0.9。', '11 比 9 大，所以 9.11 更大？', '等等，我再想想。', '0.9 应该看成 0.90。', '0.90 比 0.11 大。', '所以是 9.9 更大。', '再检查一遍：9.90 − 9.11 = 0.79 > 0。', '没错。'].map(T_),
     dsA: T_('9.9 更大。'), dsA2: T_('把 9.9 写成 9.90，再逐位比较：0.90 > 0.11。'), dsPh: T_('给 DeepSeek 发送消息'), dsR1: T_('深度思考 (R1)'), dsWeb: T_('联网搜索'),
+    t2: [['Table 2 | An interesting “aha moment” of an intermediate version of DeepSeek-R1-Zero.', 'cap'], ['Question: If a > 1, then the sum of the real solutions of √(a − √(a + x)) = x is equal to', 'q'],
+      ['Response: <think>', ''], ['To solve the equation √(a − √(a + x)) = x, let’s start by squaring both ···', ''], ['(√(a − √(a + x)))² = x²  ⟹  a − √(a + x) = x².', ''],
+      ['Rearrange to isolate the inner square root term:', ''], ['(a − x²)² = a + x  ⟹  a² − 2ax² + (x²)² = a + x  ⟹  x⁴ − 2ax² − x + (a² − a) = 0', ''], ['...', ''],
+      ['', 'red'], ['Let’s reevaluate this step-by-step to identify if the correct sum can be ···', 'after'], ['We started with the equation:', 'after'], ['√(a − √(a + x)) = x', 'after'],
+      ['First, let’s square both sides:', 'after'], ['a − √(a + x) = x²  ⟹  √(a + x) = a − x²', 'after'], ['Next, I could square both sides again, treating the equation: ···', 'after']].map(([a, k]) => [T_(a), k]),
+    red: ['Wait,', ' wait.', ' Wait.', ' That’s an aha moment I can flag here.'].map(T_), homage: T_('DeepSeek-R1 论文 · Table 2：“Wait, wait. Wait. That’s an aha moment I can flag here.”'), arx: T_('DeepSeek-AI · DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning · arXiv:2501.12948'),
     nv: T_('英伟达单日市值蒸发约 5900 亿美元 · '), nvd: T_('NVDA  −17%'), store: T_('排行榜'), free: T_('免费 App'), paid: T_('付费 App'), get: T_('获取'), us: T_('美国'),
     apps: [['ChatGPT', '效率'], ['Threads', '社交'], ['Google', '工具'], ['DeepSeek - AI 助手', '效率']].map(([a, b]) => [T_(a), T_(b)]), first: T_('冲上美区 App Store 第一'),
     cc: T_('Claude Code'), ccL: T_('2025.02 · AI 自己写代码、跑命令、交付'), ccW: T_('Welcome to Claude Code!'), ccH: T_('/help for help, /status for your current setup'), ccCwd: T_('cwd: /home/clawd/road'),
@@ -53,7 +59,9 @@
     hb: T_('2026 春节 · AI 红包大战'), tea: T_('9 小时 1000 万单'),
     nb: T_('Nano Banana 2'), gi: T_('GPT Image 2'), poster1: T_('新春快乐'), poster2: T_('HAPPY 2026'), imgL: T_('2026.02 / 04 · AI 画图：字写对了，手指也终于是五根了'),
     apr: T_('2026.04 · 史上最密集的发布月'), run: ['GPT-5.5', 'DeepSeek-V4', 'Claude Opus 4.7'].map(T_),
-    whale: T_('DeepSeek “鲸鱼娘”'), whaleL: T_('AI 拟人二创出圈'),
+    whale: T_('DeepSeek “鲸鱼娘”'), whaleL: T_('AI 拟人二创出圈'), girls: ['Claude', 'GPT', 'Gemini'].map(T_),
+    g6: T_('GPT-6 Astra'), g6d: T_('2026.09.03'), o55: T_('Claude Opus 5.5'), o55d: T_('2026.09.22'), newest: T_('2026.09 · 最新'),
+    side: [['Gemini 3.8 Flash', '09.02', 'gemini'], ['DeepSeek V4.1-Flash', '09.10', 'deepseek'], ['Grok 4.7', '09.21', 'grok']].map(([a, b, c]) => [T_(a), T_(b), c]),
     pano: T_('1948 — 2026'), y2025: T_('2025'), y2026: T_('2026'),
     next1: T_('20??'), next2: T_('下一站？'), credit: T_('本片由 Claude 绘制'), tm: T_('文中商标归各自所有者所有'),
   };
@@ -106,8 +114,8 @@
       if (t > bar(66) - 3 && t < bar(67) + 3) seedance(t, XS[66]);
       if (t > bar(67) - 3 && t < bar(68) + 3) redPackets(t, XS[67]);
       if (t > bar(68) - 3 && t < bar(69) + 3) posters(t, XS[68]);
-      if (t > bar(69) - 3 && t < bar(70) + 3) finish(t, XS[69]);
-      if (t > bar(70) - 3 && t < B71 + 2) whaleGirl(t, XS[70]);
+      if (t > bar(69) - 3 && t < bar(70) + 3) whaleGirl(t, XS[69]);
+      if (t > bar(70) - 3 && t < B71 + 2) releases(t, XS[70]);
       if (t > B72 - 3) roadEnd(t);
       guide(t, c);
     });
@@ -129,7 +137,7 @@
   const chapterAt = t => t < B60 ? 'VII · 推理' : t < B64 ? 'VIII · 智能体' : t < B72 ? 'IX · 现在' : '';
   const DATES = [[B52, '2024.09', 2024.7], [B56 - .2, '2024.10', 2024.8], [bar(56, 2.4), '2024.11', 2024.86], [B57 - .2, '2025.01', 2025.05], [B60 - .2, '2025.02', 2025.12], [bar(61) - .2, '2025.03', 2025.2],
     [bar(62) - .2, '2025.07', 2025.55], [bar(63) - .2, '2025.08', 2025.62], [bar(63, 2), '2025.11', 2025.88], [B64 - .2, '2026.01', 2026.04], [bar(65) - .2, '2026.02', 2026.1], [bar(68) - .2, '2026.02', 2026.15],
-    [bar(69) - .2, '2026.04', 2026.28], [bar(70) - .2, '2026', 2026.32], [bar(73, 1.05), '20??', 2026.9]];
+    [bar(69) - .2, '2026', 2026.32], [bar(70) - .2, '2026.09', 2026.7], [bar(73, 1.05), '20??', 2026.9]];
   const dateAt = t => DATES.reduce((d, [t0, s]) => t >= t0 ? s : d, '2024.09');
   const yearAt = t => kf(t, DATES.map(([t0, , y]) => [t0, y]), easeIO);
 
@@ -138,10 +146,10 @@
   // Clawd: walks with the camera carrying a little lamp; jumps into the terminal at bar 60 and back out; at the end of the road
   // it stops, the lamp goes out, it sets the stone down, looks at us and winks
   function guide(t, c) {
-    const x0 = c - 360, lampOn = 1 - seg(t, bar(72, 1.03), bar(72, 1.03) + .5);
+    const x0 = c - 360, LO = bar(72, 1.03), lampOn = 1 - seg(t, LO, LO + .5);
     const lamp = u => { ink([[0, 0], [0, 1.3 * u]], .25 * u, '#2A2018', 'lampw', { taper: false }); shape(rrect(-.9 * u, 1.3 * u, 1.8 * u, 2.2 * u, .5 * u), 'lampb', { fill: mix('#6A5A48', '#FFE2A0', lampOn), ink: '#2A2018', lw: 1.2, emit: lampOn > .05 ? '#FFC46B' : null, emitA: lampOn });
       if (lampOn > .02) light(0, 2.4 * u, 160 * lampOn, '#FFC46B', .9 * lampOn);
-      else if (t < bar(72, 1.03) + 1.6) { const q = seg(t, bar(72, 1.03) + .5, bar(72, 1.03) + 1.6); X.strokeStyle = rgba('#E8E0D0', .5 * (1 - q)); X.lineWidth = 1.5; X.beginPath(); X.moveTo(0, 1.2 * u); X.quadraticCurveTo(8 * Math.sin(q * 6), -10 - 30 * q, 4, -50 * q - 10); X.stroke(); } };
+      else if (t < LO + 1.6) { const q = seg(t, LO + .5, LO + 1.6); X.strokeStyle = rgba('#E8E0D0', .5 * (1 - q)); X.lineWidth = 1.5; X.beginPath(); X.moveTo(0, 1.2 * u); X.quadraticCurveTo(8 * Math.sin(q * 6), -10 - 30 * q, 4, -50 * q - 10); X.stroke(); } };
     if (t > B60 - .05 && t < bar(61) + .1) {                                     // into the terminal and back
       const tin = B60, tout = bar(60, 3.47), tx = XS[60] - 400, ty = GROUND - 470;
       if (t < bar(60, .44)) { const u = easeIO(seg(t, tin, bar(60, .44))), px = lerp(x0, tx, u), py = lerp(GROUND + 16, ty, u) - Math.sin(Math.PI * u) * 220, s = lerp(15, 6, u);
@@ -411,51 +419,73 @@
     X.fillStyle = '#F0F0F0'; X.fillRect(0, 74, 1100, 1);
     const qf = { font: 'ui', w: 400, size: 21 }, qw = measure(S.dsq, qf) + 44; X.fillStyle = '#EFF6FF'; X.beginPath(); X.roundRect(1060 - qw, 96, qw, 50, 16); X.fill(); text(S.dsq, 1060 - qw + 22, 129, { ...qf, col: '#262626' });
     X.strokeStyle = '#D6DEE8'; X.lineWidth = 1.5; X.beginPath(); X.arc(56, 190, 20, 0, TAU); X.stroke(); drawLogo('deepseek', X, 56, 190, 26);
-    if (t > bar(57, .94)) {
+    if (t > bar(57, 1.45)) {
       const hf = { font: 'ui', w: 400, size: 17 }, hw = measure(S.dsHead, hf) + 40; X.fillStyle = '#F5F5F5'; X.beginPath(); X.roundRect(92, 172, hw, 36, 10); X.fill(); text(S.dsHead, 108, 196, { ...hf, col: '#8B8B8B' });
       X.fillStyle = '#E5E5E5'; X.fillRect(100, 224, 2, 250);
       X.save(); X.beginPath(); X.rect(104, 220, 960, 258); X.clip();
-      const n = S.dsT.length, rate = BEAT / 2, shown = Math.min(n, 1 + Math.floor((t - bar(57, .94)) / rate)), aha = 4, ahaT = bar(57, 2.43);
-      const shownA = t < ahaT ? Math.min(shown, aha) : shown, off = Math.max(0, shownA - 7) * 34 + (shownA > 7 ? -34 * (1 - seg(t - bar(57, .94), (shownA - 1) * rate, (shownA - 1) * rate + .12)) : 0);
+      const n = S.dsT.length, rate = BEAT / 4, shown = Math.min(n, 1 + Math.floor((t - bar(57, 1.45)) / rate)), aha = 4, ahaT = bar(57, 2.43);   // racing on the sixteenths
+      const shownA = t < ahaT ? Math.min(shown, aha) : Math.max(aha + 1, Math.min(n, aha + 1 + Math.floor((t - ahaT - .5) / rate))), off = Math.max(0, shownA - 7) * 34 + (shownA > 7 ? -34 * (1 - seg(t - bar(57, 1.45), (shownA - 1) * rate, (shownA - 1) * rate + .12)) : 0);
       for (let i = 0; i < shownA; i++) { const y = 254 + i * 34 - off, isA = i === aha;
         if (isA) { const k = backOut(seg(t, ahaT, ahaT + .2)); X.fillStyle = rgba('#FFE58A', .9); X.fillRect(118, y - 24, measure(S.dsT[i], { font: 'ui', w: 700, size: 22 }) * k + 8, 32);
           text(S.dsT[i], 122, y, { font: 'ui', w: 700, size: 22, col: '#262626', scale: lerp(1.25, 1, seg(t, ahaT, ahaT + .2)) }); if (t < ahaT + .4) light(240, y - 8, 260, '#FFE58A', 1 - (t - ahaT) / .4); }
-        else text(S.dsT[i], 122, y, { font: 'ui', w: 400, size: 19, col: '#8B8B8B', alpha: seg(t - bar(57, .94), i * rate, i * rate + .1) });
+        else text(S.dsT[i], 122, y, { font: 'ui', w: 400, size: 19, col: '#8B8B8B', alpha: seg(t - bar(57, 1.45), i * rate, i * rate + .1) });
       }
       X.restore();
     }
     if (t > bar(57, 3.2)) { const k = seg(t, bar(57, 3.2), bar(57, 3.5)); text(S.dsA, 92, 512, { font: 'ui', w: 700, size: 28, col: '#262626', alpha: k }); text(S.dsA2, 92, 546, { font: 'ui', w: 400, size: 18, col: '#555555', alpha: k }); }
     X.strokeStyle = '#E5E5E5'; X.lineWidth = 1.5; X.beginPath(); X.roundRect(40, 566, 1020, 62, 16); X.stroke(); text(S.dsPh, 64, 594, { font: 'ui', w: 400, size: 17, col: '#B0B0B0' });
-    const on = t > bar(57, .44), pf = { font: 'ui', w: 500, size: 15 }, pw = measure(S.dsR1, pf) + 28;
+    const on = t > bar(57, .94), pf = { font: 'ui', w: 500, size: 15 }, pw = measure(S.dsR1, pf) + 28;
     X.fillStyle = on ? '#DBEAFE' : '#FFFFFF'; X.strokeStyle = on ? '#4D6BFE' : '#D6D6D6'; X.lineWidth = 1.2; X.beginPath(); X.roundRect(60, 600, pw, 24, 12); X.fill(); X.stroke(); text(S.dsR1, 74, 617, { ...pf, col: on ? '#4D6BFE' : '#555555' });
     X.fillStyle = '#FFFFFF'; X.strokeStyle = '#D6D6D6'; X.beginPath(); X.roundRect(72 + pw, 600, measure(S.dsWeb, pf) + 28, 24, 12); X.fill(); X.stroke(); text(S.dsWeb, 86 + pw, 617, { ...pf, col: '#555555' });
     X.fillStyle = '#4D6BFE'; X.beginPath(); X.arc(1028, 597, 15, 0, TAU); X.fill(); ink([[1028, 605], [1028, 589]], 2.4, '#FFFFFF', 'dsend', { taper: false, wob: 0 }); ink([[1021, 595], [1028, 588], [1035, 595]], 2.4, '#FFFFFF', 'dsend2', { taper: false, wob: 0 });
     X.restore();
-    if (on && t < bar(57, .44) + .4) { X.save(); X.globalCompositeOperation = 'lighter'; X.strokeStyle = rgba('#4D6BFE', 1 - (t - bar(57, .44)) / .4); X.lineWidth = 4; X.beginPath(); X.roundRect(56, 596, pw + 8, 32, 16); X.stroke(); X.restore(); }
+    if (on && t < bar(57, .94) + .4) { X.save(); X.globalCompositeOperation = 'lighter'; X.strokeStyle = rgba('#4D6BFE', 1 - (t - bar(57, .94)) / .4); X.lineWidth = 4; X.beginPath(); X.roundRect(56, 596, pw + 8, 32, 16); X.stroke(); X.restore(); }
   }
-  const B58 = bar(58), B59 = bar(59);
+  const B58 = bar(58), B59 = bar(59), TW = bar(58, 1.9), CIN = bar(57, .44);
+  // the paper's own "aha moment" (Table 2): the red line comes on the beats, and each Wait slams onto the screen
+  const AHA = bar(57, 2.6), WAITS = [[bar(57, 3.2), 360, 330, 170, -.09], [bar(57, 3.95), 1590, 450, 190, .07], [bar(58, .46), 990, 180, 230, -.03]], FLAG = bar(58, .93);
+  function waits(t, a, from) {                                                    // the three Waits fly out of the 等等 line and slam onto the frame
+    if (a <= .003) return;
+    WAITS.forEach(([t0, x, y, size, rot], i) => {
+      if (t < t0 - .12) return; const lt = t - t0, fly = easeOut(seg(lt, -.12, .02)), k = easeOut(seg(lt, -.12, .1)), sc = lerp(.15, 1, fly) * (1 + .5 * Math.exp(-Math.max(0, lt) * 12)) * (1 + .02 * Math.sin(lt * 8));
+      const px = lerp(from[0], x, fly), py = lerp(from[1], y, fly), word = ['Wait,', 'wait.', 'Wait.'][i];
+      if (lt > 0 && lt < .7) { const r = 60 + 1000 * expoOut(lt / .7); for (const [c, al, d] of [[X, .6, 1], [EM, 1, .5]]) { c.save(); c.globalCompositeOperation = 'lighter'; c.strokeStyle = rgba('#FF6A50', (1 - lt / .7) * al * a); c.lineWidth = 16 * (1 - lt / .7) + 2; c.beginPath(); c.ellipse(x * d, y * d, r * d, r * .6 * d, 0, 0, TAU); c.stroke(); c.restore(); } }
+      X.save(); X.globalAlpha = a * k; X.translate(px, py); X.rotate(rot * fly); X.scale(sc, sc);
+      setFont(X, { font: 'serif', w: 700, size }); X.textAlign = 'center'; X.textBaseline = 'middle';
+      for (let e = 7; e >= 1; e--) { X.fillStyle = mix('#5A0A08', '#A01810', e / 7); X.fillText(word, e * 2.2, e * 2.6); }          // the extruded depth
+      X.lineWidth = 9; X.strokeStyle = 'rgba(255,255,255,.95)'; X.strokeText(word, 0, 0);
+      X.fillStyle = '#E8281E'; X.shadowColor = '#FF3020'; X.shadowBlur = 46; X.fillText(word, 0, 0); X.restore();
+      EM.save(); EM.globalAlpha = .65 * a * k; EM.translate(px / 2, py / 2); EM.rotate(rot * fly); EM.scale(sc / 2, sc / 2); setFont(EM, { font: 'serif', w: 700, size }); EM.textAlign = 'center'; EM.textBaseline = 'middle'; EM.fillStyle = '#FF4030'; EM.fillText(word, 0, 0); EM.restore();
+    });
+  }
+
   function nvTower(t, x, a) {                                                     // the GPU tower, shaking; its ticker scrolls in
     if (a <= .003) return;
     overlay(() => {
-      const [sx, sy] = [0, 1, 2].reduce((s, i) => { const t0 = bar(58, [.46, .93, 1.44][i]), lt = t - t0; if (lt < 0 || lt > .6) return s; const [dx, dy] = shake(t, 9 * (1 - lt / .6)); return [s[0] + dx, s[1] + dy]; }, [0, 0]);
-      X.save(); X.translate(sx, sy);
+      const [sx, sy] = [0, 1, 2].reduce((s, i) => { const t0 = bar(58, [2.44, 2.95, 3.45][i]), lt = t - t0; if (lt < 0 || lt > .6) return s; const [dx, dy] = shake(t, 9 * (1 - lt / .6)); return [s[0] + dx, s[1] + dy]; }, [0, 0]);
+      X.save(); X.translate(sx, sy); const lean = .035 * easeOut(seg(t, bar(58, 3.45), bar(58, 3.45) + .4)); X.translate(x, 860); X.rotate(lean); X.translate(-x, -860);
       const bx = x - 140, top = 150;
       shape([[bx, 860], [bx, top + 120], [bx + 60, top + 60], [bx + 60, top], [bx + 220, top], [bx + 220, top + 60], [bx + 280, top + 120], [bx + 280, 860]], 'nvt', { fill: '#0C0E16', ink: '#000000', lw: 2, sharp: true, wob: .3 });
       for (let r = 0; r < 14; r++) for (let c = 0; c < 5; c++) { if (hash(r * 5 + c) > .6) continue; X.fillStyle = rgba('#76B900', .35 + .4 * hash(r + c * 7)); X.fillRect(bx + 30 + c * 46, top + 160 + r * 40, 22, 16); }
       light(x, top + 80, 260, '#76B900', .8); drawLogo('nvidia', X, x, top + 82, 92); drawLogo('nvidia', EM, x, top + 82, 92);
+      [[2.44, [[bx + 60, top + 140], [bx + 110, top + 260], [bx + 80, top + 330], [bx + 150, top + 470]]], [2.95, [[bx + 240, top + 200], [bx + 180, top + 340], [bx + 220, top + 420], [bx + 140, top + 560], [bx + 170, top + 640]]],
+        [3.45, [[bx + 20, top + 420], [bx + 90, top + 520], [bx + 60, top + 600], [bx + 130, top + 700]]]].forEach(([bt, pts], k) => { if (t < bar(58, bt)) return;   // a crack per hit
+        const q = seg(t, bar(58, bt), bar(58, bt) + .12), n = Math.max(2, Math.ceil(pts.length * q)); ink(pts.slice(0, n), 4, '#FF5A3A', 'crk' + k, { taper: true, emit: '#FF3A20' });
+        if (t < bar(58, bt) + .35) light(pts[0][0], pts[0][1], 260, '#FF4A2A', 1.2 * (1 - (t - bar(58, bt)) / .35)); });
+      if (t > bar(58, 2.44)) { const al = .5 + .5 * Math.sin(t * 14); light(x, top - 10, 220, '#FF2A1A', .9 * al); X.fillStyle = rgba('#FF3A2A', .6 + .4 * al); X.beginPath(); X.arc(x, top - 6, 12, 0, TAU); X.fill(); }
       X.restore();
       const lx = x - 430, ly = 640, lw = 860, lh = 70;                            // the LED band in front of the tower
       X.save(); X.fillStyle = '#0A0508'; X.fillRect(lx, ly, lw, lh); X.strokeStyle = '#2A1A20'; X.lineWidth = 3; X.strokeRect(lx, ly, lw, lh);
       X.beginPath(); X.rect(lx, ly, lw, lh); X.clip();
-      const f = { font: 'cn', w: 900, size: 42 }, tw = measure(S.nv, f); let p = lx + lw - (t - B58) * 520; while (p + tw < lx) p += tw;
+      const f = { font: 'cn', w: 900, size: 42 }, tw = measure(S.nv, f); let p = lx + lw - (t - TW) * 520; while (p + tw < lx) p += tw;
       for (; p < lx + lw; p += tw) text(S.nv, p, ly + 50, { ...f, col: '#FF5A48', glow: .8 });
       X.fillStyle = 'rgba(10,5,8,.45)'; for (let yy = ly; yy < ly + lh; yy += 4) X.fillRect(lx, yy, lw, 1.5);
       X.restore();
-      if (t > bar(58, .93)) {                                                     // the chart below: the drop
-        const cx0 = x - 300, cy0 = 770, q = seg(t, bar(58, .93), bar(58, 1.6)), pts = [[0, 0], [60, -8], [120, 4], [180, -6], [240, 0], [300, 70], [360, 86], [420, 80], [480, 92]];
+      if (t > bar(58, 2.44)) {                                                    // the chart below: the drop
+        const cx0 = x - 300, cy0 = 770, q = seg(t, bar(58, 2.44), bar(58, 3.1)), pts = [[0, 0], [60, -8], [120, 4], [180, -6], [240, 0], [300, 70], [360, 86], [420, 80], [480, 92]];
         X.fillStyle = 'rgba(12,8,14,.75)'; X.fillRect(cx0 - 20, cy0 - 50, 640, 160);
         const n = Math.max(2, Math.floor(pts.length * q)); ink(pts.slice(0, n).map(([dx, dy]) => [cx0 + dx, cy0 + dy]), 4, '#FF4A3A', 'nvc', { taper: false, emit: '#FF4A3A' });
-        text(S.nvd, cx0 + 600, cy0 - 14, { font: 'mono', w: 500, size: 30, col: '#FF6A5A', align: 'right', alpha: seg(t, bar(58, 1.44), bar(58, 1.7)) });
+        text(S.nvd, cx0 + 600, cy0 - 14, { font: 'mono', w: 500, size: 30, col: '#FF6A5A', align: 'right', alpha: seg(t, bar(58, 2.95), bar(58, 3.2)) });
       }
     }, a);
   }
@@ -485,26 +515,57 @@
   }
   function r1(t) {
     screen();
+    const lastW = WAITS.reduce((m, w) => t > w[0] ? w[0] : m, -9), hitK = Math.exp(-(t - lastW) * 7), [shx, shy] = t - lastW < .35 ? shake(t, 16 * hitK) : [0, 0];
     const g = X.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#141B3A'); g.addColorStop(.5, '#4A4E86'); g.addColorStop(.74, '#E8A882'); g.addColorStop(1, '#3A2A3A'); X.fillStyle = g; X.fillRect(0, 0, W, H);
-    { const sg = X.createRadialGradient(W / 2 + 200, 800, 0, W / 2 + 200, 800, 1200); sg.addColorStop(0, rgba('#FFC890', .45)); sg.addColorStop(.4, rgba('#FFC890', .14)); sg.addColorStop(1, rgba('#FFC890', 0));
+    const hx = W / 2 + 200, hy = 820;
+    { const sg = X.createRadialGradient(hx, hy, 0, hx, hy, 1200); sg.addColorStop(0, rgba('#FFC890', .45)); sg.addColorStop(.4, rgba('#FFC890', .14)); sg.addColorStop(1, rgba('#FFC890', 0));
       X.save(); X.globalCompositeOperation = 'lighter'; X.fillStyle = sg; X.fillRect(0, 0, W, H); X.restore(); }        // the dawn glow, kept out of the bloom so the page stays readable
+    X.save(); X.globalCompositeOperation = 'lighter'; X.translate(hx, hy); X.rotate((t - B57) * .06);   // slow rays turning out of the east
+    for (let i = 0; i < 24; i++) { const w = .02 + .025 * hash(i + 40), a0 = Math.PI + i / 24 * Math.PI, gr = X.createRadialGradient(0, 0, 0, 0, 0, 1700);
+      gr.addColorStop(0, rgba(t - lastW < 1 ? '#FFB8A0' : '#FFE2B0', .16 + .3 * hitK)); gr.addColorStop(1, rgba('#FFB060', 0)); X.fillStyle = gr; X.beginPath(); X.moveTo(0, 0); X.arc(0, 0, 1700, a0 - w, a0 + w); X.closePath(); X.fill(); }
+    X.restore();
+    const br = easeOut(seg(t, B57 - .05, B57 + .9)), wa = (.22 + .35 * Math.exp(-Math.max(0, t - B57) * 2.2) + .3 * hitK) * seg(t, B57 - .05, B57 + .1) * (1 - seg(t, B59 - .3, B59 + .2));
+    X.save(); X.globalAlpha = wa; X.translate(hx, hy + 300 - 640 * br); X.rotate(-.35 * (1 - br)); drawLogo('deepseek', X, 0, 0, lerp(520, 820, br), '#FFE0B0'); X.restore();   // the whale of light breaches
+    if (t > B57 - .05 && t < B57 + 2.2) for (let i = 0; i < 90; i++) {          // and throws up a spray of light
+      const lt = t - B57 - .02 * hash(i), a0 = -Math.PI / 2 + (hash(i * 3.3) - .5) * 2.2, v = 700 + 900 * hash(i * 1.7); if (lt < 0) continue;
+      const x = hx + Math.cos(a0) * v * lt, y = hy + Math.sin(a0) * v * lt + 520 * lt * lt, al = 1 - seg(lt, .8, 2);
+      X.save(); X.globalCompositeOperation = 'lighter'; X.strokeStyle = rgba('#FFE6B8', .8 * al); X.lineWidth = 2 + 2 * hash(i); X.beginPath(); X.moveTo(x, y); X.lineTo(x - Math.cos(a0) * 30, y - Math.sin(a0) * 30 - 30 * lt); X.stroke(); X.restore();
+      EM.fillStyle = rgba('#FFD890', al); EM.beginPath(); EM.arc(x / 2, y / 2, 2, 0, TAU); EM.fill();
+    }
     for (let i = 0; i < 40; i++) { const x = hash(i * 3.1) * W, y = hash(i * 7.7) * 300; X.fillStyle = rgba('#FFFFFF', .5 * (1 - seg(t, B57, B60))); X.beginPath(); X.arc(x, y, 1.2 + hash(i), 0, TAU); X.fill(); }
+    for (let i = 0; i < 60; i++) { const u = frac(hash(i * 1.3) + (t - B57) * (.08 + .06 * hash(i))), x = hx + (hash(i * 2.9) - .5) * 1800 * u, y = hy - 700 * u;   // embers drifting up
+      X.fillStyle = rgba('#FFD8A0', .7 * (1 - u)); X.beginPath(); X.arc(x, y, 1.5 + 2 * hash(i + 5), 0, TAU); X.fill(); }
     skyline(880, t, (x, y) => .25);
-    burst(W / 2 + 200, 820, t, B57, { life: 1.6 });
-    // the page: centre, then to the left for the tower and the phone
-    const left = easeIO(seg(t, B58 - .25, B58 + .25)), s = lerp(.95, .66, left), pw = 1100 * s, px = lerp(W / 2, 470, left) - pw / 2, py = lerp(262, 300, left) + 60 * (1 - easeOut(seg(t, B57, B57 + .35)));
-    overlay(() => { X.translate(px, py); X.scale(s, s); dsPage(t); }, easeOut(seg(t, B57, B57 + .3)));
-    nvTower(t, 1440, seg(t, B58 - .2, B58 + .2) * (1 - seg(t, B59 - .25, B59 + .1)));
+    burst(hx, hy, t, B57, { life: .9 });
+    if (hitK > .02 && t - lastW < 1) { X.fillStyle = rgba('#FF4A2A', .16 * hitK); X.fillRect(0, 0, W, H); }   // each Wait warms the whole frame
+    X.save(); X.translate(shx, shy);
+    // the page: centre, then to the left for the tower and the phone; dimmed while the paper speaks
+    const left = easeIO(seg(t, TW - .25, TW + .25)), s = lerp(.95, .66, left), pw = 1100 * s, px = lerp(W / 2, 470, left) - pw / 2, py = lerp(262, 300, left) + 80 * (1 - easeOut(seg(t, CIN, CIN + .35)));
+    // the push-in: onto 等等，我再想想。 when it pops, held through the Waits, then back out
+    const ahaT = bar(57, 2.43), push = 0, z = 1;                                     // the page keeps its size; the Waits come out of the line
+    const ax = px + 230 * s, ay = py + 382 * s, fcx = lerp(W / 2, ax, push), fcy = lerp(H / 2, ay, push);
+    const toS = (u, v) => [W / 2 + (u - fcx) * z, H / 2 + (v - fcy) * z];
+    nvTower(t, 1440, seg(t, TW + .05, TW + .4) * (1 - seg(t, B59 - .25, B59 + .1)));   // behind the page, once the page has moved aside
+    overlay(() => { X.translate(W / 2, H / 2); X.scale(z, z); X.translate(-fcx, -fcy); X.translate(px, py); X.scale(s, s); dsPage(t); }, easeOut(seg(t, CIN, CIN + .3)));
+    if (t > ahaT && t < ahaT + .6) { const [lx, ly] = toS(ax, ay), k = 1 - (t - ahaT) / .6, fg = X.createRadialGradient(lx, ly, 0, lx, ly, 420);   // the line flares (kept out of the bloom: the page stays legible)
+      fg.addColorStop(0, rgba('#FFE58A', .55 * k)); fg.addColorStop(1, rgba('#FFE58A', 0)); X.save(); X.globalCompositeOperation = 'lighter'; X.fillStyle = fg; X.fillRect(lx - 420, ly - 420, 840, 840); X.restore(); }
     appStore(t, 1440, lerp(1100, 170, easeOut(seg(t, B59 - .3, B59 + .15))), seg(t, B59 - .3, B59));
-    lightType(S.r1, W / 2, 110, t, B57, { font: 'en', w: 900, size: 92, track: 8, from: [W / 2 + 200, 820], land: .9, alpha: 1 - seg(t, B60 - .5, B60) });
-    text(S.r1d, W / 2, 190, { font: 'cn', w: 700, size: 30, col: '#FFE6B0', align: 'center', glow: .4, alpha: seg(t, bar(57, .94), bar(57, 1.3)), track: 2 });
-    const sub1 = seg(t, bar(57, 2.43), bar(57, 2.8)) * (1 - seg(t, B59 - .2, B59 + .1)), sub2 = seg(t, bar(59, 2.18), bar(59, 2.5));
-    text(S.r1L, lerp(W / 2, 470, left), 960, { font: 'cn', w: 900, size: 36, col: '#FFF1D0', align: 'center', glow: .5, alpha: sub1 });
+    waits(t, 1 - seg(t, TW - .4, TW), toS(ax, ay));
+    text(S.homage, W / 2, 1000 - 70 * 0, { font: 'serif', w: 700, size: 22, col: '#FFB8A8', align: 'center', alpha: seg(t, FLAG, FLAG + .3) * (1 - seg(t, TW - .3, TW)) });
+    X.restore();
+    const tAside = seg(t, bar(58, .3), bar(58, .46)) * (1 - seg(t, TW - .05, TW + .3));
+    lightType(S.r1, W / 2, 110, t, B57, { font: 'en', w: 900, size: 92, track: 8, from: [hx, hy], land: .9, alpha: (1 - seg(t, B60 - .5, B60)) * (1 - tAside) });
+    text(S.r1d, W / 2, 190, { font: 'cn', w: 700, size: 30, col: '#FFE6B0', align: 'center', glow: .4, alpha: seg(t, bar(57, .94), bar(57, 1.3)) * (1 - tAside), track: 2 });
+    const sub1 = seg(t, TW, TW + .3) * (1 - seg(t, B59 - .2, B59 + .1)), sub2 = seg(t, bar(59, 2.18), bar(59, 2.5));
+    text(S.r1L, lerp(W / 2, 470, left), 975, { font: 'cn', w: 900, size: 40, col: '#FFF1D0', align: 'center', glow: .6, alpha: sub1 });
     text(S.first, 1440, 990, { font: 'cn', w: 900, size: 34, col: '#FFF1D0', align: 'center', glow: .5, alpha: sub2 });
     seal('DeepSeek', 1740, 160, 62, t, bar(59, 2.18), logo('deepseek'));
+    const c1 = bar(59, 2.18); if (t > c1 && t < c1 + 2) { const k = t - c1; light(1440, 420, 700, '#FFD36B', 1.4 * Math.exp(-k * 3));   // #1: confetti
+      for (let i = 0; i < 80; i++) { const a0 = -Math.PI / 2 + (hash(i * 2.1) - .5) * 2.6, v = 500 + 700 * hash(i * 4.3), x = 1440 + Math.cos(a0) * v * k, y = 420 + Math.sin(a0) * v * k + 700 * k * k; if (y > H + 20) continue;
+        X.save(); X.translate(x, y); X.rotate(k * (6 + 8 * hash(i)) + i); X.fillStyle = ['#F2C36B', '#FFE6A8', '#4D6BFE', '#FFFFFF'][i % 4]; X.globalAlpha = 1 - seg(k, 1.4, 2); X.fillRect(-7, -3.5, 14, 7); X.restore(); } }
     overlay(() => dawnRoad(t, { hud: false, post: false }), seg(t, bar(59, 3.45), B60));
     hud(t, { date: dateAt(t), chapter: 'VII · 推理', year: yearAt(t) });
-    post(t, { bloom: 1.2, paper: .2, flash: t > B57 && t < B57 + .5 ? .8 * Math.exp(-(t - B57) * 7) : 0, ca: t > B57 && t < B57 + .15 ? 4 : 0 });
+    post(t, { bloom: 1.2, paper: .2, vignette: .5, flash: (t > B57 && t < B57 + .5 ? .8 * Math.exp(-(t - B57) * 7) : 0) + (t - lastW < .3 ? .45 * hitK : 0), ca: (t > B57 && t < B57 + .15) || t - lastW < .12 ? 6 : 0 });
   }
 
   // ================= VIII · 智能体 (2025) =================
@@ -590,7 +651,7 @@
     X.translate(0, my); X.scale(Math.abs(cs) + .02, 1);
     light(0, 0, 300, '#FFD36B', 1); X.fillStyle = '#E8B040'; X.beginPath(); X.arc(0, 0, 120, 0, TAU); X.fill(); X.strokeStyle = '#8A5A10'; X.lineWidth = 5; X.stroke(); X.beginPath(); X.arc(0, 0, 98, 0, TAU); X.stroke();
     if (cs > 0) { text(S.imo, 0, -14, { font: 'serif', w: 700, size: 34, col: '#5A3A08', align: 'center' }); text(S.imoG, 0, 34, { font: 'cn', w: 900, size: 44, col: '#5A3A08', align: 'center' }); }
-    else { X.scale(-1, 1); text(S.imoQ, 0, -20, { font: 'cn', w: 900, size: 28, col: '#5A3A08', align: 'center' }); text(S.imoF, 0, 22, { font: 'cn', w: 700, size: 15, col: '#5A3A08', align: 'center' }); }
+    else { text(S.imoQ, 0, -20, { font: 'cn', w: 900, size: 28, col: '#5A3A08', align: 'center' }); text(S.imoF, 0, 22, { font: 'cn', w: 700, size: 15, col: '#5A3A08', align: 'center' }); }
     X.restore();
     if (t > bar(62, 1.47) && t < bar(62, 1.47) + .3) light(x, GROUND - 400, 400, '#FFF1C0', 1 - (t - bar(62, 1.47)) / .3);
     drawOpenAI(X, x - 200, GROUND - 160, 44, '#F4ECD8'); drawLogo('gemini', X, x + 200, GROUND - 130, 46);
@@ -758,53 +819,70 @@
     else { const q = easeOut(seg(t, br, br + .4)); ink([[x - 330, GROUND - 120], [x - 330 + 150 * (1 - q), GROUND - 60 * q - 100], [x - 330 + 40, GROUND - 20 * q]], 4, '#F4F0E8', 'tapeL', { taper: false }); ink([[x + 330, GROUND - 120], [x + 330 - 150 * (1 - q), GROUND - 60 * q - 100], [x + 330 - 40, GROUND - 20 * q]], 4, '#F4F0E8', 'tapeR', { taper: false }); }
     const cross = [.94, 1.45, 1.96].map(bt => bar(69, bt)), cols = ['#4F7EA0', '#4D6BFE', '#C46A4C'];
     S.run.forEach((n, i) => {
-      const px = x + (t - cross[i]) * 420, py = GROUND + 14 + (i - 1) * 12;
-      if (px < x - 1000 || px > x + 900) return;
-      person(px, py, 150, { pose: t > cross[i] ? 'cheer' : 'stand', col: cols[i], key: 'rn' + i, walk: t * 16 + i, phase: i * .3 });
-      X.fillStyle = '#FFFFFF'; X.fillRect(px - 54, py - 112, 108, 30); text(n, px, py - 90, { font: 'serif', w: 700, size: 17, col: '#111111', align: 'center' });
+      const d = t - cross[i], fx = x + 120 + i * 150, px = d < 0 ? x - 40 + 420 * d : lerp(x - 40, fx, 1 - Math.exp(-d * 3)), py = GROUND + 14 + (i - 1) * 12;   // through the tape, then they slow and stop past the line, cheering
+      if (px < x - 1100) return;
+      person(px, py, 150, { pose: d > 0 ? 'cheer' : 'stand', col: cols[i], key: 'rn' + i, walk: d < .6 ? t * 16 + i : null, phase: i * .3 });
+      const nf = { font: 'serif', w: 700, size: 17 }, nw = measure(n, nf) + 20;
+      X.fillStyle = '#FFFFFF'; X.fillRect(px - nw / 2, py - 112, nw, 30); text(n, px, py - 90, { ...nf, col: '#111111', align: 'center' });
       if (t > cross[i] && t < cross[i] + .3) light(x, GROUND - 120, 300, '#FFF1C0', 1 - (t - cross[i]) / .3);
     });
   }
   function whaleGirl(t, x) {
-    const b = bar(70), px = x - 300, py = GROUND - 660, pw = 520, ph = 560;    // a fan poster, taped up by the road
+    const b = bar(69), px = x - 300, py = GROUND - 660, pw = 520, ph = 560;    // a fan poster, taped up by the road
     for (const dx of [pw * .2, pw * .8]) ink([[px + dx, py + ph], [px + dx, GROUND + 14]], 8, '#3A2618', 'wgp' + dx, { taper: false });
     const q = backOut(seg(t, b - .1, b + .2)); X.save(); X.translate(px + pw / 2, py + ph / 2); X.rotate(-.03); X.scale(q, q); X.translate(-(px + pw / 2), -(py + ph / 2));
-    X.fillStyle = '#EAF4FA'; X.fillRect(px, py, pw, ph); X.strokeStyle = '#3A2618'; X.lineWidth = 2; X.strokeRect(px, py, pw, ph);
+    X.fillStyle = '#FFFFFF'; X.fillRect(px, py, pw, ph); X.strokeStyle = '#3A2618'; X.lineWidth = 2; X.strokeRect(px, py, pw, ph);
     X.fillStyle = 'rgba(240,230,190,.85)'; X.fillRect(px + pw / 2 - 50, py - 14, 100, 28);
-    const cx = px + pw / 2, cy = py + 262, bob = Math.sin(t * 6) * 3;
-    // the whale tail behind her
-    X.fillStyle = '#4D6BFE'; X.beginPath(); X.moveTo(cx + 60, cy + 120); X.quadraticCurveTo(cx + 200, cy + 60, cx + 170, cy - 40 + bob); X.quadraticCurveTo(cx + 230, cy - 60, cx + 250, cy - 10); X.quadraticCurveTo(cx + 190, cy + 10, cx + 190, cy + 40); X.quadraticCurveTo(cx + 150, cy + 130, cx + 60, cy + 140); X.fill();
-    // hair, dress and apron, face
-    X.fillStyle = '#5A8AE8'; X.beginPath(); X.ellipse(cx, cy - 80, 104, 110, 0, Math.PI, TAU); X.fill(); X.fillRect(cx - 104, cy - 82, 46, 170); X.fillRect(cx + 58, cy - 82, 46, 170);
-    X.fillStyle = '#20232E'; X.beginPath(); X.moveTo(cx - 80, cy + 40); X.lineTo(cx + 80, cy + 40); X.lineTo(cx + 110, cy + 210); X.lineTo(cx - 110, cy + 210); X.closePath(); X.fill();
-    X.fillStyle = '#FFFFFF'; X.beginPath(); X.moveTo(cx - 50, cy + 60); X.lineTo(cx + 50, cy + 60); X.lineTo(cx + 66, cy + 200); X.lineTo(cx - 66, cy + 200); X.closePath(); X.fill();
-    X.fillStyle = '#F6DCC8'; X.beginPath(); X.ellipse(cx, cy - 40, 76, 82, 0, 0, TAU); X.fill();
-    X.fillStyle = '#5A8AE8'; X.beginPath(); X.ellipse(cx, cy - 104, 84, 40, 0, Math.PI, TAU); X.fill();
-    X.fillStyle = '#FFFFFF'; X.beginPath(); X.roundRect(cx - 52, cy - 136, 104, 16, 8); X.fill();
-    for (const s of [-1, 1]) { X.fillStyle = '#1A2A6A'; X.beginPath(); X.ellipse(cx + s * 28, cy - 34, 12, 16, 0, 0, TAU); X.fill(); X.fillStyle = '#FFFFFF'; X.beginPath(); X.arc(cx + s * 28 + 4, cy - 40, 4.5, 0, TAU); X.fill(); X.fillStyle = 'rgba(240,120,120,.45)'; X.beginPath(); X.arc(cx + s * 46, cy - 6, 9, 0, TAU); X.fill(); }
-    X.strokeStyle = '#7A3A2A'; X.lineWidth = 2.5; X.beginPath(); X.arc(cx, cy - 6, 9, .2, Math.PI - .2); X.stroke();
-    // the bowl of white rice, someone feeding her on the beats
-    X.fillStyle = '#FFFFFF'; X.beginPath(); X.ellipse(cx, cy + 96, 58, 30, 0, Math.PI, TAU); X.fill(); X.fillStyle = '#D8E4F0'; X.beginPath(); X.ellipse(cx, cy + 96, 58, 34, 0, 0, Math.PI); X.fill(); X.strokeStyle = '#3A5A8A'; X.lineWidth = 2; X.stroke();
-    for (let k = 0; k < 3; k++) { const lt = frac(t * .9 + k / 3); X.strokeStyle = rgba('#A0A0A8', .5 * (1 - lt)); X.beginPath(); X.moveTo(cx - 20 + k * 20, cy + 60 - 50 * lt); X.quadraticCurveTo(cx - 10 + k * 20 + 6 * Math.sin(lt * 6), cy + 40 - 60 * lt, cx - 20 + k * 20, cy + 20 - 70 * lt); X.stroke(); }
-    const sp = Math.sin(Math.PI * seg(t, bar(70, .95), bar(70, 1.68))) + Math.sin(Math.PI * seg(t, bar(70, 2.45), bar(70, 2.94)));
-    ink([[px + pw + 40, cy + 30], [lerp(px + pw - 20, cx + 30, sp), lerp(cy + 40, cy + 14, sp)]], 6, '#C8A070', 'spoon', { taper: false });
-    drawLogo('deepseek', X, px + 60, py + 60, 54);
-    text(S.whale, cx, py + ph - 44, { font: 'cn', w: 900, size: 32, col: '#1A2A6A', align: 'center' }); text(S.whaleL, cx, py + ph - 14, { font: 'cn', w: 700, size: 20, col: '#3A4A7A', align: 'center' });
+    const cx = px + pw / 2, hop = Math.abs(Math.sin(Math.PI * seg(t, bar(69, .94), bar(69, 1.45)))) * 10 + Math.abs(Math.sin(Math.PI * seg(t, bar(69, 1.96), bar(69, 2.49)))) * 10;
+    drawArt('whaleGirl', X, cx, py + ph - 70 - hop, 480);                       // 我是吃白饭的大肥鱼！ the fans' own picture
+    text(S.whale, cx, py + ph - 30, { font: 'cn', w: 900, size: 30, col: '#1A2A6A', align: 'center' }); text(S.whaleL, cx, py + ph - 6, { font: 'cn', w: 700, size: 17, col: '#3A4A7A', align: 'center' });
     X.restore();
-    // a few other mascots' silhouettes on little stickers beside it
-    [['#C46A4C', 0], ['#8E75B2', 1], ['#3A3A44', 2]].forEach(([c, i]) => { const sx0 = px + pw + 90 + i * 110, sy0 = GROUND - 420 + (i % 2) * 70, qq = backOut(seg(t, bar(70, 1.68) + i * .2, bar(70, 1.9) + i * .2));
-      if (qq <= 0) return; X.save(); X.translate(sx0, sy0); X.scale(qq, qq); X.rotate((i - 1) * .15); X.fillStyle = '#F4ECD8'; X.beginPath(); X.roundRect(-46, -56, 92, 112, 10); X.fill();
-      X.fillStyle = c; X.beginPath(); X.arc(0, -10, 22, 0, TAU); X.fill(); X.beginPath(); X.moveTo(-26, 44); X.quadraticCurveTo(0, 0, 26, 44); X.fill();
-      if (i === 1) { X.beginPath(); X.moveTo(-18, -26); X.lineTo(-12, -48); X.lineTo(-4, -30); X.moveTo(18, -26); X.lineTo(12, -48); X.lineTo(4, -30); X.fill(); }
-      X.restore(); });
+    // the other houses' girls, small, on stickers beside her: Claude, GPT, Gemini
+    ['claudeGirl', 'gptGirl', 'geminiGirl'].forEach((nm, i) => { const sx0 = px + pw + 80 + i * 112, sy0 = GROUND - 430 + (i % 2) * 60, qq = backOut(seg(t, bar(69, 1.45) + i * .18, bar(69, 1.7) + i * .18));
+      if (qq <= 0) return; X.save(); X.translate(sx0, sy0); X.scale(qq, qq); X.rotate((i - 1) * .12);
+      X.fillStyle = 'rgba(0,0,0,.25)'; X.beginPath(); X.roundRect(-46, -66, 98, 140, 8); X.fill(); X.fillStyle = '#FFFFFF'; X.beginPath(); X.roundRect(-50, -70, 100, 140, 8); X.fill();
+      drawArt(nm, X, 0, 46, 108); text(S.girls[i], 0, 64, { font: 'serif', w: 700, size: 15, col: '#3A2A20', align: 'center' }); X.restore(); });
+  }
+
+  // ---------- 2026.09: the newest, rising on their stands. GPT-6 Astra and Claude Opus 5.5 lead; three more beside them ----------
+  function stand(t, t0, px, w, h, key, bg, edge, draw) {
+    shape(rect(px - w / 2 - 30, GROUND - 36, w + 60, 50), 'ped' + key, { fill: '#3A3440', ink: '#05040A', lw: 2, sharp: true });
+    if (t < t0 - .08) return;
+    const q = easeOut(seg(t, t0 - .08, t0 + .3)), hh = h * q, top = GROUND - 36 - hh;
+    X.save(); X.beginPath(); X.rect(px - w / 2, top, w, hh); X.clip(); X.fillStyle = bg; X.fillRect(px - w / 2, GROUND - 36 - h, w, h); draw(GROUND - 36 - h); X.restore();
+    X.strokeStyle = edge; X.lineWidth = 3; X.strokeRect(px - w / 2, top, w, hh);
+    light(px, top + 50, w * 1.2, edge, .45 + 1.1 * Math.exp(-Math.max(0, t - t0) * 5));
+  }
+  function releases(t, x) {
+    const b = bar(70);
+    text(S.newest, x + 20, GROUND - 640, { font: 'cn', w: 900, size: 36, col: '#FFF1D0', align: 'center', glow: .5, alpha: seg(t, b, b + .3) });
+    // the three beside: smaller, on the hits after the leads
+    S.side.forEach(([name, date, lg], i) => {
+      const px = x + [-560, 560, 760][i], t0 = bar(70, [1.48, 1.68, 2.23][i]), bg = ['#141826', '#EEF2FF', '#0E0E10'][i], fg = ['#FFFFFF', '#1A2A6A', '#FFFFFF'][i];
+      stand(t, t0, px, 160, 270, 's' + i, bg, ['#8E75FF', '#4D6BFE', '#A0A0A8'][i], top => {
+        drawLogo(lg, X, px, top + 90, 76, lg === 'grok' ? '#FFFFFF' : null);
+        text(name, px, top + 190, { font: 'serif', w: 700, size: name.length > 14 ? 15 : 19, col: fg, align: 'center' });
+        text('2026.' + date, px, top + 222, { font: 'mono', w: 500, size: 16, col: i === 1 ? '#4D6BFE' : '#B8B8C8', align: 'center' });
+      });
+    });
+    // the two leads
+    stand(t, b, x - 200, 260, 440, 'g6', '#0B1030', '#8FA0FF', top => {
+      for (let k = 0; k < 40; k++) { X.fillStyle = rgba('#FFFFFF', .3 + .6 * hash(k + 3)); X.beginPath(); X.arc(x - 320 + hash(k) * 240, top + 10 + hash(k * 2.7) * 420, .8 + 1.6 * hash(k * 5.1), 0, TAU); X.fill(); }
+      drawOpenAI(X, x - 200, top + 136, 120, '#FFFFFF');
+      text(S.g6, x - 200, top + 300, { font: 'serif', w: 700, size: 36, col: '#FFFFFF', align: 'center' }); text(S.g6d, x - 200, top + 342, { font: 'mono', w: 500, size: 22, col: '#B8C4FF', align: 'center' });
+    });
+    stand(t, bar(70, .95), x + 240, 260, 440, 'o55', '#F4E6D4', '#D97757', top => {
+      drawLogo('claude', X, x + 240, top + 136, 130);
+      text(S.o55, x + 240, top + 300, { font: 'serif', w: 700, size: 30, col: '#3A1A08', align: 'center' }); text(S.o55d, x + 240, top + 342, { font: 'mono', w: 500, size: 22, col: '#8A4A2A', align: 'center' });
+    });
   }
 
   // ================= bar 71: the panorama =================
-  const PX = y => kf(y, [[1948, 120], [2013, 330], [2017, 470], [2020, 600], [2022, 720], [2022.9, 800], [2024, 1220], [2025, 1480], [2026, 1720], [2026.6, 1800]], x => x);
+  const PX = y => kf(y, [[1948, 120], [2013, 330], [2017, 470], [2020, 600], [2022, 720], [2022.9, 800], [2024, 1220], [2025, 1470], [2026, 1690], [2026.8, 1800]], x => x);
   const PY = x => 640 + 28 * Math.sin(x * .006) + 16 * Math.sin(x * .013 + 1);
   const STA = [[1948.5, 0], [1950.8, 0], [1966, 0], [2013.5, 0], [2016.2, 0], [2017.45, 2, 'Transformer'], [2018.45, 0], [2018.8, 0], [2019.1, 0], [2020.05, 0], [2020.4, 2, 'GPT-3'], [2021.45, 0], [2022.05, 0], [2022.2, 0],
     [2022.91, 3, 'ChatGPT'], [2022.95, 0], [2023.1, 0], [2023.15, 0], [2023.2, 1], [2023.3, 0], [2023.88, 0], [2023.93, 0], [2024.12, 0], [2024.15, 0], [2024.2, 0], [2024.37, 0], [2024.5, 0], [2024.55, 0], [2024.6, 0],
-    [2024.7, 2, 'o1'], [2024.85, 0], [2025.05, 2, 'DeepSeek-R1'], [2025.12, 0], [2025.2, 0], [2025.55, 0], [2025.75, 0], [2026.02, 0], [2026.08, 0], [2026.12, 0], [2026.14, 0], [2026.2, 0], [2026.3, 0]];
+    [2024.7, 2, 'o1'], [2024.85, 0], [2025.05, 2, 'DeepSeek-R1'], [2025.12, 0], [2025.2, 0], [2025.55, 0], [2025.75, 0], [2026.02, 0], [2026.08, 0], [2026.12, 0], [2026.14, 0], [2026.2, 0], [2026.3, 0], [2026.68, 0], [2026.73, 0]];
   STA.forEach(s => s[2] && T_(s[2]));
   const SEALS = [[2018.45, 'oa'], [2018.8, 'google'], [2021.45, 'copilot'], [2022.91, 'oa'], [2023.1, 'bing'], [2023.15, 'meta'], [2023.2, 'claude'], [2023.21, 'chatglm'], [2023.22, 'wenxin'], [2023.28, 'qwen'], [2023.35, 'spark'],
     [2023.63, 'doubaoP'], [2023.69, 'hunyuan'], [2023.77, 'kimi'], [2023.84, 'grok'], [2023.91, 'deepseek'], [2023.93, 'gemini'], [2023.95, 'mistral'], [2024.15, 'sora'], [2024.3, 'cursor'], [2024.45, 'kling'], [2024.46, 'apple'],
@@ -838,12 +916,15 @@
   }
   function pano(t) {
     // up from the road: a crane into the morning, then the whole line from above; down again to the end of the road
-    const up = easeIn(seg(t, bar(70, 3.3), B71)), a = seg(t, B71 - .25, B71 + .1) * (1 - seg(t, bar(71, 3.55), B72));
-    if (a < 1) dawnRoad(t, { crane: -900 * up - 600 * (1 - easeOut(seg(t, bar(71, 3.55), B72))) * (t > B71 ? 1 : 0), hud: false, post: false });
+    const a = seg(t, B71 - .25, B71 + .1) * (1 - seg(t, bar(71, 3.4), B72));
+    if (a < 1) dawnRoad(t, { crane: craneAt(t), hud: false, post: false });
     overlay(() => panorama(t), a);
     hud(t, { date: t > B71 && t < B72 ? '1948 — 2026' : dateAt(t), chapter: chapterAt(t), year: yearAt(t) });
     post(t, { bloom: 1.1, paper: .22 });
   }
+
+  // one continuous crane: up into the panorama, held there, and eased back down to the road (no jump, no jolt)
+  const craneAt = t => -900 * easeIO(seg(t, bar(70, 3.3), B71)) * (1 - easeIO(seg(t, bar(71, 3.4), bar(72, 1.3))));
 
   // ================= bars 72–74: the end of the road =================
   function roadEnd(t) {
@@ -855,14 +936,14 @@
     if (t > bar(73, 1.05)) {                                                      // the sign, written in light on the blank page
       const sx = x0 + 420, sy = GROUND - 420, q = seg(t, bar(73, 1.05), bar(73, 1.6));
       X.save(); X.strokeStyle = rgba('#E8A040', .9 * q); X.lineWidth = 4; X.lineCap = 'round';
-      X.beginPath(); X.moveTo(sx, GROUND + 14); X.lineTo(sx, GROUND + 14 - 280 * q); X.stroke();
-      X.fillStyle = rgba('#1E1828', .88 * q); X.beginPath(); X.roundRect(sx - 230, sy - 40, 460 * q, 190, 18); X.fill(); X.stroke(); X.restore();
-      lightType(S.next1, sx, sy + 36, t, bar(73, 1.05), { font: 'en', w: 900, size: 80, track: 8, from: [x0, GROUND + 54], land: .7 });
-      lightType(S.next2, sx, sy + 116, t, bar(73, 1.52), { font: 'cn', w: 900, size: 52, track: 6, from: [x0, GROUND + 54], land: .7 });
+      X.beginPath(); X.moveTo(sx, GROUND + 14); X.lineTo(sx, GROUND + 14 - 240 * q); X.stroke();
+      X.fillStyle = rgba('#1E1828', .88 * q); X.beginPath(); X.roundRect(sx - 270, sy - 110, 540 * q, 280, 20); X.fill(); X.stroke(); X.restore();
+      lightType(S.next1, sx, sy - 6, t, bar(73, 1.05), { font: 'en', w: 900, size: 90, track: 8, from: [x0, GROUND + 54], land: .7 });
+      lightType(S.next2, sx, sy + 92, t, bar(73, 1.52), { font: 'cn', w: 900, size: 60, track: 6, from: [x0, GROUND + 54], land: .7 });
     }
   }
   function outro(t) {
-    dawnRoad(t, { post: false });
+    dawnRoad(t, { post: false, crane: craneAt(t) });
     const dark = easeIO(seg(t, bar(74) - .2, END - .25)); screen();
     if (dark > 0) { X.fillStyle = rgba('#05040A', dark); X.fillRect(0, 0, W, H); }
     const ca = seg(t, bar(73, 2), bar(73, 2.6)) * (1 - seg(t, END - .45, END - .05));
@@ -873,6 +954,6 @@
 
   const prevMB = MBLUR;
   MBLUR = t => t < B52 ? prevMB(t) : (t > bar(52, .6) && t < bar(52, .95) + .3) ? 4 : (t > bar(52, 3.1) && t < B53 + .1) ? 4 : (t > EXIT - .2 && t < EXIT + .3) ? 4
-    : WH.some(n => t > bar(n) - .3 && t < bar(n) + .1) ? 6 : (t > bar(70, 3.3) && t < B71 + .1) || (t > bar(71, 3.5) && t < B72 + .1) ? 4 : 1;
+    : WH.some(n => t > bar(n) - .3 && t < bar(n) + .1) ? 6 : (t > bar(70, 3.3) && t < B71 + .1) || (t > bar(71, 3.4) && t < bar(72, 1.4)) ? 4 : 1;
   scenes([[B52, o1], [B56, dawnRoad], [B57, r1], [B60, dawnRoad], [bar(70, 3.3), pano], [B72, outro]]);
 })();

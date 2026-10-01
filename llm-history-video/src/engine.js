@@ -199,6 +199,7 @@ function chroma(dx) {
 }
 
 // ---------- the HUD: one hairline ruler and the date, kept quiet ----------
+const CREDIT = T_('Made By 颜家之星YanStar');
 const RULER = { y0: 1948, y1: 2027, x: 600, w: 720 };
 // rulerX(year): position along the ruler. Logarithmic in years-before-now, so the recent past gets the room:
 // 1948–2010 share the left fifth, every year since 2017 gets its own wide step.
@@ -217,7 +218,6 @@ function hud(t, h) {
   text(h.date || '', 96, H - 58, { font: 'mono', w: 500, size: 30, col: P.cream, alpha: a, track: 3 });
   if (h.chapter) text(h.chapter, 96, H - 98, { font: 'mono', w: 400, size: 13, col, alpha: a * .9, track: 4 });
   text('大模型编年史', W - 96, H - 58, { font: 'cn', w: 700, size: 20, col, alpha: a, align: 'right', track: 6 });
-  if (h.metric) { text(h.metricLabel || '', W - 96, H - 98, { font: 'mono', w: 400, size: 13, col, alpha: a * .9, align: 'right', track: 4 }); }
   if (h.metric) text(h.metric, W - 300, H - 58, { font: 'mono', w: 500, size: 22, col: P.amber, alpha: a, align: 'right', track: 2, glow: .3 });
 }
 
@@ -232,6 +232,9 @@ function drawOnce(t) {
   X.fillStyle = P.night; X.fillRect(0, 0, W, H); screen();
   let i = 0; while (i + 1 < SCENES.length && t >= SCENES[i + 1][0]) i++;
   if (SCENES.length) SCENES[i][1](t, t - SCENES[i][0]);
+  // the credit, on every frame of the film, in the same Source Han Serif as 大模型编年史 (it gives way to the end credits)
+  screen(); X.setTransform(1, 0, 0, 1, 0, 0);
+  text(CREDIT, W - 96, H - 96, { font: 'cn', w: 500, size: 16, col: 'rgba(233,223,204,.72)', align: 'right', track: 3, alpha: 1 - seg(t, bar(73, 2), bar(73, 2.5)) });
 }
 function drawFrame(t) {
   const n = Math.max(1, Math.round(MBLUR(t)));
@@ -286,7 +289,10 @@ const PHOTOS = {};
 async function loadPhotos() {
   if (typeof LOGO_IMG === 'undefined') return;
   for (const [k, o] of Object.entries(LOGO_IMG)) { const img = new Image(); img.src = o.src; await img.decode(); PHOTOS[k] = { img, ...o }; }
+  if (typeof ART !== 'undefined') for (const [k, src] of Object.entries(ART)) { const img = new Image(); img.src = src; await img.decode(); PHOTOS[k] = { img }; }
 }
+// a whole picture (fan art), h px tall, its bottom centre at (x, y)
+function drawArt(name, ctx, x, y, h) { const p = PHOTOS[name]; if (!p) return; const w = p.img.width * h / p.img.height; ctx.drawImage(p.img, x - w / 2, y - h, w, h); }
 // a picture logo cut to its round tile, d = diameter, centred on (x, y)
 function drawPhoto(name, ctx, x, y, d) {
   const p = PHOTOS[name]; if (!p) return;
