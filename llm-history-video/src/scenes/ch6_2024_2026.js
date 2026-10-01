@@ -327,7 +327,7 @@
     }
     const pa = seg(t, bar(52, .95), bar(52, .95) + .3) * (1 - seg(t, bar(52, 3.55), B53));   // the page; we dive into 正在思考
     if (t > bar(52, .95)) {
-      if (t > bar(52, .95) + .3) { X.fillStyle = '#05050A'; X.fillRect(0, 0, W, H); }
+      if (t > bar(52, .95) + .15) { X.fillStyle = mix('#B81E2E', '#05050A', easeIO(seg(t, bar(52, .95) + .15, bar(52, 1.93)))); X.fillRect(0, 0, W, H); }   // the red sinks to black
       const dive = easeIn(seg(t, bar(52, 3.0), B53)), z = lerp(1, 16, dive);
       const rw = lerp(1600, W, dive), rx = (W - rw) / 2, ry = lerp(40, 0, dive);
       if (pa > .01 && dive < 1) shape(rrect(rx - 12, ry - 12, rw + 24, rw * H / W + 24, 16), 'o1bez', { fill: '#0E0E12', ink: '#000000', lw: 2, sharp: true, wob: 0, alpha: pa });

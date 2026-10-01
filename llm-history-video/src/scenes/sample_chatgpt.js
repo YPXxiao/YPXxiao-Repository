@@ -45,6 +45,7 @@
     MAIN = { cx, cy: 540 - 30 * Math.sin((t - 40) * .3) + 50 * ease(seg(t, bar(18) - .3, bar(18) + .4)), z: 1 + .035 * kick(t, 8), r: camR(t) };
     screen(); sky(k, t, { sun: sunX(t) }); orderStars(t, tryAlign(t), k);
     layer(.1, c => { hills(c - 1300, c + 1300, 700, 170, dk('#4B4A78', t, .75), 1); mist(700, 120, dk('#C98A7A', t, .9), .22); }, { blur: 5, fog: .05, fogCol: dk('#3A3060', t) });
+    if (window.CH1_GIANT) window.CH1_GIANT(t, .6 * night(t));                     // the GPT-3 tower, driving off with the town
     layer(.38, c => {
       hills(c - 1200, c + 1200, 806, 50, dk('#3A4A4A', t, .8), 2);
       for (let i = Math.floor((c - 1200) / 250); i < (c + 1200) / 250; i++) {
@@ -88,7 +89,7 @@
   }
   const sunX = t => 1450 - (camX0(t) - 900) * .04;
   // what chapter 1 needs to dissolve into this valley without a cut
-  window.VALLEY = { night, dk, ahead, sunX, sunY: t => lerp(420, 860, seg(night(t), .15, .72)),
+  window.VALLEY = { camX, night, dk, ahead, sunX, sunY: t => lerp(420, 860, seg(night(t), .15, .72)),
     sky: t => { sky(night(t), t, {}); orderStars(t, tryAlign(t), night(t)); } };
 
   // Copilot: three programmers under a neon sign, code drifting up from the screens like fireflies. A grey ghost line
