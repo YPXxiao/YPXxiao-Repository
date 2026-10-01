@@ -451,6 +451,13 @@
       if (t > bar(51, 2.69)) ink([[sx0 + 230, sy0 + 90], [sx0 + 245, sy0 + 108], [sx0 + 280, sy0 + 62]], 6, chalkC, 'chk2', { taper: false });
     }
     w(S.d24, bx + bw - 200, by + bh - 30, bar(51, 3.18), 26);
+    const ripe = t > bar(51, .68), sbx = bx + 792, sby = by + 162;        // the little chalk strawberry, boiling like everything hand-drawn
+    const berry = []; for (let i = 0; i < 20; i++) { const a = i / 20 * TAU, y = -Math.cos(a); berry.push([sbx + 34 * Math.sin(a) * (.62 + .38 * (-y)) * (y < -.6 ? .9 : 1), sby + 36 * y + (y < 0 ? 0 : 6 * y)]); }
+    shape(berry, 'berry', { fill: ripe ? '#C0283A' : 'rgba(0,0,0,0)', ink: chalkC, lw: 2, edge: 0 });
+    if (ripe) {
+      X.fillStyle = '#FFE08A'; [[-14, -12], [2, -18], [16, -10], [-8, 2], [8, 0], [-2, 16], [-16, -26], [14, -28]].forEach(([dx, dy]) => { X.beginPath(); X.ellipse(sbx + dx, sby + dy, 1.8, 2.6, 0, 0, TAU); X.fill(); });
+      ink([[sbx - 22, sby - 34], [sbx - 6, sby - 38], [sbx, sby - 48], [sbx + 6, sby - 38], [sbx + 22, sby - 34]], 4, '#7FC46A', 'berryLeaf', { taper: false });
+    }
     X = main; X.drawImage(CHALK, ox, oy);                             // blit whole: glyphs never re-snap through the moving camera
   }
 
