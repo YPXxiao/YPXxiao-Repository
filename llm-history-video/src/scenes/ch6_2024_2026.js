@@ -828,10 +828,11 @@
     else { const q = easeOut(seg(t, br, br + .4)); ink([[x - 330, GROUND - 120], [x - 330 + 150 * (1 - q), GROUND - 60 * q - 100], [x - 330 + 40, GROUND - 20 * q]], 4, '#F4F0E8', 'tapeL', { taper: false }); ink([[x + 330, GROUND - 120], [x + 330 - 150 * (1 - q), GROUND - 60 * q - 100], [x + 330 - 40, GROUND - 20 * q]], 4, '#F4F0E8', 'tapeR', { taper: false }); }
     const cross = [.94, 1.45, 1.96].map(bt => bar(69, bt)), cols = ['#4F7EA0', '#4D6BFE', '#C46A4C'];
     S.run.forEach((n, i) => {
-      const px = x + (t - cross[i]) * 420, py = GROUND + 14 + (i - 1) * 12;
-      if (px < x - 1000 || px > x + 900) return;
-      person(px, py, 150, { pose: t > cross[i] ? 'cheer' : 'stand', col: cols[i], key: 'rn' + i, walk: t * 16 + i, phase: i * .3 });
-      X.fillStyle = '#FFFFFF'; X.fillRect(px - 54, py - 112, 108, 30); text(n, px, py - 90, { font: 'serif', w: 700, size: 17, col: '#111111', align: 'center' });
+      const d = t - cross[i], fx = x + 120 + i * 150, px = d < 0 ? x - 40 + 420 * d : lerp(x - 40, fx, 1 - Math.exp(-d * 3)), py = GROUND + 14 + (i - 1) * 12;   // through the tape, then they slow and stop past the line, cheering
+      if (px < x - 1100) return;
+      person(px, py, 150, { pose: d > 0 ? 'cheer' : 'stand', col: cols[i], key: 'rn' + i, walk: d < .6 ? t * 16 + i : null, phase: i * .3 });
+      const nf = { font: 'serif', w: 700, size: 17 }, nw = measure(n, nf) + 20;
+      X.fillStyle = '#FFFFFF'; X.fillRect(px - nw / 2, py - 112, nw, 30); text(n, px, py - 90, { ...nf, col: '#111111', align: 'center' });
       if (t > cross[i] && t < cross[i] + .3) light(x, GROUND - 120, 300, '#FFF1C0', 1 - (t - cross[i]) / .3);
     });
   }
