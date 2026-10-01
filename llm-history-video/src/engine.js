@@ -267,7 +267,7 @@ window.addEventListener('load', async () => {
   paperC = makePaper(); grainC = [1, 2, 3, 4].map(makeGrain); vignC = makeVignette();
   const all = [...new Set(TEXTS.join('') + '0123456789.,·—?？!！、，…%+−× ')].join('');
   for (const [fam, ws] of [[FONT.cn, [500, 700, 900]], [FONT.en, [700, 900]], [FONT.mono, [400, 500]], [FONT.serif, [600, 700]], ['"Inter"', [400, 600]], ['"Noto Sans SC"', [400]]]) for (const w of ws) await document.fonts.load(`${w} 40px ${fam}`, all);
-  await loadLogos();
+  await loadLogos(); await loadPhotos();
   window.ready = true;
   if (!location.search.includes('render')) devUI();
 });
@@ -281,6 +281,19 @@ async function loadLogos() {
     await img.decode();
     const c = mk(Math.round(w * S), Math.round(h * S)); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); LOGOS[k] = c;
   }
+}
+const PHOTOS = {};
+async function loadPhotos() {
+  if (typeof LOGO_IMG === 'undefined') return;
+  for (const [k, o] of Object.entries(LOGO_IMG)) { const img = new Image(); img.src = o.src; await img.decode(); PHOTOS[k] = { img, ...o }; }
+}
+// a picture logo cut to its round tile, d = diameter, centred on (x, y)
+function drawPhoto(name, ctx, x, y, d) {
+  const p = PHOTOS[name]; if (!p) return;
+  const k = d / (2 * p.r);
+  ctx.save(); ctx.beginPath(); ctx.arc(x, y, d / 2, 0, TAU); ctx.clip();
+  ctx.fillStyle = '#FFFFFF'; ctx.fillRect(x - d / 2, y - d / 2, d, d);
+  ctx.drawImage(p.img, x - p.cx * k, y - p.cy * k, p.img.width * k, p.img.height * k); ctx.restore();
 }
 function logoCanvas(name, col) {
   const base = LOGOS[name]; if (!base || !col) return base;

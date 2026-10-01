@@ -102,6 +102,7 @@
     layer(1.7, c => {
       for (let i = Math.floor((c - 1600) / 1500); i < (c + 1600) / 1500; i++) {
         const x = i * 1500 + 500;
+        if (t > bar(50) - .5 && Math.abs(x - X50 * 1.7) < 1500) continue;          // keep the lens clear in front of the chalkboard
         ink([[x, 1200], [x, 300], [x + 70, 270]], 22, '#05040A', 'post' + i, { taper: false });
         shape(ell(x + 84, 282, 30, 20, 16), 'lamp' + i, { fill: '#FFE0A0', ink: '#05040A', lw: 2, emit: '#FFC46B' });
         light(x + 84, 282, 360, P.amber, .6); beam(x + 84, 290, Math.PI / 2, .5, 900, P.amber, .45);
@@ -157,58 +158,22 @@
     }
   }
 
-  // 豆包's app icon: a cartoon girl (black bob with a fringe, a smiling round face, pink cheeks) on a pale tile
-  function doubaoGirl(x, y, d) {
-    const r = d / 2, hair = '#15131A';
-    X.save(); X.translate(x, y);
-    X.fillStyle = '#F2F6FF'; X.beginPath(); X.roundRect(-r, -r, d, d, r * .45); X.fill();
-    X.beginPath(); X.roundRect(-r, -r, d, d, r * .45); X.clip();
-    X.fillStyle = hair;                                                                 // long hair falling past the chin, behind the face
-    X.beginPath(); X.moveTo(-r * .62, r * 1.1); X.lineTo(-r * .66, -r * .1); X.quadraticCurveTo(-r * .62, -r * .78, 0, -r * .8); X.quadraticCurveTo(r * .62, -r * .78, r * .66, -r * .1); X.lineTo(r * .62, r * 1.1); X.closePath(); X.fill();
-    X.fillStyle = '#FFE8D8'; X.beginPath(); X.ellipse(0, r * .14, r * .44, r * .5, 0, 0, TAU); X.fill();         // the face
-    X.fillStyle = '#FFE8D8'; X.fillRect(-r * .12, r * .55, r * .24, r * .3);                                      // neck
-    X.fillStyle = hair; X.beginPath(); X.moveTo(-r * .5, -r * .02); X.quadraticCurveTo(-r * .48, -r * .58, 0, -r * .6); X.quadraticCurveTo(r * .48, -r * .58, r * .5, -r * .02);   // a straight fringe
-    X.lineTo(r * .42, -r * .12); X.lineTo(-r * .42, -r * .12); X.closePath(); X.fill();
-    for (const sd of [-1, 1]) {                                                          // big dark eyes with a highlight
-      X.fillStyle = hair; X.beginPath(); X.ellipse(sd * r * .19, r * .14, r * .075, r * .1, 0, 0, TAU); X.fill();
-      X.fillStyle = '#FFFFFF'; X.beginPath(); X.arc(sd * r * .19 + r * .025, r * .1, r * .028, 0, TAU); X.fill();
-      X.fillStyle = 'rgba(255,120,140,.5)'; X.beginPath(); X.ellipse(sd * r * .3, r * .32, r * .08, r * .045, 0, 0, TAU); X.fill();
-    }
-    X.strokeStyle = '#C0505A'; X.lineWidth = Math.max(1, r * .05); X.lineCap = 'round'; X.beginPath(); X.arc(0, r * .32, r * .08, Math.PI * .2, Math.PI * .8); X.stroke();   // a small smile
-    X.restore();
-  }
+  // 豆包's app icon, the picture itself (data/images.js), cut to a round tile
+  function doubaoGirl(x, y, d) { drawPhoto('doubao', X, x, y, d); }
 
   // ---------- 2023.02: LLaMA, the seed ----------
   const SPARKS = Array.from({ length: 22 }, (_, i) => ({ dx: (hash(i * 3.1) - .5) * 1700 + (hash(i) < .5 ? -260 : 260), dy: (hash(i * 5.3) - .5) * 20, s: .8 + .6 * hash(i + 4),
     t: bar(32) + [.17, .68, 1.17, 1.69, 2.18, 2.69, 3.18, 3.67][i % 8] * BEAT + Math.floor(i / 8) * BEAT * 4 * (i < 16 ? 1 : 1) + (i >= 8 ? BEAT * 0 : 0) }));
   SPARKS.forEach((p, i) => { if (i >= 8) p.t = bar(33) + [.18, .68, 1.42, 1.94, 2.43, 2.94, 3.43][(i - 8) % 7] * BEAT; if (i >= 15) p.t = bar(33) + [.18, .68, 1.42, 1.94, 2.43, 2.94, 3.43][(i - 15) % 7] * BEAT + .05; });
-  // a llama, feet at (x, y): a woolly scalloped body, a long woolly neck, banana ears, a bright eye; col = fleece
-  const FLEECE = ['#F4EADA', '#E8D2B4', '#FFFFFF', '#D9B58C', '#F0E2CC'];
-  function llamaShape(x, y, s, key, q, k = 0) {
+  function llamaShape(x, y, s, key, q) {                            // a little llama, feet at (x, y)
     if (q <= 0) return;
-    const col = FLEECE[0], shade = mix(col, '#7A6048', .28), inkc = '#2A2018', blanket = null;   // one fleece for all of them
-    X.save(); X.translate(x, y); X.scale(s * q, s * q); X.lineJoin = 'round'; X.lineCap = 'round';
-    const lw = 1.7 * Math.max(1, Math.sqrt(s)) / s; X.lineWidth = lw; X.strokeStyle = inkc;
-    for (const [lx, far] of [[-25, 1], [-13, 0], [13, 1], [25, 0]]) {                  // legs, fluffy at the top, dark hooves
-      X.fillStyle = far ? shade : col; X.beginPath(); X.roundRect(lx - 4, -36, 8, 32, 3); X.fill(); X.stroke();
-      X.fillStyle = '#3A2E26'; X.beginPath(); X.roundRect(lx - 5, -6, 10, 6, 2); X.fill();
-    }
-    const bump = (cx, cy, r) => { X.beginPath(); X.arc(cx, cy, r, 0, TAU); X.fill(); X.stroke(); };
-    X.fillStyle = col;                                                // the body: a ring of wool bumps, then the fill over their inner edges
-    for (let i = 0; i < 18; i++) { const a = i / 18 * TAU; bump(Math.cos(a) * 34, -46 + Math.sin(a) * 17, 7.5); }
-    for (let i = 0; i < 4; i++) bump(-40 - i * 2, -52 + i * 5, 5);    // the tail
-    for (let i = 0; i < 7; i++) { const u = i / 6; bump(26 + 10 * u, -58 - 38 * u, 7.5 - u * 1.5); }   // the neck
-    X.beginPath(); X.ellipse(0, -46, 34, 17, 0, 0, TAU); X.fill();
-    X.beginPath(); X.moveTo(20, -50); X.lineTo(34, -98); X.lineTo(44, -94); X.lineTo(34, -48); X.closePath(); X.fill();
-    if (blanket) { X.fillStyle = blanket; X.beginPath(); X.roundRect(-16, -62, 30, 20, 4); X.fill(); X.stroke();
-      X.fillStyle = '#FFF4D8'; for (let i = 0; i < 4; i++) X.fillRect(-13 + i * 7, -50, 4, 4); }
-    X.fillStyle = col; X.beginPath(); X.ellipse(42, -102, 12, 10, -.2, 0, TAU); X.fill(); X.stroke();     // the head and snout
-    X.fillStyle = mix(col, '#B08A68', .35); X.beginPath(); X.ellipse(52, -98, 7.5, 6, -.1, 0, TAU); X.fill(); X.stroke();
-    for (const [ex, a] of [[35, -.35], [42, .05]]) { X.fillStyle = col; X.beginPath(); X.ellipse(ex, -118, 3.6, 9, a, 0, TAU); X.fill(); X.stroke();   // banana ears
-      X.fillStyle = '#E8A8A0'; X.beginPath(); X.ellipse(ex, -117, 1.6, 5.5, a, 0, TAU); X.fill(); }
-    X.fillStyle = '#1A1410'; X.beginPath(); X.arc(45, -104, 2.6, 0, TAU); X.fill(); X.fillStyle = '#FFFFFF'; X.beginPath(); X.arc(45.9, -105, .9, 0, TAU); X.fill();
-    X.fillStyle = '#1A1410'; X.beginPath(); X.arc(56.5, -99, 1.2, 0, TAU); X.fill();
-    X.strokeStyle = inkc; X.beginPath(); X.moveTo(53, -94); X.quadraticCurveTo(56, -92, 58, -95); X.stroke();
+    X.save(); X.translate(x, y); X.scale(s * q, s * q);
+    for (const lx of [-22, -10, 12, 22]) ink([[lx, -26], [lx + 1, 0]], 6, '#3A2E26', key + 'l' + lx, { taper: false });
+    shape(ell(0, -36, 34, 18, 18), key + 'b', { fill: '#F2E6D2', ink: '#2A2018', lw: 1.6 });
+    shape([[20, -44], [30, -86], [42, -86], [36, -40]], key + 'n', { fill: '#F2E6D2', ink: '#2A2018', lw: 1.6 });
+    shape(ell(40, -90, 13, 9, 12), key + 'h', { fill: '#F2E6D2', ink: '#2A2018', lw: 1.6 });
+    shape([[32, -96], [33, -112], [38, -98]], key + 'e', { fill: '#F2E6D2', ink: '#2A2018', lw: 1.2 });
+    X.fillStyle = '#1A1410'; X.beginPath(); X.arc(44, -92, 2, 0, TAU); X.fill();
     X.restore();
   }
   function llama(t, x) {
@@ -219,7 +184,7 @@
       const t0 = b + .02, land = p.t; if (t < t0) return;
       const u = clamp((t - t0) / (land - t0)), px = x + p.dx * u, py = GROUND - 10 + p.dy * u - Math.sin(Math.PI * u) * (240 + 200 * hash(i + 9));
       if (u < 1) { light(px, py, 50, '#FFE6A0', 1); X.fillStyle = '#FFF6D8'; X.beginPath(); X.arc(px, py, 4, 0, TAU); X.fill(); }
-      else { const k = backOut(seg(t, land, land + .25)); llamaShape(x + p.dx, GROUND + 14 + p.dy, 1.15 * p.s, 'll' + i, k, i); if (t < land + .3) light(x + p.dx, GROUND - 30, 120, '#FFE6A0', 1 - (t - land) / .3); }
+      else { const k = backOut(seg(t, land, land + .25)); llamaShape(x + p.dx, GROUND + 14 + p.dy, 1.25 * p.s, 'll' + i, k); if (t < land + .3) light(x + p.dx, GROUND - 30, 120, '#FFE6A0', 1 - (t - land) / .3); }
     });
     const g = easeOut(seg(t, bar(32, .98), bar(32, 1.8)));            // the sprout and its two leaves, carrying the name
     if (g > 0) {
@@ -452,20 +417,21 @@
     llamaShape(x + sway, 830, 4.2, 'big', q, 0);
     [[-420, 1.6], [-300, 1.2], [360, 1.4], [480, 1.0]].forEach(([dx, s], i) => llamaShape(x + dx, 830, s, 'bl' + dx, q, i + 1));
     if (q > .9) { const tx = x + 128, ty = 830 - 238; X.fillStyle = '#C9A45C'; X.beginPath(); X.arc(tx, ty, 26, 0, TAU); X.fill(); X.strokeStyle = '#5A3A10'; X.lineWidth = 2; X.stroke();
-      drawLogo('meta', X, tx, ty, 30); text(S.l31, x + 380, 830 - 520, { font: 'serif', w: 700, size: 40, col: '#FFF1D0', align: 'center', glow: .5 });
-      text(S.l31L, x + 380, 830 - 478, { font: 'cn', w: 700, size: 24, col: '#FFE6B0', align: 'center', glow: .3 }); }
+      drawLogo('meta', X, tx, ty, 30); const ta = 1 - seg(t, bar(50) - .4, bar(50) - .1); text(S.l31, x + 380, 830 - 520, { font: 'serif', w: 700, size: 40, col: '#FFF1D0', align: 'center', glow: .5, alpha: ta });
+      text(S.l31L, x + 380, 830 - 478, { font: 'cn', w: 700, size: 24, col: '#FFE6B0', align: 'center', glow: .3, alpha: ta }); }
   }
 
   // ---------- 2024.07–08: 9.11 vs 9.9, and strawberry (bars 50–51), in chalk ----------
   function chalk(t, x) {
     const bx = x - 420, by = GROUND - 560, bw = 840, bh = 400, chalkC = '#E9E6D6';
-    ink([[bx + 80, by + bh], [bx + 40, GROUND + 14]], 9, '#3A2618', 'ceL'); ink([[bx + bw - 80, by + bh], [bx + bw - 40, GROUND + 14]], 9, '#3A2618', 'ceR');
-    shape(rect(bx - 16, by - 16, bw + 32, bh + 32), 'cfr', { sharp: true, fill: '#6B4630', ink: '#120F18', lw: 2 });
-    shape(rect(bx, by, bw, bh), 'cslate', { sharp: true, fill: '#1F3529', edge: 1.5, edgeW: 30 });
+    // a text-heavy board: no boil anywhere on it, so it reads steady
+    ink([[bx + 80, by + bh], [bx + 40, GROUND + 14]], 9, '#3A2618', 'ceL', { wob: 0 }); ink([[bx + bw - 80, by + bh], [bx + bw - 40, GROUND + 14]], 9, '#3A2618', 'ceR', { wob: 0 });
+    shape(rect(bx - 16, by - 16, bw + 32, bh + 32), 'cfr', { sharp: true, fill: '#6B4630', ink: '#120F18', lw: 2, wob: 0 });
+    shape(rect(bx, by, bw, bh), 'cslate', { sharp: true, fill: '#1F3529', edge: 1.5, edgeW: 30, wob: 0 });
     const w = (str, px, py, t0, size = 40, f = 'serif') => { if (t < t0) return; text(typed(str, t, t0, t0 + .25), px, py, { font: /[一-鿿]/.test(str) ? 'cn' : f, w: 700, size, col: chalkC }); };
     w(S.q911, bx + 40, by + 60, bar(50, .19), 30);
     w(S.a911, bx + 60, by + 140, bar(50, .94), 54);
-    if (t > bar(50, 1.92)) ink([[bx + 330, by + 120], [bx + 345, by + 138], [bx + 380, by + 92]], 6, chalkC, 'chk', { taper: false });
+    if (t > bar(50, 1.92)) ink([[bx + 330, by + 120], [bx + 345, by + 138], [bx + 380, by + 92]], 6, chalkC, 'chk', { taper: false, wob: 0 });
     w(S.m911, bx + 60, by + 220, bar(50, 2.69), 46);
     w(S.qst, bx + 470, by + 60, bar(51, .19), 30);
     if (t > bar(51, .68)) {                                            // strawberry, counting the r's
@@ -475,7 +441,7 @@
         if (k && t > k) { X.strokeStyle = chalkC; X.lineWidth = 3; X.beginPath(); X.ellipse(cx0 + cw / 2, oy - 16, cw * .8, 30, 0, 0, TAU); X.stroke(); text(i === 2 ? '1' : '2', cx0 + cw / 2, oy + 48, { font: 'serif', w: 700, size: 30, col: '#FFD890', align: 'center' }); }
         cx0 += cw; });
       w(S.st2, ox + 120, oy + 110, bar(51, 2.69), 54);
-      if (t > bar(51, 2.69)) ink([[ox + 230, oy + 90], [ox + 245, oy + 108], [ox + 280, oy + 62]], 6, chalkC, 'chk2', { taper: false });
+      if (t > bar(51, 2.69)) ink([[ox + 230, oy + 90], [ox + 245, oy + 108], [ox + 280, oy + 62]], 6, chalkC, 'chk2', { taper: false, wob: 0 });
     }
     w(S.d24, bx + bw - 200, by + bh - 30, bar(51, 3.18), 22, 'mono');
   }
@@ -499,6 +465,6 @@
 
   // ---------- frames ----------
   const prevMB = MBLUR;
-  MBLUR = t => t < B32 ? prevMB(t) : WH.some(n => t > bar(n) - .3 && t < bar(n) + .1) ? 6 : (t > bar(39, 3.2) && t < bar(40) + .1) ? 4 : [33, 38, 39, 41, 43, 51].some(n => t > bar(n) - .25 && t < bar(n) + .2) ? 3 : 1;
+  MBLUR = t => t < B32 ? prevMB(t) : WH.some(n => t > bar(n) - .3 && t < bar(n) + .1) ? 6 : (t > bar(39, 3.2) && t < bar(40) + .1) ? 4 : [33, 38, 39, 41, 43].some(n => t > bar(n) - .25 && t < bar(n) + .2) ? 3 : 1;
   scenes([[B32, road]]);
 })();
