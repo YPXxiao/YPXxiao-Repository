@@ -134,7 +134,14 @@
     };
     if (A > .01 && A < Math.PI) ring(SF[0], SF[1], A, '#FFE6B0', 1 - seg(A, 2.6, Math.PI));
     const sfP = project(SF[0], SF[1], la0, lo0, R, cx, cy);
-    if (sfP[2] > 0) { light(sfP[0], sfP[1], 160 + 60 * kick(t, 6), '#FFD890', 1.2); text(S.sf, sfP[0] + 18, sfP[1] - 16, { font: 'cn', w: 700, size: 24, col: '#FFF1D0', glow: .4, alpha: 1 - seg(t, bar(24, 2), bar(24, 3)) }); }
+    const la = seg(t, B24 + .7, B24 + 1.3) * clamp(sfP[2] * 4);                // the OpenAI mark lying on the surface at San Francisco
+    if (la > 0) {                                                       // (a small decal: it turns and foreshortens with the planet)
+      const d = 2.4 * D2R, e = project(SF[0], SF[1] + d / Math.cos(SF[0]), la0, lo0, R, cx, cy), n = project(SF[0] + d, SF[1], la0, lo0, R, cx, cy);
+      const ex = (e[0] - sfP[0]) / 12, ey = (e[1] - sfP[1]) / 12, nx = (n[0] - sfP[0]) / 12, ny = (n[1] - sfP[1]) / 12;   // 24 logo units ≈ 6.4°
+      for (const c of [X, EM]) { c.save(); c.globalAlpha = la * (c === X ? .8 : .5); if (c === X) c.transform(ex, ey, -nx, -ny, sfP[0], sfP[1]); else c.transform(ex, ey, -nx, -ny, sfP[0], sfP[1]);
+        drawOpenAI(c, 0, 0, 24, '#FFF4DA'); c.restore(); }
+    }
+    if (sfP[2] > 0) { light(sfP[0], sfP[1], 130 + 50 * kick(t, 6), '#FFD890', .75); text(S.sf, sfP[0] + 18, sfP[1] - 16, { font: 'cn', w: 700, size: 24, col: '#FFF1D0', glow: .4, alpha: 1 - seg(t, bar(24, 2), bar(24, 3)) }); }
     const v0 = toVec(...SF);
     HOPS.forEach((h, j) => {                                               // the arcs: 0.45 s of flight, landing on the hit
       const t0 = h.t - .45; if (t < t0) return;
@@ -186,7 +193,7 @@
     shape(rrect(sx + sw - 24 - qw, sy + 50, qw, 78, 18), 'qb' + i, { fill: '#DCDCE6', ink: '#B8B8C4', lw: 1.2, sharp: true });
     text(q, sx + sw - 24 - qw + 28, sy + 102, { ...f, size: fs, col: '#202123' });
     const rep = seg(t, t0 + .3, t0 + BEAT);                                                    // the reply starting to stream
-    X.fillStyle = '#10A37F'; X.fillRect(sx + 180, sy + 160, 34, 34);
+    X.fillStyle = '#10A37F'; X.beginPath(); X.roundRect(sx + 176, sy + 156, 42, 42, 4); X.fill(); drawOpenAI(X, sx + 197, sy + 177, 30, '#FFFFFF');   // ChatGPT's avatar
     for (let k = 0; k < 6; k++) { const w = clamp(rep * 6 - k) * (k === 5 ? 220 : 420); if (w > 0) { X.fillStyle = '#B8B8C6'; X.fillRect(sx + 230, sy + 176 + k * 40, w, 18); } }
     X.restore();
     X.strokeStyle = '#2A2638'; X.lineWidth = 22; X.strokeRect(wx, wy, ww, wh);               // frame and sill
