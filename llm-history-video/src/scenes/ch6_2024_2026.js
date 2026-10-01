@@ -916,12 +916,15 @@
   }
   function pano(t) {
     // up from the road: a crane into the morning, then the whole line from above; down again to the end of the road
-    const up = easeIn(seg(t, bar(70, 3.3), B71)), a = seg(t, B71 - .25, B71 + .1) * (1 - seg(t, bar(71, 3.55), B72));
-    if (a < 1) dawnRoad(t, { crane: -900 * up - 600 * (1 - easeOut(seg(t, bar(71, 3.55), B72))) * (t > B71 ? 1 : 0), hud: false, post: false });
+    const a = seg(t, B71 - .25, B71 + .1) * (1 - seg(t, bar(71, 3.4), B72));
+    if (a < 1) dawnRoad(t, { crane: craneAt(t), hud: false, post: false });
     overlay(() => panorama(t), a);
     hud(t, { date: t > B71 && t < B72 ? '1948 — 2026' : dateAt(t), chapter: chapterAt(t), year: yearAt(t) });
     post(t, { bloom: 1.1, paper: .22 });
   }
+
+  // one continuous crane: up into the panorama, held there, and eased back down to the road (no jump, no jolt)
+  const craneAt = t => -900 * easeIO(seg(t, bar(70, 3.3), B71)) * (1 - easeIO(seg(t, bar(71, 3.4), bar(72, 1.3))));
 
   // ================= bars 72–74: the end of the road =================
   function roadEnd(t) {
@@ -940,7 +943,7 @@
     }
   }
   function outro(t) {
-    dawnRoad(t, { post: false });
+    dawnRoad(t, { post: false, crane: craneAt(t) });
     const dark = easeIO(seg(t, bar(74) - .2, END - .25)); screen();
     if (dark > 0) { X.fillStyle = rgba('#05040A', dark); X.fillRect(0, 0, W, H); }
     const ca = seg(t, bar(73, 2), bar(73, 2.6)) * (1 - seg(t, END - .45, END - .05));
@@ -951,6 +954,6 @@
 
   const prevMB = MBLUR;
   MBLUR = t => t < B52 ? prevMB(t) : (t > bar(52, .6) && t < bar(52, .95) + .3) ? 4 : (t > bar(52, 3.1) && t < B53 + .1) ? 4 : (t > EXIT - .2 && t < EXIT + .3) ? 4
-    : WH.some(n => t > bar(n) - .3 && t < bar(n) + .1) ? 6 : (t > bar(70, 3.3) && t < B71 + .1) || (t > bar(71, 3.5) && t < B72 + .1) ? 4 : 1;
+    : WH.some(n => t > bar(n) - .3 && t < bar(n) + .1) ? 6 : (t > bar(70, 3.3) && t < B71 + .1) || (t > bar(71, 3.4) && t < bar(72, 1.4)) ? 4 : 1;
   scenes([[B52, o1], [B56, dawnRoad], [B57, r1], [B60, dawnRoad], [bar(70, 3.3), pano], [B72, outro]]);
 })();
