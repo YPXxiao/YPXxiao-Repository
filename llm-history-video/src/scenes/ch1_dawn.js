@@ -4,9 +4,8 @@
 //   bars 0–3    before dawn. Clawd lights a lamp and walks: 1948 Shannon's teletype guessing the next letter; 1950 Turing's
 //               two curtains; 1966 ELIZA's green terminal; 2013 word2vec in the stars; 2016 a Go stone.
 //   bars 4–6    Transformer, a breakthrough cut-scene: the sun leaps over the horizon on the drop and every word in the air
-//               links to every other at once, a web of light; the name is written in light across the sky. Then a
-//               different attention head on every beat, re-weighting and recolouring the web, until everything is pulled
-//               into one point of light.
+//               links to every other at once, a golden web of light pulsing with the kick; the name is written in light
+//               across the sky. Then everything is pulled into one point of light.
 //   bars 7–8    out of it, the first page of Attention Is All You Need, held still on the left of the screen while the
 //               world drifts on behind; on the right, what attention does: in 小猫没有跳上桌子，因为它太累了, 它 looks at
 //               every word and on the downbeat takes its meaning from 小猫; and since every word is worked out at once, a
@@ -64,7 +63,7 @@
   const whip = t => WHIPS.reduce((s, n) => s + 520 * easeIO(seg(t, bar(n) - .3, bar(n) + .05)), 0);
   const camX = t => 600 + speed(t) + surge(t) + whip(t);
   const camR = t => WHIPS.reduce((r, n) => r + .035 * Math.sin(Math.PI * seg(t, bar(n) - .3, bar(n) + .05)) * (n % 2 ? 1 : -1), 0);
-  const crane = t => -420 * (1 - easeIO(seg(t, bar(0, 2.2), bar(1) + .15)));      // the opening: looking up into the sky
+  const crane = t => -420 * (1 - easeIO(seg(t, bar(0, 3), bar(1) + .4)));      // the opening: looking up into the sky
   const V = () => window.VALLEY, dusk = t => easeIO(seg(t, bar(15, .5), END));           // afternoon → the valley's dusk
   const camY = t => 540 + crane(t) - 30 * Math.sin((t - 40) * .3) * dusk(t) - 70 * ease(seg(t, bar(4) - .2, bar(4) + 1)) * (1 - ease(seg(t, bar(6, 2), bar(7)))) - 90 * ease(seg(t, bar(12) - .1, bar(12) + .9)) * (1 - ease(seg(t, bar(13, 3), bar(14, 1))));
   const STX = (n, b = 1.25) => camX(bar(n) + b) - 120;
@@ -149,9 +148,9 @@
     breakthroughText(t);
     paperScene(t);
     opening(t);
-    const date = t < bar(1) + .3 ? '1948' : t < bar(2) - .2 ? '1950' : t < bar(3) - .2 ? '1966' : t < bar(3, 2.3) ? '2013' : t < bar(4) - .2 ? '2016' : t < bar(9) - .2 ? '2017.06'
+    const date = t < bar(1, 2.3) ? '1948' : t < bar(2) - .2 ? '1950' : t < bar(3) - .2 ? '1966' : t < bar(3, 3.2) ? '2013' : t < bar(4) - .2 ? '2016' : t < bar(9) - .2 ? '2017.06'
       : t < bar(10) - .2 ? '2018' : t < bar(11) - .2 ? '2019.02' : t < bar(12) - .2 ? '2020.01' : t < bar(15) - .2 ? '2020.05' : '2020.06';
-    const year = kf(t, [[0, 1948], [bar(1), 1950], [bar(2), 1966], [bar(3), 2013], [bar(3, 2.5), 2016], [bar(4), 2017.45], [bar(8), 2017.7], [bar(9), 2018.45], [bar(10), 2019.12], [bar(11), 2020.06], [bar(12), 2020.4], [bar(15), 2020.5], [END, 2021.35]], easeIO);
+    const year = kf(t, [[0, 1948], [bar(1, 2.5), 1950], [bar(2), 1966], [bar(3), 2013], [bar(3, 3.45), 2016], [bar(4), 2017.45], [bar(8), 2017.7], [bar(9), 2018.45], [bar(10), 2019.12], [bar(11), 2020.06], [bar(12), 2020.4], [bar(15), 2020.5], [END, 2021.35]], easeIO);
     hud(t, { date, chapter: t < bar(4) - .2 ? 'I · 前世' : t < bar(12) - .2 ? 'II · 架构' : 'III · 规模', year, alpha: seg(t, bar(0, 3), bar(1) + .2), metricLabel: t > bar(10) - .2 ? 'PARAMS' : '', metric: t > bar(12) - .2 ? '175B' : t > bar(10) - .2 ? '1.5B' : '' });
     const lt4 = t - bar(4), lt12 = t - bar(12);
     post(t, { bloom: lerp(lerp(1, .5, seg(k, .45, .8)), 1, q), paper: lerp(lerp(.32, .2, seg(k, .45, .8)), .32, q), flash: (lt4 > 0 ? 1.2 * Math.exp(-lt4 * 6) : 0) + (lt12 > 0 ? 1.1 * Math.exp(-lt12 * 6) : 0),
@@ -160,8 +159,8 @@
 
   // Clawd walks the road with the camera, carrying a lamp until the sun is up
   function guide(t, c, k, q) {
-    const x = c - lerp(590, 360, q), lampK = 1 - seg(k, .35, .5), hop = [bar(3, 2.5), bar(4), bar(8), bar(12), bar(14)].reduce((h, t0) => Math.max(h, t > t0 && t < t0 + .45 ? Math.sin(Math.PI * (t - t0) / .45) * 70 : 0), 0);
-    const strike = seg(t, .25, .5);                                // the lamp catches at the start
+    const x = c - lerp(590, 360, q), lampK = 1 - seg(k, .35, .5), hop = [bar(3, 3.45), bar(4), bar(8), bar(12), bar(14)].reduce((h, t0) => Math.max(h, t > t0 && t < t0 + .45 ? Math.sin(Math.PI * (t - t0) / .45) * 70 : 0), 0);
+    const strike = seg(t, bar(0), bar(0, .5));                                // the lamp catches at the start
     const prop = lampK > .02 ? u => { ink([[0, 0], [0, -1.2 * u]], .25 * u, '#2A1E14', 'lampH', { taper: false });
       shape(rrect(-1 * u, -3.4 * u, 2 * u, 2.4 * u, .4 * u), 'lantern', { fill: mix('#3A2A1A', '#FFE3A0', strike * lampK), ink: '#120F18', lw: 1.4, sharp: true, emit: strike > .5 ? '#FFC46B' : null });
       if (strike > 0) light(0, -2.2 * u, 300 * strike * lampK, '#FFC46B', 1.1 * lampK); } : null;
@@ -173,17 +172,17 @@
     desk(x - 140, GROUND + 14, 1.2, { screen: '#3A3428', glow: 0 });
     shape(rrect(x - 230, GROUND - 120, 180, 70, 8), 'tele', { fill: '#4A4034', ink: '#120F18', lw: 1.6, sharp: true });
     shape(rect(x - 214, GROUND - 260, 150, 150), 'paper', { fill: '#EFE6D0', ink: '#120F18', lw: 1.2, sharp: true });
-    const pick = t > bar(0, 3.5), cand = 'RSDN'[Math.floor(Math.max(0, t - .4) / (BEAT / 4)) % 4];
+    const pick = t > bar(1, 1.5), cand = 'RSDN'[Math.floor(Math.max(0, t - .4) / (BEAT / 4)) % 4];
     text(S.tele, x - 206, GROUND - 210, { font: 'mono', w: 500, size: 13, col: '#2A2218' });
     text(pick ? 'R' : cand, x - 206 + measure(S.tele, { font: 'mono', w: 500, size: 13 }) + 1, GROUND - 210, { font: 'mono', w: 500, size: 13, col: pick ? P.clayDk : '#8A7E68' });
     if (!pick) ['R .83', 'S .07', 'D .04'].forEach((s, i) => text(s, x - 200, GROUND - 180 + i * 18, { font: 'mono', w: 400, size: 11, col: '#6A5E48' }));
     light(x - 140, GROUND - 200, 260, '#FFC46B', .5);
-    board(x + 60, GROUND - 330, 270, 160, [[S.s48, 30, '#3A2210', 'mono', 44, 500], [S.sh, 50, '#1B1210', 'cn', 100], [S.shL, 26, '#3A2210', 'cn', 138, 700]], { posts: true, groundY: GROUND + 14, k: seg(t, bar(0, 2.8), bar(0, 3.1)) });
+    board(x + 60, GROUND - 330, 270, 160, [[S.s48, 30, '#3A2210', 'mono', 44, 500], [S.sh, 50, '#1B1210', 'cn', 100], [S.shL, 26, '#3A2210', 'cn', 138, 700]], { posts: true, groundY: GROUND + 14, k: seg(t, bar(1) - .1, bar(1) + .2) });
     light(x + 195, GROUND - 260, 340, '#FFC46B', .35);
   }
   // ---------- 1950: Turing ----------
   function turing(t, x) {
-    const b = bar(1);
+    const b = bar(1, 2.5);
     for (const d of [-1, 1]) {
       shape(rect(x + d * 130 - 90, GROUND - 330, 180, 344), 'booth' + d, { fill: '#3A2A3A', ink: '#120F18', lw: 2, sharp: true });
       shape(rect(x + d * 130 - 76, GROUND - 316, 152, 316), 'cur' + d, { fill: d < 0 ? '#7A3040' : '#2E4A6A', ink: '#120F18', lw: 1.2, sharp: true });
@@ -220,7 +219,7 @@
   }
   // ---------- 2016: AlphaGo ----------
   function alphago(t, x) {
-    const t0 = bar(3, 2.5);
+    const t0 = bar(3, 3.45);
     shape([[x - 200, GROUND - 40], [x + 200, GROUND - 40], [x + 240, GROUND + 6], [x - 240, GROUND + 6]], 'goT', { fill: '#A87A4A', ink: '#120F18', lw: 2, sharp: true });
     X.save(); X.strokeStyle = 'rgba(40,24,10,.6)'; X.lineWidth = 1; for (let i = 0; i < 9; i++) { const u = i / 8; X.beginPath(); X.moveTo(lerp(x - 190, x - 228, 0) + u * 380, GROUND - 38); X.lineTo(x - 228 + u * 456, GROUND + 4); X.stroke(); X.beginPath(); X.moveTo(lerp(x - 190, x - 228, u), GROUND - 38 + u * 42); X.lineTo(lerp(x + 190, x + 228, u), GROUND - 38 + u * 42); X.stroke(); } X.restore();
     for (let i = 0; i < 14; i++) { const u = hash(i + 3), v = hash(i + 9); X.fillStyle = i % 2 ? '#F2EEE4' : '#141218'; X.beginPath(); X.ellipse(x - 200 + u * 400 + v * 20, GROUND - 34 + v * 36, 9, 5, 0, 0, TAU); X.fill(); }
@@ -229,18 +228,19 @@
   }
 
   // ---------- 2017: Transformer — every word links to every other ----------
-  // Bar 4: the whole web at once. Bars 5–6: a different attention head on every beat, re-weighting and recolouring
-  // the web. Second half of bar 6: everything is pulled into one point of light, out of which comes the paper.
-  const TOK = WORDS.map((w, i) => ({ w, x: (hash(i * 1.7) - .5) * 1800, y: 390 + 400 * hash(i * 2.9 + 1), ph: hash(i + 5) * TAU }));
-  const HEADS = ['#FFD890', '#8FE0FF', '#FF9EC0', '#B6A0FF'], CORE = 520;
+  // Bar 4: the whole web at once, in gold, pulsing with the kick through bars 5–6. Second half of bar 6: everything is
+  // pulled into one point of light, out of which comes the paper. The words reach up to just under the Chinese tagline
+  // (the camera is craned up 70 px here, so world y 300 sits at screen y 370).
+  const TY = WORDS.map((w, i) => hash(i * 2.9 + 1)), TY0 = Math.min(...TY), TY1 = Math.max(...TY);
+  const TOK = WORDS.map((w, i) => ({ w, x: (hash(i * 1.7) - .5) * 1800, y: 296 + 424 * (TY[i] - TY0) / (TY1 - TY0), ph: hash(i + 5) * TAU }));
+  const CORE = 520, hc = '#FFD890';
   function attention(t, c, k) {
     const b4 = bar(4), on = seg(t, b4, b4 + .12), col = easeIn(seg(t, bar(6, 2), bar(7)));
-    const h = t < bar(5) ? 0 : (Math.floor((t - bar(5)) / BEAT) + 1) % 4, hc = HEADS[h];
     const pos = TOK.map(o => [lerp(c + o.x + Math.sin(t * .5 + o.ph) * 14, c, col), lerp(o.y + Math.cos(t * .6 + o.ph) * 10, CORE, col)]);
-    if (on > 0 && col < 1) {                                        // every token to every other, weights from the head
+    if (on > 0 && col < 1) {                                        // every token to every other, weights from a hash
       X.save(); X.globalCompositeOperation = 'lighter';
       for (let i = 0; i < pos.length; i++) for (let j = i + 1; j < pos.length; j++) {
-        const wgt = hash(i * 31 + j * 7 + h * 17); if (wgt < .78) continue;
+        const wgt = hash(i * 31 + j * 7); if (wgt < .78) continue;
         const a = (wgt - .78) / .22 * on * (1 - col) * (.45 + .55 * kick(t, 5));
         X.strokeStyle = rgba(hc, .5 * a); X.lineWidth = .6 + 2 * a; X.beginPath(); X.moveTo(...pos[i]); X.lineTo(...pos[j]); X.stroke();
         EM.strokeStyle = rgba(hc, .8 * a); EM.lineWidth = 1.4; EM.beginPath(); EM.moveTo(...pos[i]); EM.lineTo(...pos[j]); EM.stroke();
@@ -263,7 +263,7 @@
     X.fillStyle = 'rgba(10,8,16,.35)'; X.fillRect(px + 12, py + 14, w, h);
     shape(rect(px, py, w, h), 'page', { fill: '#F8F4EA', ink: '#120F18', lw: 1.4, sharp: true, wob: .4 });
     X.save(); X.translate(px + 22, py + h - 70); X.rotate(-Math.PI / 2); text(PAPER[11][0], 0, 0, { font: 'serif', w: 600, size: 12, col: '#8A8690' }); X.restore();
-    const hl = easeOut(seg(t, b + BEAT * .75, b + BEAT * 1.1));                     // the highlighter across the title
+    const hl = easeOut(seg(t, b + BEAT * .92, b + BEAT * 1.25));                     // the highlighter across the title
     if (hl > 0) { X.fillStyle = rgba('#FFD45A', .75); X.fillRect(x - 160, py + 50, 320 * hl, 30); EM.fillStyle = rgba('#FFC860', .35); EM.fillRect(x - 160, py + 50, 320 * hl, 30); }
     text(PAPER[8][0], x, py + 74, { font: 'serif', w: 700, size: 25, col: '#16131C', align: 'center' });
     for (let i = 0; i < 8; i++) {
@@ -273,7 +273,7 @@
     }
     text(PAPER[9][0], x, py + 232, { font: 'serif', w: 700, size: 13, col: '#16131C', align: 'center' });
     const f = { font: 'serif', w: 600, size: 9.6 }, lw = 340, words = ABSTRACT.split(' '), sp = measure(' ', f);
-    let lx = x - lw / 2, ly = py + 256; const hiA = words.indexOf('solely') - 1, hiB = hiA + 4, hk = easeOut(seg(t, b + BEAT * 1.4, b + BEAT * 1.8));   // based solely on attention mechanisms
+    let lx = x - lw / 2, ly = py + 256; const hiA = words.indexOf('solely') - 1, hiB = hiA + 4, hk = easeOut(seg(t, b + BEAT * 2.47, b + BEAT * 2.8));   // based solely on attention mechanisms
     words.forEach((wd, i) => {
       const ww = measure(wd, f); if (lx + ww > x + lw / 2) { lx = x - lw / 2; ly += 13; }
       if (i >= hiA && i <= hiB && hk > 0) { X.fillStyle = rgba('#FFD45A', .75 * hk); X.fillRect(lx - 1, ly - 9, ww + (i < hiB ? sp : 0) + 2, 12); }
@@ -333,8 +333,8 @@
     page(t, 0, -304, PB); screen();
     if (t < PB + .4) light(W / 2, CORE, 900, '#FFE6B0', 1.4 * (1 - em));
     // the sentence
-    const b = PB, xs = row(S.it, RX, 34), iIt = 6, fly = expoOut(seg(t, b + BEAT * 1.8, b + BEAT * 2.3)), B8 = bar(8);
-    const lift = easeOut(seg(t, b + BEAT * 2.4, b + BEAT * 2.7)), arcs = seg(t, b + BEAT * 3, b + BEAT * 3.5), win = seg(t, B8, B8 + BEAT * .25), ly = RY - 26 - lift * 40;
+    const b = PB, xs = row(S.it, RX, 34), iIt = 6, fly = expoOut(seg(t, b + BEAT * 2.45, b + BEAT * 2.95)), B8 = bar(8);
+    const lift = easeOut(seg(t, b + BEAT * 3.2, b + BEAT * 3.42)), arcs = seg(t, b + BEAT * 3.42, b + BEAT * 3.97), win = seg(t, B8, B8 + BEAT * .25), ly = RY - 26 - lift * 40;
     S.it.forEach((w, i) => { if (i === iIt) return;
       arc(xs[iIt], xs[i], ly, S.itW[i], arcs, i === 0 && win > 0 ? '#FFC23A' : '#3A4E86', A);
       if (arcs > .6) caption(Math.round(S.itW[i] * 100) + '%', xs[i], RY - 50, { font: 'mono', w: 500, size: i === 0 ? 20 : 14, col: i === 0 && win > 0 ? '#FFE08A' : '#D8DCF0', alpha: seg(arcs, .6, 1) * A, rim: i === 0 && win > 0 ? '#FFC23A' : '#6A78A8' });
@@ -345,13 +345,13 @@
       if (fly > 0) pill(w, lerp(sx, xs[i], fly), lerp(sy, RY, fly) - (i === iIt ? lift * 40 : 0), { alpha: seg(fly, 0, .3) * A, on: i === iIt ? lift : i === 0 ? win : 0 });
     });
     caption(win > .5 ? S.itA : S.itQ, RX, 200, { w: 900, size: 42, col: win > .5 ? '#FFE08A' : '#FFF1D0', alpha: lift * A, glow: .4, rim: win > .5 ? '#FFC23A' : '#D8B46A', scale: win > .5 ? lerp(1.3, 1, easeOut(seg(t, B8 + BEAT * .1, B8 + BEAT * .4))) : 1 });
-    caption(S.itL, RX, 660, { size: 27, alpha: seg(t, bar(8, 1), bar(8, 1.3)) * A });
+    caption(S.itL, RX, 660, { size: 27, alpha: seg(t, bar(8, .93), bar(8, 1.2)) * A });
     // why it mattered: all at once, on a whole rack of GPUs
-    const g = seg(t, bar(8, 2), bar(8, 2.1));
+    const g = seg(t, bar(8, 2.19), bar(8, 2.29));
     for (let i = 0; i < 14; i++) { const gx = RX - 377 + i * 58, gy = 770;
       shape(rrect(gx - 21, gy - 15, 42, 30, 4), 'gpu' + i, { fill: g > 0 ? mix('#2A2A3A', '#3A5A2A', g) : '#22222E', ink: '#0B0A12', lw: 1.2, sharp: true, alpha: A * seg(t, bar(8, 1.6), bar(8, 1.9)) });
       if (g > 0) { X.fillStyle = rgba('#9CFF7A', A * g * (.6 + .4 * kick(t, 4))); X.fillRect(gx - 13, gy - 4, 26, 8); EM.fillStyle = rgba('#7CFF5A', g * A); EM.fillRect(gx - 13, gy - 4, 26, 8); } }
-    caption(S.gpuL2, RX, 838, { size: 26, alpha: seg(t, bar(8, 2.1), bar(8, 2.4)) * A });
+    caption(S.gpuL2, RX, 838, { size: 26, alpha: seg(t, bar(8, 2.19), bar(8, 2.5)) * A });
   }
 
   // ---------- 2020.06: the OpenAI API — threads of light from the tower to the windows of the town ----------
@@ -364,7 +364,7 @@
     screen();
     const eye = toLayer(.22, GX, GB - 640), I0 = Math.floor(camX(bar(15) + 1) * .38 / 250);
     for (let k = 0; k < 7; k++) {
-      const t0 = bar(15) + k * BEAT / 2, p = easeOut(seg(t, t0, t0 + .3)); if (p <= 0) continue;
+      const t0 = bar(15) + k * BEAT / 2 - .3, p = easeOut(seg(t, t0, t0 + .3)); if (p <= 0) continue;
       const i = I0 + [-3, 1, -1, 3, -2, 2, 0][k], bx = i * 250 + 60 * hash(i), bh = 170 + 200 * hash(i + 11), bw = 120 + 60 * hash(i + 21);
       const cols = Math.max(1, Math.floor((bw - 24) / 36)), gx = (bw - cols * 36) / 2 + 9, cc = Math.floor(hash(i + 3) * cols), rr = 1 + Math.floor(hash(i + 4) * 2);
       const [wx, wy] = toLayer(.38, bx + gx + cc * 36 + 9, 812 - bh + 24 + rr * 48 + 13), mx = (eye[0] + wx) / 2, my = Math.min(eye[1], wy) - 160, pts = [];
@@ -392,7 +392,7 @@
       text(arrow, mx, GROUND - 150, { font: 'serif', w: 700, size: 26, col: '#9FC4E8', align: 'center' });
       text(name, mx, GROUND - 60, { font: 'en', w: 900, size: 40, col: '#FFF1D0', align: 'center', glow: .3 });
       for (let j = 0; j < 4; j++) {                                 // a book flies into the hopper on every beat
-        const t0 = b + j * BEAT + m * BEAT / 2, q = seg(t, t0, t0 + .45); if (q <= 0 || q >= 1) continue;
+        const t0 = b + j * BEAT + m * BEAT / 2 - .45, q = seg(t, t0, t0 + .45); if (q <= 0 || q >= 1) continue;
         const [bx, by] = [lerp(x - 420, mx, q), lerp(GROUND - 200, GROUND - 310, q) - 160 * Math.sin(Math.PI * q)];
         X.save(); X.translate(bx, by); X.rotate(q * 6); shape(rect(-14, -18, 28, 36), 'fly' + m + j, { fill: ['#A84D33', '#3E6A8A', '#6E8C52', '#C9A05A'][j], ink: '#120F18', lw: 1, sharp: true }); X.restore();
       }
@@ -416,14 +416,14 @@
       ink([[52, -58], [72, -100]], 5, '#FFD86A', 'horn', { emit: '#FFD86A' }); X.restore();
       light(ux, uy, 200 * q, '#E6D8FF', .6);
     }
-    const dome = easeIn(seg(t, bar(10, 2.6), bar(10, 3))), dy = lerp(-500, 0, dome);
+    const dome = easeIn(seg(t, bar(10, 2.05), bar(10, 2.44))), dy = lerp(-500, 0, dome);
     if (dome > 0) {
       X.save(); X.globalAlpha = .55; X.fillStyle = 'rgba(200,230,255,.25)'; X.beginPath(); X.ellipse(x, GROUND - 200 + dy, 250, 330, 0, Math.PI, TAU); X.lineTo(x + 250, GROUND + 14 + dy); X.lineTo(x - 250, GROUND + 14 + dy); X.closePath(); X.fill();
       X.strokeStyle = 'rgba(230,245,255,.9)'; X.lineWidth = 3; X.stroke(); X.restore();
       ink([[x - 150, GROUND - 420 + dy], [x - 190, GROUND - 260 + dy]], 6, 'rgba(255,255,255,.6)', 'shine', { taper: true });
-      if (dome >= 1) light(x, GROUND - 200, 400, '#E0F0FF', .8 * Math.exp(-(t - bar(10, 3)) * 5));
+      if (dome >= 1) light(x, GROUND - 200, 400, '#E0F0FF', .8 * Math.exp(-(t - bar(10, 2.44)) * 5));
     }
-    if (t > bar(10, 3.4)) { const q = backOut(seg(t, bar(10, 3.4), bar(10, 3.7))); X.save(); X.translate(x, GROUND - 140); X.scale(q, q);
+    if (t > bar(10, 2.93)) { const q = backOut(seg(t, bar(10, 2.93), bar(10, 3.2))); X.save(); X.translate(x, GROUND - 140); X.scale(q, q);
       shape(rrect(-34, -20, 68, 56, 8), 'lock', { fill: '#C9A45C', ink: '#120F18', lw: 2, sharp: true }); X.strokeStyle = '#120F18'; X.lineWidth = 7; X.beginPath(); X.arc(0, -20, 22, Math.PI, TAU); X.stroke(); X.restore(); }
     board(x - 600, GROUND - 400, 330, 170, [[S.s19, 30, '#3A2210', 'mono', 44, 500], [S.g2, 50, '#1B1210', 'en', 100, 900], [S.g2L, 25, '#3A2210', 'cn', 142, 700]], { posts: true, groundY: GROUND + 14, k: seg(t, b - .1, b + .2) });
   }
@@ -487,7 +487,7 @@
     X.fillStyle = shade(.45); X.beginPath(); X.ellipse(GX, top, 130, 62, 0, Math.PI, TAU); X.fill();
     ink([[GX, top - 62], [GX, top - 150]], 5, '#2A2E40', 'mast', { taper: false });
     const blink = frac(bpOf(t)) < .2 ? 1 : .2; X.fillStyle = rgba('#FF6A50', blink); X.beginPath(); X.arc(GX, top - 152, 6, 0, TAU); X.fill(); if (blink > .5) light(GX, top - 152, 60, '#FF6A50', .8);
-    const ey = GB - 640, open = easeOut(seg(t, b + 1.1, b + 1.4)), flare = t > bar(14) ? Math.exp(-(t - bar(14)) * 3.5) : 0;
+    const ey = GB - 640, open = easeOut(seg(t, b + BEAT * 1.68, b + BEAT * 1.68 + .3)), flare = t > bar(14) ? Math.exp(-(t - bar(14)) * 3.5) : 0;
     X.fillStyle = '#0A0B14'; X.beginPath(); X.ellipse(GX, ey, 100, 36, 0, 0, TAU); X.fill();                 // socket, iris, core
     if (open > 0) { X.fillStyle = mix('#C8761E', '#FFD27A', flare); X.beginPath(); X.ellipse(GX, ey, 80 * open, 24 * open, 0, 0, TAU); X.fill();
       X.fillStyle = mix('#FFE7A8', '#FFFFFF', flare); X.beginPath(); X.ellipse(GX, ey, 34 * open, 14 * open, 0, 0, TAU); X.fill();
@@ -526,16 +526,16 @@
   function opening(t) {
     if (t > bar(1) + .3) return;
     screen();
-    const lift = (crane(t) + 420) * .78, out = 1 - seg(t, bar(0, 2.6), bar(1) + .1), y = 410 - lift;
-    lightType(S.title, W / 2, y, t, .3, { from: [W / 2 - 590, 1180], font: 'cn', w: 900, size: 156, track: 30, land: 1.05, alpha: out });
-    const la = seg(t, 1.2, 1.55) * out, rule = easeOut(seg(t, 1.25, 1.9));
+    const lift = (crane(t) + 420) * .78, out = 1 - seg(t, bar(0, 3.5), bar(1, .75)), y = 410 - lift;
+    lightType(S.title, W / 2, y, t, bar(0, .5), { from: [W / 2 - 590, 1180], font: 'cn', w: 900, size: 156, track: 30, land: bar(0, 2.5) - bar(0, .5), alpha: out });
+    const la = seg(t, bar(0, 2.5), bar(0, 3)) * out, rule = easeOut(seg(t, bar(0, 2.5), bar(0, 3.5)));
     text(S.titleEn, W / 2, y + 112, { font: 'mono', w: 500, size: 24, col: '#FFF1D0', align: 'center', track: 9, alpha: la });
     X.save(); X.globalAlpha = out; X.strokeStyle = rgba('#F2B655', .9); X.lineWidth = 2;
     for (const d of [-1, 1]) { X.beginPath(); X.moveTo(W / 2 + d * 150, y + 168); X.lineTo(W / 2 + d * (150 + 330 * rule), y + 168); X.stroke(); }
     X.restore();
     for (const d of [-1, 1]) if (rule > 0) light(W / 2 + d * (150 + 330 * rule), y + 168, 40, P.amber, out);
     text(S.titleY, W / 2, y + 180, { font: 'en', w: 700, size: 34, col: '#F2D08A', align: 'center', track: 6, alpha: la, glow: .3 });
-    if (t > 1.35) light(W / 2, y, 900, '#FFC46B', .5 * Math.exp(-(t - 1.35) * 2.5) * out);
+    if (t > bar(0, 2.5)) light(W / 2, y, 900, '#FFC46B', .5 * Math.exp(-(t - bar(0, 2.5)) * 2.5) * out);
   }
 
   // ---------- the breakthrough titles, written in light across the sky ----------
@@ -544,18 +544,18 @@
     const b4 = bar(4), out4 = 1 - seg(t, bar(6, 2), bar(6, 3));
     if (t > b4 && out4 > 0) {
       lightType(S.tf, W / 2, 165, t, b4, { from: [W / 2 + 340, 560], size: 150, land: 1.1, alpha: out4 });
-      text(S.tfS, W / 2, 272, { font: 'mono', w: 500, size: 24, col: '#FFF1D0', align: 'center', track: 6, alpha: seg(t, b4 + 1.1, b4 + 1.4) * out4 });
+      text(S.tfS, W / 2, 272, { font: 'mono', w: 500, size: 24, col: '#FFF1D0', align: 'center', track: 6, alpha: seg(t, bar(4, 1.67), bar(4, 1.67) + .3) * out4 });
       text(S.tfL, W / 2, 330, { font: 'cn', w: 700, size: 34, col: '#FFE6B0', align: 'center', alpha: seg(t, bar(5), bar(5) + .3) * out4, glow: .3 });
     }
-    if (t > b4 && t < bar(6, 2)) seal('Google', 1740, 160, 66, t, bar(4, 2));
+    if (t > b4 && t < bar(6, 2)) seal('Google', 1740, 160, 66, t, bar(4, 2.22));
     const b12 = bar(12), out12 = 1 - seg(t, bar(13, 3), bar(14) - .1);
     if (t > b12 && out12 > 0) {
       X.save(); X.globalAlpha = out12;
       lightType(S.g3, 560, 190, t, b12, { from: [W / 2 + 300, 420], size: 170, land: 1.0 });
       X.restore();
-      text(S.g3S, 560, 278, { font: 'mono', w: 500, size: 28, col: '#FFF1D0', align: 'center', track: 6, alpha: seg(t, b12 + 1, b12 + 1.3) * out12 });
+      text(S.g3S, 560, 278, { font: 'mono', w: 500, size: 28, col: '#FFF1D0', align: 'center', track: 6, alpha: seg(t, bar(12, 1.48), bar(12, 1.48) + .3) * out12 });
       text(S.g3L, 560, 336, { font: 'cn', w: 900, size: 40, col: '#FFE6B0', align: 'center', alpha: seg(t, bar(13), bar(13) + .3) * out12, glow: .3 });
-      if (out12 > .5) seal('OpenAI', 1740, 160, 66, t, bar(12, 2), drawOpenAI);
+      if (out12 > .5) seal('OpenAI', 1740, 160, 66, t, bar(12, 2.46), drawOpenAI);
     }
   }
 
