@@ -542,19 +542,20 @@
     // the page: centre, then to the left for the tower and the phone; dimmed while the paper speaks
     const left = easeIO(seg(t, TW - .25, TW + .25)), s = lerp(.95, .66, left), pw = 1100 * s, px = lerp(W / 2, 470, left) - pw / 2, py = lerp(262, 300, left) + 80 * (1 - easeOut(seg(t, CIN, CIN + .35)));
     // the push-in: onto 等等，我再想想。 when it pops, held through the Waits, then back out
-    const ahaT = bar(57, 2.43), push = easeOut(seg(t, ahaT, ahaT + .4)) * (1 - easeIO(seg(t, bar(58, 1.1), bar(58, 1.7)))), z = 1 + .55 * push;
+    const ahaT = bar(57, 2.43), push = 0, z = 1;                                     // the page keeps its size; the Waits come out of the line
     const ax = px + 230 * s, ay = py + 382 * s, fcx = lerp(W / 2, ax, push), fcy = lerp(H / 2, ay, push);
     const toS = (u, v) => [W / 2 + (u - fcx) * z, H / 2 + (v - fcy) * z];
+    nvTower(t, 1440, seg(t, TW + .05, TW + .4) * (1 - seg(t, B59 - .25, B59 + .1)));   // behind the page, once the page has moved aside
     overlay(() => { X.translate(W / 2, H / 2); X.scale(z, z); X.translate(-fcx, -fcy); X.translate(px, py); X.scale(s, s); dsPage(t); }, easeOut(seg(t, CIN, CIN + .3)));
     if (t > ahaT && t < ahaT + .6) { const [lx, ly] = toS(ax, ay), k = 1 - (t - ahaT) / .6, fg = X.createRadialGradient(lx, ly, 0, lx, ly, 420);   // the line flares (kept out of the bloom: the page stays legible)
       fg.addColorStop(0, rgba('#FFE58A', .55 * k)); fg.addColorStop(1, rgba('#FFE58A', 0)); X.save(); X.globalCompositeOperation = 'lighter'; X.fillStyle = fg; X.fillRect(lx - 420, ly - 420, 840, 840); X.restore(); }
-    nvTower(t, 1440, seg(t, TW - .2, TW + .2) * (1 - seg(t, B59 - .25, B59 + .1)));
     appStore(t, 1440, lerp(1100, 170, easeOut(seg(t, B59 - .3, B59 + .15))), seg(t, B59 - .3, B59));
     waits(t, 1 - seg(t, TW - .4, TW), toS(ax, ay));
     text(S.homage, W / 2, 1000 - 70 * 0, { font: 'serif', w: 700, size: 22, col: '#FFB8A8', align: 'center', alpha: seg(t, FLAG, FLAG + .3) * (1 - seg(t, TW - .3, TW)) });
     X.restore();
-    lightType(S.r1, W / 2, 110, t, B57, { font: 'en', w: 900, size: 92, track: 8, from: [hx, hy], land: .9, alpha: (1 - seg(t, B60 - .5, B60)) * (1 - push) });
-    text(S.r1d, W / 2, 190, { font: 'cn', w: 700, size: 30, col: '#FFE6B0', align: 'center', glow: .4, alpha: seg(t, bar(57, .94), bar(57, 1.3)) * (1 - push), track: 2 });
+    const tAside = seg(t, bar(58, .3), bar(58, .46)) * (1 - seg(t, TW - .05, TW + .3));
+    lightType(S.r1, W / 2, 110, t, B57, { font: 'en', w: 900, size: 92, track: 8, from: [hx, hy], land: .9, alpha: (1 - seg(t, B60 - .5, B60)) * (1 - tAside) });
+    text(S.r1d, W / 2, 190, { font: 'cn', w: 700, size: 30, col: '#FFE6B0', align: 'center', glow: .4, alpha: seg(t, bar(57, .94), bar(57, 1.3)) * (1 - tAside), track: 2 });
     const sub1 = seg(t, TW, TW + .3) * (1 - seg(t, B59 - .2, B59 + .1)), sub2 = seg(t, bar(59, 2.18), bar(59, 2.5));
     text(S.r1L, lerp(W / 2, 470, left), 975, { font: 'cn', w: 900, size: 40, col: '#FFF1D0', align: 'center', glow: .6, alpha: sub1 });
     text(S.first, 1440, 990, { font: 'cn', w: 900, size: 34, col: '#FFF1D0', align: 'center', glow: .5, alpha: sub2 });

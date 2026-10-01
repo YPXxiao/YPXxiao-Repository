@@ -199,6 +199,7 @@ function chroma(dx) {
 }
 
 // ---------- the HUD: one hairline ruler and the date, kept quiet ----------
+const CREDIT = T_('Made By 颜家之星YanStar');
 const RULER = { y0: 1948, y1: 2027, x: 600, w: 720 };
 // rulerX(year): position along the ruler. Logarithmic in years-before-now, so the recent past gets the room:
 // 1948–2010 share the left fifth, every year since 2017 gets its own wide step.
@@ -217,7 +218,7 @@ function hud(t, h) {
   text(h.date || '', 96, H - 58, { font: 'mono', w: 500, size: 30, col: P.cream, alpha: a, track: 3 });
   if (h.chapter) text(h.chapter, 96, H - 98, { font: 'mono', w: 400, size: 13, col, alpha: a * .9, track: 4 });
   text('大模型编年史', W - 96, H - 58, { font: 'cn', w: 700, size: 20, col, alpha: a, align: 'right', track: 6 });
-  if (h.metric) { text(h.metricLabel || '', W - 96, H - 98, { font: 'mono', w: 400, size: 13, col, alpha: a * .9, align: 'right', track: 4 }); }
+  text(CREDIT, W - 96, H - 98, { font: 'term', w: 400, size: 14, col, alpha: a * .9, align: 'right', track: 3 });          // through the whole film
   if (h.metric) text(h.metric, W - 300, H - 58, { font: 'mono', w: 500, size: 22, col: P.amber, alpha: a, align: 'right', track: 2, glow: .3 });
 }
 
