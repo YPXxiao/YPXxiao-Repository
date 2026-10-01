@@ -234,7 +234,7 @@ function drawOnce(t) {
 function drawFrame(t, fps = window.FPS || 24) {
   const n = Math.max(1, Math.round(MBLUR(t)));
   if (n === 1) return drawOnce(t);
-  const shutter = .25 / fps;                                   // a 90° shutter: crisp, with a little streak on whips
+  const shutter = .5 / fps;                                    // a 180° shutter
   accX.setTransform(1, 0, 0, 1, 0, 0); accX.globalCompositeOperation = 'source-over';
   for (let k = 0; k < n; k++) {
     drawOnce(t + shutter * ((k + .5) / n - .5));
