@@ -151,7 +151,7 @@
       clawd(px, py, lerp(6, 15, u), { arm: .9, bounce: 0 }); return;
     }
     if (t > B72 - .3) {                                                           // the end of the road
-      const stop = XEND - 120, u = easeOut(seg(t, B72 - .3, bar(72, 2.2))), x = lerp(Math.min(x0, stop), stop, u);
+      const stop = XEND - 250, u = easeOut(seg(t, B72 - .3, bar(72, 2.2))), x = lerp(Math.min(x0, stop), stop, u);
       const look = t > bar(72, 2.27) && t < bar(73) ? -1 : 0, wink = Math.sin(Math.PI * seg(t, bar(73, 3.53), bar(73, 3.53) + .45));
       const put = t > bar(72, 3.5) && t < bar(73, .5) ? .9 : 0;
       clawd(x, GROUND + 16, 15, { arm: put || .3, prop: lamp, bounce: u < 1 ? 1.4 : .4, look, wink });
@@ -486,7 +486,8 @@
   function r1(t) {
     screen();
     const g = X.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#141B3A'); g.addColorStop(.5, '#4A4E86'); g.addColorStop(.74, '#E8A882'); g.addColorStop(1, '#3A2A3A'); X.fillStyle = g; X.fillRect(0, 0, W, H);
-    light(W / 2 + 200, 800, 1200, '#FFC890', .8 + .2 * kick(t, 4));
+    { const sg = X.createRadialGradient(W / 2 + 200, 800, 0, W / 2 + 200, 800, 1200); sg.addColorStop(0, rgba('#FFC890', .45)); sg.addColorStop(.4, rgba('#FFC890', .14)); sg.addColorStop(1, rgba('#FFC890', 0));
+      X.save(); X.globalCompositeOperation = 'lighter'; X.fillStyle = sg; X.fillRect(0, 0, W, H); X.restore(); }        // the dawn glow, kept out of the bloom so the page stays readable
     for (let i = 0; i < 40; i++) { const x = hash(i * 3.1) * W, y = hash(i * 7.7) * 300; X.fillStyle = rgba('#FFFFFF', .5 * (1 - seg(t, B57, B60))); X.beginPath(); X.arc(x, y, 1.2 + hash(i), 0, TAU); X.fill(); }
     skyline(880, t, (x, y) => .25);
     burst(W / 2 + 200, 820, t, B57, { life: 1.6 });
@@ -531,7 +532,7 @@
     });
     if (t > bar(60, 3.47)) { X.fillStyle = '#E6E6E6'; X.beginPath(); X.arc(tx + 36, y - 6, 6, 0, TAU); X.fill(); tf(typed(S.ccDone, t, bar(60, 3.47), bar(60, 3.8)), tx + 54, y, '#FFFFFF', 18); }
     // the house, built out of what flies out of the window
-    const hx = x + 330, hb = GROUND + 14, built = [bar(60, 1.48), bar(60, 2.23), bar(60, 2.94)].map(t0 => seg(t, t0 + .1, t0 + .45));
+    const hx = x + 440, hb = GROUND + 14, built = [bar(60, 1.48), bar(60, 2.23), bar(60, 2.94)].map(t0 => seg(t, t0 + .1, t0 + .45));
     [bar(60, 1.48), bar(60, 2.23), bar(60, 2.94)].forEach((t0, i) => {          // the code, flying out in strokes
       for (let k = 0; k < 14; k++) { const lt = t - t0 - k * .015; if (lt < 0 || lt > .5) continue; const u = easeIO(lt / .5), sx = tx + tw - 40, sy = ty + 220 + i * 60, ex = hx - 100 + hash(k + i * 20) * 200, ey = hb - [60, 200, 90][i] - hash(k * 3 + i) * 80;
         const px = lerp(sx, ex, u), py = lerp(sy, ey, u) - Math.sin(Math.PI * u) * 160; X.fillStyle = ['#D97757', '#F2B655', '#9FD0FF'][k % 3]; X.fillRect(px - 9, py - 2, 18 + 10 * hash(k), 4); light(px, py, 30, '#FFC890', .5); }
@@ -847,15 +848,15 @@
   // ================= bars 72–74: the end of the road =================
   function roadEnd(t) {
     // past the end of the thread: the paper is still blank
-    const x0 = XEND; X.save(); const g = X.createLinearGradient(x0 - 40, 0, x0 + 700, 0); g.addColorStop(0, rgba('#F3EBDD', 0)); g.addColorStop(1, rgba('#F3EBDD', 1)); X.fillStyle = g; X.fillRect(x0 - 40, -800, 3000, 2600); X.restore();
+    const x0 = XEND; X.save(); const g = X.createLinearGradient(x0 - 20, 0, x0 + 420, 0); g.addColorStop(0, rgba('#F3EBDD', 0)); g.addColorStop(.6, rgba('#F3EBDD', .92)); g.addColorStop(1, rgba('#F3EBDD', 1)); X.fillStyle = g; X.fillRect(x0 - 40, -800, 3000, 2600); X.restore();
     light(x0, GROUND + 54, 80, '#FFD890', .9); X.fillStyle = '#FFE6A8'; X.beginPath(); X.arc(x0, GROUND + 54, 6, 0, TAU); X.fill();
-    if (t > bar(73, .02)) { const q = backOut(seg(t, bar(73, .02), bar(73, .3))); X.save(); X.translate(x0 - 150, GROUND + 30); X.scale(q, q); X.translate(-(x0 - 150), -(GROUND + 30)); stone(x0 - 150, S.y2026); X.restore();
-      if (t < bar(73, .02) + .4) for (let k = 0; k < 8; k++) { const lt = (t - bar(73, .02)) / .4, an = Math.PI + hash(k) * Math.PI; X.fillStyle = rgba('#C8B8A0', 1 - lt); X.beginPath(); X.arc(x0 - 150 + Math.cos(an) * 80 * lt, GROUND + 40 + Math.sin(an) * 30 * lt, 4, 0, TAU); X.fill(); } }
+    if (t > bar(73, .02)) { const q = backOut(seg(t, bar(73, .02), bar(73, .3))); X.save(); X.translate(x0 - 70, GROUND + 30); X.scale(q, q); X.translate(-(x0 - 70), -(GROUND + 30)); stone(x0 - 70, S.y2026); X.restore();
+      if (t < bar(73, .02) + .4) for (let k = 0; k < 8; k++) { const lt = (t - bar(73, .02)) / .4, an = Math.PI + hash(k) * Math.PI; X.fillStyle = rgba('#C8B8A0', 1 - lt); X.beginPath(); X.arc(x0 - 70 + Math.cos(an) * 80 * lt, GROUND + 40 + Math.sin(an) * 30 * lt, 4, 0, TAU); X.fill(); } }
     if (t > bar(73, 1.05)) {                                                      // the sign, written in light on the blank page
       const sx = x0 + 420, sy = GROUND - 420, q = seg(t, bar(73, 1.05), bar(73, 1.6));
       X.save(); X.strokeStyle = rgba('#E8A040', .9 * q); X.lineWidth = 4; X.lineCap = 'round';
-      X.beginPath(); X.moveTo(sx, GROUND + 14); X.lineTo(sx, GROUND + 14 - 230 * q); X.stroke();
-      X.beginPath(); X.roundRect(sx - 230, sy - 40, 460 * q, 190, 18); X.stroke(); X.restore();
+      X.beginPath(); X.moveTo(sx, GROUND + 14); X.lineTo(sx, GROUND + 14 - 280 * q); X.stroke();
+      X.fillStyle = rgba('#1E1828', .88 * q); X.beginPath(); X.roundRect(sx - 230, sy - 40, 460 * q, 190, 18); X.fill(); X.stroke(); X.restore();
       lightType(S.next1, sx, sy + 36, t, bar(73, 1.05), { font: 'en', w: 900, size: 80, track: 8, from: [x0, GROUND + 54], land: .7 });
       lightType(S.next2, sx, sy + 116, t, bar(73, 1.52), { font: 'cn', w: 900, size: 52, track: 6, from: [x0, GROUND + 54], land: .7 });
     }
