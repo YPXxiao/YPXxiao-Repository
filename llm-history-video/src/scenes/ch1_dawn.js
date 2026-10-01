@@ -61,7 +61,7 @@
   const surge = t => { let s = 0; for (let n = 1; n <= 16; n++) s += (n < 4 ? 80 : 140) * easeOut(seg(t, bar(n) - .25, bar(n) + .35)); return s; };
   const WHIPS = [9, 10, 11, 12, 16];
   const whip = t => WHIPS.reduce((s, n) => s + 520 * easeIO(seg(t, bar(n) - .3, bar(n) + .05)), 0);
-  const camX = t => 600 + speed(t) + surge(t) + whip(t);
+  const camX = t => 600 + speed(pace(t)) + surge(t) + whip(t);
   const camR = t => WHIPS.reduce((r, n) => r + .035 * Math.sin(Math.PI * seg(t, bar(n) - .3, bar(n) + .05)) * (n % 2 ? 1 : -1), 0);
   const crane = t => -420 * (1 - easeIO(seg(t, bar(0, 3), bar(1) + .4)));      // the opening: looking up into the sky
   const V = () => window.VALLEY, dusk = t => easeIO(seg(t, bar(15, .5), END));           // afternoon → the valley's dusk

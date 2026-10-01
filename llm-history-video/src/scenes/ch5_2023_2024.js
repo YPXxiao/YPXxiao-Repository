@@ -55,7 +55,7 @@
   const slowK = t => (1 - .6 * easeIO(seg(t, bar(50) + .1, bar(50, 1)))) * (1 - easeIO(seg(t, bar(51, 3), B52 + .4)));   // read slowly, then held: o1 starts from this board
   const DT = 1 / 240, DRIFT = (() => { const a = []; let x = 0; for (let tt = B32; tt <= B52 + 12; tt += DT) { a.push(x); x += 300 * slowK(tt) * DT; } return a; })();
   const drift = t => { const f = (t - B32) / DT, i = clamp(Math.floor(f), 0, DRIFT.length - 2); return lerp(DRIFT[i], DRIFT[i + 1], f - i); };
-  const camX = t => drift(t) + surge(t) + whip(t);
+  const camX = t => drift(pace(t)) + surge(t) + whip(t);
   const camR = t => WH.reduce((r, n) => r + .03 * Math.sin(Math.PI * seg(t, bar(n) - .3, bar(n) + .05)) * (n % 2 ? 1 : -1), 0);
   const crane = t => -330 * easeIO(seg(t, bar(38, 2), bar(39, 2))) * (1 - easeIO(seg(t, bar(39, 3.2), bar(40) + .05)));   // up to the lanterns
   const STX = (n, b = 1.3) => camX(bar(n) + b) - 120;

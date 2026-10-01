@@ -34,9 +34,21 @@ function kf(t, keys, e = ease) {
 }
 // 30 fps comfort: when the film is rendered at 30 fps the hand-drawn boil changes 10 times a second and the grain and shakes
 // 15 (even cadences on 30 frames), and they follow the frame's own time, not each motion-blur sub-frame
-const LOWFPS = () => (window.FPS || 60) <= 30;
+const FPS_Q = +new URLSearchParams(location.search).get('fps') || 0;   // render.mjs passes ?fps= so that load-time layout already knows
+const LOWFPS = () => (window.FPS || FPS_Q || 60) <= 30;
 let FT = null;
 const shake = (t, amt) => { const f = Math.floor((FT ?? t) * (LOWFPS() ? 15 : 24)); return [(hash(f * 1.7) - .5) * 2 * amt, (hash(f * 2.3 + 9) - .5) * 2 * amt]; };
+// 30 fps reading pace: at 30 fps, text riding the road's steady 300 px/s moves 10 px a frame and doubles on screen. So on the 30 fps
+// cut the steady drift is re-timed inside every bar: it slows to a quarter while each station is read (mid-bar) and makes the
+// distance up in the ¾ s before the bar line, together with the whip that lands each station on it. pace(t) is a time warp that
+// equals t on every bar line.
+const PACE_LO = .25, PACE_F = .3, PACE_C = -.118;
+const paceR0 = p => { const q = ((p - PACE_C) % 1 + 1) % 1, d = Math.min(q, 1 - q); return PACE_LO + (d < PACE_F / 2 ? (1 - PACE_LO) / PACE_F * (1 + Math.cos(2 * Math.PI * d / PACE_F)) : 0); };
+const PACE_W = (() => { const N = 4000, a = [0]; let s = 0; for (let i = 0; i < N; i++) { s += paceR0((i + .5) / N) / N; a.push(s); } return a.map(v => v / s); })();
+const paceP = t => { const u = (t - OFF) / (4 * BEAT), n = Math.floor(u); return [n, u - n]; };
+const pace = t => { if (!LOWFPS()) return t; const [n, p] = paceP(t), f = p * (PACE_W.length - 1), i = Math.min(Math.floor(f), PACE_W.length - 2);
+  return OFF + (n + lerp(PACE_W[i], PACE_W[i + 1], f - i)) * 4 * BEAT; };
+const paceR = t => LOWFPS() ? paceR0(paceP(t)[1]) : 1;
 const hexRGB = h => { const n = parseInt(h.slice(1), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; };
 function mix(a, b, k) { const A = hexRGB(a), B = hexRGB(b); return '#' + A.map((v, i) => Math.round(lerp(v, B[i], clamp(k))).toString(16).padStart(2, '0')).join(''); }
 const rgba = (h, a) => { const [r, g, b] = hexRGB(h); return `rgba(${r},${g},${b},${a})`; };
@@ -239,7 +251,7 @@ function drawOnce(t) {
   if (SCENES.length) SCENES[i][1](t, t - SCENES[i][0]);
 }
 function drawFrame(t) {
-  const n = Math.max(LOWFPS() ? 3 : 1, Math.round(MBLUR(t)));                // at 30 fps every frame gets a 180° shutter
+  const n = Math.max(LOWFPS() ? Math.max(3, Math.ceil(2 * paceR(t))) : 1, Math.round(MBLUR(t)));   // at 30 fps every frame gets a 180° shutter, denser while the road hurries
   FT = t;
   if (n === 1) { drawOnce(t); FT = null; return; }
   const shutter = .5 / 30;                                     // a 180° shutter at 30 fps, whatever the output rate: a 60 fps

@@ -225,7 +225,7 @@
   const slow = t => 1 - .72 * easeIO(seg(t, B30 + .2, bar(30, 1.2))) * (1 - easeIO(seg(t, bar(31, 2), bar(31, 3.5))));
   const DT = 1 / 240, DRIFT = (() => { const a = []; let x = 0; for (let tt = B28; tt <= B32 + 1; tt += DT) { a.push(x); x += 300 * slow(tt) * DT; } return a; })();
   const drift = t => { const f = (t - B28) / DT, i = clamp(Math.floor(f), 0, DRIFT.length - 2); return lerp(DRIFT[i], DRIFT[i + 1], f - i); };
-  const camX = t => drift(t) + surge(t) + whip(t);
+  const camX = t => drift(pace(t)) + surge(t) + whip(t);
   const whipR = t => .035 * Math.sin(Math.PI * seg(t, B30 - .3, B30 + .05));
   const CRX = camX(bar(28) + 1.6), BX = camX(bar(30, 2));                  // the Code Red campus, the Bing screen
   const LABS = Array.from({ length: 8 }, (_, j) => ({ x: CRX * .2 - 700 + j * 250 + 60 * hash(j + 3), w: 120 + 70 * hash(j + 5), h: 140 + 160 * hash(j + 9), on: LAB_T[j] }));

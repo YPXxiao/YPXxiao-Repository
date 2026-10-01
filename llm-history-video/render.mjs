@@ -70,7 +70,7 @@ async function openPage(tag = '') {
   const page = await browser.newPage();
   page.on('console', m => { if (['error', 'warn'].includes(m.type())) console.log(`[page${tag}]`, m.text()); });
   page.on('pageerror', e => console.log(`[page error${tag}]`, e.message));
-  await page.goto(pathToFileURL(resolve('studio.html')).href + '?render', { waitUntil: 'networkidle0' });
+  await page.goto(pathToFileURL(resolve('studio.html')).href + '?render&fps=' + fps, { waitUntil: 'networkidle0' });
   await page.waitForFunction('window.ready === true', { timeout: 180000 });
   await page.evaluate(f => { window.FPS = f; }, fps);
   if (args.loop) {
