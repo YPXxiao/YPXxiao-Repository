@@ -239,10 +239,10 @@ function drawOnce(t) {
   if (SCENES.length) SCENES[i][1](t, t - SCENES[i][0]);
 }
 function drawFrame(t) {
-  const n = LOWFPS() ? Math.max(4, Math.round(MBLUR(t) * 3)) : Math.max(1, Math.round(MBLUR(t)));   // at 30 fps: a blur on every frame, dense on fast moves
+  const n = Math.max(LOWFPS() ? 3 : 1, Math.round(MBLUR(t)));                // at 30 fps every frame gets a 180° shutter
   FT = t;
   if (n === 1) { drawOnce(t); FT = null; return; }
-  const shutter = (LOWFPS() ? .83 : .5) / 30;                    // 300° at 30 fps for the 30 fps cut; otherwise 180°                                     // a 180° shutter at 30 fps, whatever the output rate: a 60 fps
+  const shutter = .5 / 30;                                     // a 180° shutter at 30 fps, whatever the output rate: a 60 fps
                                                                // render that a platform cuts to 30 shows exactly the 30 fps look
   accX.setTransform(1, 0, 0, 1, 0, 0); accX.globalCompositeOperation = 'source-over';
   for (let k = 0; k < n; k++) {

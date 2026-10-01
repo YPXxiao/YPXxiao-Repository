@@ -50,13 +50,13 @@
 
   // ---------- the camera: the usual drift, a surge into every downbeat, a whip into each new station ----------
   const WH = [34, 35, 36, 37, 40, 42, 44, 45, 46, 47, 48, 49, 50];
-  const surge = t => { let s = 0; for (let n = 33; n <= 50; n++) s += 140 * easeIO(seg(t, bar(n) - .35, bar(n) + .45)); return s; };
-  const whip = t => WH.reduce((s, n) => s + 520 * easeIO(seg(t, bar(n) - .5, bar(n) + .15)), 0);
+  const surge = t => { let s = 0; for (let n = 33; n <= 50; n++) s += 140 * easeOut(seg(t, bar(n) - .25, bar(n) + .35)); return s; };
+  const whip = t => WH.reduce((s, n) => s + 520 * easeIO(seg(t, bar(n) - .3, bar(n) + .05)), 0);
   const slowK = t => (1 - .6 * easeIO(seg(t, bar(50) + .1, bar(50, 1)))) * (1 - easeIO(seg(t, bar(51, 3), B52 + .4)));   // read slowly, then held: o1 starts from this board
   const DT = 1 / 240, DRIFT = (() => { const a = []; let x = 0; for (let tt = B32; tt <= B52 + 12; tt += DT) { a.push(x); x += 300 * slowK(tt) * DT; } return a; })();
   const drift = t => { const f = (t - B32) / DT, i = clamp(Math.floor(f), 0, DRIFT.length - 2); return lerp(DRIFT[i], DRIFT[i + 1], f - i); };
   const camX = t => drift(t) + surge(t) + whip(t);
-  const camR = t => WH.reduce((r, n) => r + .03 * Math.sin(Math.PI * seg(t, bar(n) - .5, bar(n) + .15)) * (n % 2 ? 1 : -1), 0);
+  const camR = t => WH.reduce((r, n) => r + .03 * Math.sin(Math.PI * seg(t, bar(n) - .3, bar(n) + .05)) * (n % 2 ? 1 : -1), 0);
   const crane = t => -330 * easeIO(seg(t, bar(38, 2), bar(39, 2))) * (1 - easeIO(seg(t, bar(39, 3.2), bar(40) + .05)));   // up to the lanterns
   const STX = (n, b = 1.3) => camX(bar(n) + b) - 120;
   const X32 = STX(32, 1.6), X34 = STX(34), X35 = STX(35), X36 = STX(36), X40 = STX(40, 2.7), X44 = STX(44), X45 = STX(45), X46 = STX(46), X47 = STX(47), X48 = STX(48), X49 = STX(49), X50 = STX(50, 2.2);
@@ -486,7 +486,7 @@
 
   // ---------- frames ----------
   const prevMB = MBLUR;
-  MBLUR = t => t < B32 ? prevMB(t) : WH.some(n => t > bar(n) - .5 && t < bar(n) + .2) ? 6 : (t > bar(39, 3.2) && t < bar(40) + .1) ? 4 : [33, 38, 39, 41, 43].some(n => t > bar(n) - .25 && t < bar(n) + .2) ? 3 : 1;
+  MBLUR = t => t < B32 ? prevMB(t) : WH.some(n => t > bar(n) - .3 && t < bar(n) + .1) ? 6 : (t > bar(39, 3.2) && t < bar(40) + .1) ? 4 : [33, 38, 39, 41, 43].some(n => t > bar(n) - .25 && t < bar(n) + .2) ? 3 : 1;
   scenes([[B32, road]]);
   // for the o1 opening (bar 52): the road, the camera, and where the chalk strawberry is
   window.ROAD5 = { road, camX, berry: () => [X50 - 420 + 792, GROUND - 560 + 162], board: () => [X50 - 420, GROUND - 560] };

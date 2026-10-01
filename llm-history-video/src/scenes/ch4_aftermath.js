@@ -219,14 +219,14 @@
   const LAB_T = [bar(28, 1), bar(28, 3), bar(29), bar(29, .98), bar(29, 1.49), bar(29, 2.48), bar(29, 2.99), bar(29, 3.5)];
   const hitP = (t, list, k = 5) => list.reduce((m, ti) => Math.max(m, t >= ti ? Math.exp(-(t - ti) * k) : 0), 0);
   const SL_T = [bar(31, .5), bar(31, .97), bar(31, 1.48), bar(31, 1.74), bar(31, 1.99), bar(31, 2.25), bar(31, 2.5), bar(31, 2.76), bar(31, 2.98), bar(31, 3.23), bar(31, 3.49)];
-  const surge = t => { let s = 0; for (const n of [29, 31]) s += 140 * easeIO(seg(t, bar(n) - .35, bar(n) + .45)); return s; };
-  const whip = t => 520 * easeIO(seg(t, B30 - .5, B30 + .15));
+  const surge = t => { let s = 0; for (const n of [29, 31]) s += 140 * easeOut(seg(t, bar(n) - .25, bar(n) + .35)); return s; };
+  const whip = t => 520 * easeIO(seg(t, B30 - .3, B30 + .05));
   // the drift slows to a walk while the Bing screen is read (bar 30 to mid-bar 31), never stopping
   const slow = t => 1 - .72 * easeIO(seg(t, B30 + .2, bar(30, 1.2))) * (1 - easeIO(seg(t, bar(31, 2), bar(31, 3.5))));
   const DT = 1 / 240, DRIFT = (() => { const a = []; let x = 0; for (let tt = B28; tt <= B32 + 1; tt += DT) { a.push(x); x += 300 * slow(tt) * DT; } return a; })();
   const drift = t => { const f = (t - B28) / DT, i = clamp(Math.floor(f), 0, DRIFT.length - 2); return lerp(DRIFT[i], DRIFT[i + 1], f - i); };
   const camX = t => drift(t) + surge(t) + whip(t);
-  const whipR = t => .035 * Math.sin(Math.PI * seg(t, B30 - .5, B30 + .15));
+  const whipR = t => .035 * Math.sin(Math.PI * seg(t, B30 - .3, B30 + .05));
   const CRX = camX(bar(28) + 1.6), BX = camX(bar(30, 2));                  // the Code Red campus, the Bing screen
   const LABS = Array.from({ length: 8 }, (_, j) => ({ x: CRX * .2 - 700 + j * 250 + 60 * hash(j + 3), w: 120 + 70 * hash(j + 5), h: 140 + 160 * hash(j + 9), on: LAB_T[j] }));
   function night(t) {
@@ -391,6 +391,6 @@
 
   // ---------- frames ----------
   const prevMB = MBLUR;
-  MBLUR = t => t < B24 ? prevMB(t) : (t > B24 - .02 && t < B24 + .5) || (t > B30 - .5 && t < B30 + .2) ? 6 : [29].some(n => t > bar(n) - .25 && t < bar(n) + .2) ? 3 : 1;
+  MBLUR = t => t < B24 ? prevMB(t) : (t > B24 - .02 && t < B24 + .5) || (t > B30 - .3 && t < B30 + .1) ? 6 : [29].some(n => t > bar(n) - .25 && t < bar(n) + .2) ? 3 : 1;
   scenes([[B24, earth], [B26, asker], [CUT, cutoff], [B28, night]]);
 })();
