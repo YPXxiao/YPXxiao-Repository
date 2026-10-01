@@ -421,29 +421,29 @@
     X.fillStyle = '#F0F0F0'; X.fillRect(0, 74, 1100, 1);
     const qf = { font: 'ui', w: 400, size: 21 }, qw = measure(S.dsq, qf) + 44; X.fillStyle = '#EFF6FF'; X.beginPath(); X.roundRect(1060 - qw, 96, qw, 50, 16); X.fill(); text(S.dsq, 1060 - qw + 22, 129, { ...qf, col: '#262626' });
     X.strokeStyle = '#D6DEE8'; X.lineWidth = 1.5; X.beginPath(); X.arc(56, 190, 20, 0, TAU); X.stroke(); drawLogo('deepseek', X, 56, 190, 26);
-    if (t > bar(57, .94)) {
+    if (t > bar(57, 1.45)) {
       const hf = { font: 'ui', w: 400, size: 17 }, hw = measure(S.dsHead, hf) + 40; X.fillStyle = '#F5F5F5'; X.beginPath(); X.roundRect(92, 172, hw, 36, 10); X.fill(); text(S.dsHead, 108, 196, { ...hf, col: '#8B8B8B' });
       X.fillStyle = '#E5E5E5'; X.fillRect(100, 224, 2, 250);
       X.save(); X.beginPath(); X.rect(104, 220, 960, 258); X.clip();
-      const n = S.dsT.length, rate = BEAT / 2, shown = Math.min(n, 1 + Math.floor((t - bar(57, .94)) / rate)), aha = 4, ahaT = bar(57, 2.43);
-      const shownA = t < ahaT ? Math.min(shown, aha) : shown, off = Math.max(0, shownA - 7) * 34 + (shownA > 7 ? -34 * (1 - seg(t - bar(57, .94), (shownA - 1) * rate, (shownA - 1) * rate + .12)) : 0);
+      const n = S.dsT.length, rate = BEAT / 2, shown = Math.min(n, 1 + Math.floor((t - bar(57, 1.45)) / rate)), aha = 4, ahaT = bar(57, 2.43);
+      const shownA = t < ahaT ? Math.min(shown, aha) : shown, off = Math.max(0, shownA - 7) * 34 + (shownA > 7 ? -34 * (1 - seg(t - bar(57, 1.45), (shownA - 1) * rate, (shownA - 1) * rate + .12)) : 0);
       for (let i = 0; i < shownA; i++) { const y = 254 + i * 34 - off, isA = i === aha;
         if (isA) { const k = backOut(seg(t, ahaT, ahaT + .2)); X.fillStyle = rgba('#FFE58A', .9); X.fillRect(118, y - 24, measure(S.dsT[i], { font: 'ui', w: 700, size: 22 }) * k + 8, 32);
           text(S.dsT[i], 122, y, { font: 'ui', w: 700, size: 22, col: '#262626', scale: lerp(1.25, 1, seg(t, ahaT, ahaT + .2)) }); if (t < ahaT + .4) light(240, y - 8, 260, '#FFE58A', 1 - (t - ahaT) / .4); }
-        else text(S.dsT[i], 122, y, { font: 'ui', w: 400, size: 19, col: '#8B8B8B', alpha: seg(t - bar(57, .94), i * rate, i * rate + .1) });
+        else text(S.dsT[i], 122, y, { font: 'ui', w: 400, size: 19, col: '#8B8B8B', alpha: seg(t - bar(57, 1.45), i * rate, i * rate + .1) });
       }
       X.restore();
     }
     if (t > bar(57, 3.2)) { const k = seg(t, bar(57, 3.2), bar(57, 3.5)); text(S.dsA, 92, 512, { font: 'ui', w: 700, size: 28, col: '#262626', alpha: k }); text(S.dsA2, 92, 546, { font: 'ui', w: 400, size: 18, col: '#555555', alpha: k }); }
     X.strokeStyle = '#E5E5E5'; X.lineWidth = 1.5; X.beginPath(); X.roundRect(40, 566, 1020, 62, 16); X.stroke(); text(S.dsPh, 64, 594, { font: 'ui', w: 400, size: 17, col: '#B0B0B0' });
-    const on = t > bar(57, .44), pf = { font: 'ui', w: 500, size: 15 }, pw = measure(S.dsR1, pf) + 28;
+    const on = t > bar(57, .94), pf = { font: 'ui', w: 500, size: 15 }, pw = measure(S.dsR1, pf) + 28;
     X.fillStyle = on ? '#DBEAFE' : '#FFFFFF'; X.strokeStyle = on ? '#4D6BFE' : '#D6D6D6'; X.lineWidth = 1.2; X.beginPath(); X.roundRect(60, 600, pw, 24, 12); X.fill(); X.stroke(); text(S.dsR1, 74, 617, { ...pf, col: on ? '#4D6BFE' : '#555555' });
     X.fillStyle = '#FFFFFF'; X.strokeStyle = '#D6D6D6'; X.beginPath(); X.roundRect(72 + pw, 600, measure(S.dsWeb, pf) + 28, 24, 12); X.fill(); X.stroke(); text(S.dsWeb, 86 + pw, 617, { ...pf, col: '#555555' });
     X.fillStyle = '#4D6BFE'; X.beginPath(); X.arc(1028, 597, 15, 0, TAU); X.fill(); ink([[1028, 605], [1028, 589]], 2.4, '#FFFFFF', 'dsend', { taper: false, wob: 0 }); ink([[1021, 595], [1028, 588], [1035, 595]], 2.4, '#FFFFFF', 'dsend2', { taper: false, wob: 0 });
     X.restore();
-    if (on && t < bar(57, .44) + .4) { X.save(); X.globalCompositeOperation = 'lighter'; X.strokeStyle = rgba('#4D6BFE', 1 - (t - bar(57, .44)) / .4); X.lineWidth = 4; X.beginPath(); X.roundRect(56, 596, pw + 8, 32, 16); X.stroke(); X.restore(); }
+    if (on && t < bar(57, .94) + .4) { X.save(); X.globalCompositeOperation = 'lighter'; X.strokeStyle = rgba('#4D6BFE', 1 - (t - bar(57, .94)) / .4); X.lineWidth = 4; X.beginPath(); X.roundRect(56, 596, pw + 8, 32, 16); X.stroke(); X.restore(); }
   }
-  const B58 = bar(58), B59 = bar(59), TW = bar(58, 1.9);
+  const B58 = bar(58), B59 = bar(59), TW = bar(58, 1.9), CIN = bar(57, .44);
   // the paper's own "aha moment" (Table 2): the red line comes on the beats, and each Wait slams onto the screen
   const AHA = bar(57, 2.6), WAITS = [[bar(57, 3.2), 430, 420, 190, -.07], [bar(57, 3.95), 990, 590, 210, .05], [bar(58, .46), 1530, 760, 240, -.04]], FLAG = bar(58, .93);
   function paperT2(t, a) {
@@ -479,11 +479,16 @@
     if (a <= .003) return;
     overlay(() => {
       const [sx, sy] = [0, 1, 2].reduce((s, i) => { const t0 = bar(58, [2.44, 2.95, 3.45][i]), lt = t - t0; if (lt < 0 || lt > .6) return s; const [dx, dy] = shake(t, 9 * (1 - lt / .6)); return [s[0] + dx, s[1] + dy]; }, [0, 0]);
-      X.save(); X.translate(sx, sy);
+      X.save(); X.translate(sx, sy); const lean = .035 * easeOut(seg(t, bar(58, 3.45), bar(58, 3.45) + .4)); X.translate(x, 860); X.rotate(lean); X.translate(-x, -860);
       const bx = x - 140, top = 150;
       shape([[bx, 860], [bx, top + 120], [bx + 60, top + 60], [bx + 60, top], [bx + 220, top], [bx + 220, top + 60], [bx + 280, top + 120], [bx + 280, 860]], 'nvt', { fill: '#0C0E16', ink: '#000000', lw: 2, sharp: true, wob: .3 });
       for (let r = 0; r < 14; r++) for (let c = 0; c < 5; c++) { if (hash(r * 5 + c) > .6) continue; X.fillStyle = rgba('#76B900', .35 + .4 * hash(r + c * 7)); X.fillRect(bx + 30 + c * 46, top + 160 + r * 40, 22, 16); }
       light(x, top + 80, 260, '#76B900', .8); drawLogo('nvidia', X, x, top + 82, 92); drawLogo('nvidia', EM, x, top + 82, 92);
+      [[2.44, [[bx + 60, top + 140], [bx + 110, top + 260], [bx + 80, top + 330], [bx + 150, top + 470]]], [2.95, [[bx + 240, top + 200], [bx + 180, top + 340], [bx + 220, top + 420], [bx + 140, top + 560], [bx + 170, top + 640]]],
+        [3.45, [[bx + 20, top + 420], [bx + 90, top + 520], [bx + 60, top + 600], [bx + 130, top + 700]]]].forEach(([bt, pts], k) => { if (t < bar(58, bt)) return;   // a crack per hit
+        const q = seg(t, bar(58, bt), bar(58, bt) + .12), n = Math.max(2, Math.ceil(pts.length * q)); ink(pts.slice(0, n), 4, '#FF5A3A', 'crk' + k, { taper: true, emit: '#FF3A20' });
+        if (t < bar(58, bt) + .35) light(pts[0][0], pts[0][1], 260, '#FF4A2A', 1.2 * (1 - (t - bar(58, bt)) / .35)); });
+      if (t > bar(58, 2.44)) { const al = .5 + .5 * Math.sin(t * 14); light(x, top - 10, 220, '#FF2A1A', .9 * al); X.fillStyle = rgba('#FF3A2A', .6 + .4 * al); X.beginPath(); X.arc(x, top - 6, 12, 0, TAU); X.fill(); }
       X.restore();
       const lx = x - 430, ly = 640, lw = 860, lh = 70;                            // the LED band in front of the tower
       X.save(); X.fillStyle = '#0A0508'; X.fillRect(lx, ly, lw, lh); X.strokeStyle = '#2A1A20'; X.lineWidth = 3; X.strokeRect(lx, ly, lw, lh);
@@ -535,8 +540,14 @@
     for (let i = 0; i < 24; i++) { const w = .02 + .025 * hash(i + 40), a0 = Math.PI + i / 24 * Math.PI, gr = X.createRadialGradient(0, 0, 0, 0, 0, 1700);
       gr.addColorStop(0, rgba('#FFE2B0', .16 + .1 * hitK)); gr.addColorStop(1, rgba('#FFB060', 0)); X.fillStyle = gr; X.beginPath(); X.moveTo(0, 0); X.arc(0, 0, 1700, a0 - w, a0 + w); X.closePath(); X.fill(); }
     X.restore();
-    const rise = easeOut(seg(t, B57, B57 + 1.6)), wa = .22 * rise * (1 - seg(t, B59 - .3, B59 + .2));          // a whale of light rising behind it all
-    X.save(); X.globalAlpha = wa; drawLogo('deepseek', X, hx, hy - 260 * rise, 760, '#FFE0B0'); X.restore();
+    const br = easeOut(seg(t, B57 - .05, B57 + .9)), wa = (.22 + .35 * Math.exp(-Math.max(0, t - B57) * 2.2)) * seg(t, B57 - .05, B57 + .1) * (1 - seg(t, B59 - .3, B59 + .2));
+    X.save(); X.globalAlpha = wa; X.translate(hx, hy + 300 - 640 * br); X.rotate(-.35 * (1 - br)); drawLogo('deepseek', X, 0, 0, lerp(520, 820, br), '#FFE0B0'); X.restore();   // the whale of light breaches
+    if (t > B57 - .05 && t < B57 + 2.2) for (let i = 0; i < 90; i++) {          // and throws up a spray of light
+      const lt = t - B57 - .02 * hash(i), a0 = -Math.PI / 2 + (hash(i * 3.3) - .5) * 2.2, v = 700 + 900 * hash(i * 1.7); if (lt < 0) continue;
+      const x = hx + Math.cos(a0) * v * lt, y = hy + Math.sin(a0) * v * lt + 520 * lt * lt, al = 1 - seg(lt, .8, 2);
+      X.save(); X.globalCompositeOperation = 'lighter'; X.strokeStyle = rgba('#FFE6B8', .8 * al); X.lineWidth = 2 + 2 * hash(i); X.beginPath(); X.moveTo(x, y); X.lineTo(x - Math.cos(a0) * 30, y - Math.sin(a0) * 30 - 30 * lt); X.stroke(); X.restore();
+      EM.fillStyle = rgba('#FFD890', al); EM.beginPath(); EM.arc(x / 2, y / 2, 2, 0, TAU); EM.fill();
+    }
     for (let i = 0; i < 40; i++) { const x = hash(i * 3.1) * W, y = hash(i * 7.7) * 300; X.fillStyle = rgba('#FFFFFF', .5 * (1 - seg(t, B57, B60))); X.beginPath(); X.arc(x, y, 1.2 + hash(i), 0, TAU); X.fill(); }
     for (let i = 0; i < 60; i++) { const u = frac(hash(i * 1.3) + (t - B57) * (.08 + .06 * hash(i))), x = hx + (hash(i * 2.9) - .5) * 1800 * u, y = hy - 700 * u;   // embers drifting up
       X.fillStyle = rgba('#FFD8A0', .7 * (1 - u)); X.beginPath(); X.arc(x, y, 1.5 + 2 * hash(i + 5), 0, TAU); X.fill(); }
@@ -544,9 +555,9 @@
     burst(hx, hy, t, B57, { life: 1.6 });
     X.save(); X.translate(shx, shy);
     // the page: centre, then to the left for the tower and the phone; dimmed while the paper speaks
-    const left = easeIO(seg(t, TW - .25, TW + .25)), s = lerp(.95, .66, left), pw = 1100 * s, px = lerp(W / 2, 470, left) - pw / 2, py = lerp(262, 300, left) + 60 * (1 - easeOut(seg(t, B57, B57 + .35)));
+    const left = easeIO(seg(t, TW - .25, TW + .25)), s = lerp(.95, .66, left), pw = 1100 * s, px = lerp(W / 2, 470, left) - pw / 2, py = lerp(262, 300, left) + 80 * (1 - easeOut(seg(t, CIN, CIN + .35)));
     const pap = seg(t, AHA, AHA + .3) * (1 - seg(t, TW - .3, TW + .1));
-    overlay(() => { X.translate(px, py); X.scale(s, s); dsPage(t); }, easeOut(seg(t, B57, B57 + .3)) * (1 - .7 * pap));
+    overlay(() => { X.translate(px, py); X.scale(s, s); dsPage(t); }, easeOut(seg(t, CIN, CIN + .3)) * (1 - .7 * pap));
     paperT2(t, pap);
     nvTower(t, 1440, seg(t, TW - .2, TW + .2) * (1 - seg(t, B59 - .25, B59 + .1)));
     appStore(t, 1440, lerp(1100, 170, easeOut(seg(t, B59 - .3, B59 + .15))), seg(t, B59 - .3, B59));
@@ -558,6 +569,9 @@
     text(S.r1L, lerp(W / 2, 470, left), 975, { font: 'cn', w: 900, size: 40, col: '#FFF1D0', align: 'center', glow: .6, alpha: sub1 });
     text(S.first, 1440, 990, { font: 'cn', w: 900, size: 34, col: '#FFF1D0', align: 'center', glow: .5, alpha: sub2 });
     seal('DeepSeek', 1740, 160, 62, t, bar(59, 2.18), logo('deepseek'));
+    const c1 = bar(59, 2.18); if (t > c1 && t < c1 + 2) { const k = t - c1; light(1440, 420, 700, '#FFD36B', 1.4 * Math.exp(-k * 3));   // #1: confetti
+      for (let i = 0; i < 80; i++) { const a0 = -Math.PI / 2 + (hash(i * 2.1) - .5) * 2.6, v = 500 + 700 * hash(i * 4.3), x = 1440 + Math.cos(a0) * v * k, y = 420 + Math.sin(a0) * v * k + 700 * k * k; if (y > H + 20) continue;
+        X.save(); X.translate(x, y); X.rotate(k * (6 + 8 * hash(i)) + i); X.fillStyle = ['#F2C36B', '#FFE6A8', '#4D6BFE', '#FFFFFF'][i % 4]; X.globalAlpha = 1 - seg(k, 1.4, 2); X.fillRect(-7, -3.5, 14, 7); X.restore(); } }
     overlay(() => dawnRoad(t, { hud: false, post: false }), seg(t, bar(59, 3.45), B60));
     hud(t, { date: dateAt(t), chapter: 'VII · 推理', year: yearAt(t) });
     post(t, { bloom: 1.2, paper: .2, flash: (t > B57 && t < B57 + .5 ? .8 * Math.exp(-(t - B57) * 7) : 0) + (t - lastW < .3 ? .45 * hitK : 0), ca: (t > B57 && t < B57 + .15) || t - lastW < .12 ? 6 : 0 });
