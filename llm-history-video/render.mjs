@@ -71,7 +71,7 @@ async function openPage(tag = '') {
   page.on('console', m => { if (['error', 'warn'].includes(m.type())) console.log(`[page${tag}]`, m.text()); });
   page.on('pageerror', e => console.log(`[page error${tag}]`, e.message));
   await page.goto(pathToFileURL(resolve('studio.html')).href + '?render', { waitUntil: 'networkidle0' });
-  await page.waitForFunction('window.ready === true', { timeout: 60000 });
+  await page.waitForFunction('window.ready === true', { timeout: 180000 });
   await page.evaluate(f => { window.FPS = f; }, fps);
   if (args.loop) {
     const ok = await page.evaluate(name => { if (!LOOPS[name]) return false; window.LOOP = LOOPS[name]; return true; }, args.loop);
@@ -123,8 +123,11 @@ if (args.sheet || args.strip) {
   const todo = []; for (let i = first; i <= last; i++) { const f = `${FRAMES_DIR}/f${String(i).padStart(5, '0')}.jpg`; if (!existsSync(f) || statSync(f).size < 1000) todo.push(i); }
   console.log(`${todo.length} frames to render (${last - first + 1 - todo.length} already done), ${workers} workers`);
   let next = 0, done = 0; const start = Date.now();
+  // Pages are opened one after another (four cold loads at once can starve one past its timeout), with a retry.
+  let opening = Promise.resolve();
+  const openWorker = w => (opening = opening.then(async () => { for (let k = 0; ; k++) try { return await openPage('#' + w); } catch (e) { if (k >= 2) throw e; console.log(`worker ${w}: page load failed, retrying`); } }));
   await Promise.all(Array.from({ length: workers }, async (_, w) => {
-    const page = await openPage('#' + w);
+    const page = await openWorker(w);
     while (next < todo.length) {
       const i = todo[next++], f = `${FRAMES_DIR}/f${String(i).padStart(5, '0')}.jpg`;
       const buf = await frameOf(page, i / fps, 'image/jpeg', .94);
