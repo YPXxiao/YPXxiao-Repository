@@ -32,7 +32,11 @@ function kf(t, keys, e = ease) {
   }
   return keys[keys.length - 1][1];
 }
-const shake = (t, amt) => { const f = Math.floor(t * 24); return [(hash(f * 1.7) - .5) * 2 * amt, (hash(f * 2.3 + 9) - .5) * 2 * amt]; };
+// 30 fps comfort: when the film is rendered at 30 fps the hand-drawn boil changes 10 times a second and the grain and shakes
+// 15 (even cadences on 30 frames), and they follow the frame's own time, not each motion-blur sub-frame
+const LOWFPS = () => (window.FPS || 60) <= 30;
+let FT = null;
+const shake = (t, amt) => { const f = Math.floor((FT ?? t) * (LOWFPS() ? 15 : 24)); return [(hash(f * 1.7) - .5) * 2 * amt, (hash(f * 2.3 + 9) - .5) * 2 * amt]; };
 const hexRGB = h => { const n = parseInt(h.slice(1), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; };
 function mix(a, b, k) { const A = hexRGB(a), B = hexRGB(b); return '#' + A.map((v, i) => Math.round(lerp(v, B[i], clamp(k))).toString(16).padStart(2, '0')).join(''); }
 const rgba = (h, a) => { const [r, g, b] = hexRGB(h); return `rgba(${r},${g},${b},${a})`; };
@@ -186,7 +190,7 @@ function post(t, o = {}) {
     X.globalCompositeOperation = 'lighter'; X.globalAlpha = .4 * (o.bloom ?? 1); X.drawImage(bloomC, 0, 0, W, H);
   }
   X.globalCompositeOperation = 'source-over'; X.globalAlpha = o.vignette ?? 1; X.drawImage(vignC, 0, 0);
-  X.globalCompositeOperation = 'overlay'; X.globalAlpha = o.grain ?? .2; X.drawImage(grainC[Math.floor(t * 24) % grainC.length], 0, 0, W, H);
+  X.globalCompositeOperation = 'overlay'; X.globalAlpha = o.grain ?? .2; X.drawImage(grainC[Math.floor((FT ?? t) * (LOWFPS() ? 15 : 24)) % grainC.length], 0, 0, W, H);
   X.globalCompositeOperation = 'source-over'; X.globalAlpha = 1;
   if (o.flash > .01) { X.globalCompositeOperation = 'lighter'; X.fillStyle = `rgba(255,244,220,${clamp(o.flash)})`; X.fillRect(0, 0, W, H); X.globalCompositeOperation = 'source-over'; }
   if (Math.abs(o.ca || 0) >= 1) chroma(o.ca);
@@ -227,7 +231,7 @@ const SCENES = [];
 function scenes(list) { SCENES.push(...list); SCENES.sort((a, b) => a[0] - b[0]); }
 let MBLUR = () => 1;                                           // sub-frames per frame, chosen by the scene for fast moves
 function drawOnce(t) {
-  T = t; BOILN = Math.floor(t * BOIL);
+  T = t; BOILN = Math.floor((FT ?? t) * (LOWFPS() ? 10 : BOIL));
   X = OUT; X.setTransform(1, 0, 0, 1, 0, 0); X.globalAlpha = 1; X.globalCompositeOperation = 'source-over'; X.filter = 'none';
   EM.setTransform(1, 0, 0, 1, 0, 0); EM.globalCompositeOperation = 'source-over'; EM.globalAlpha = 1; EM.clearRect(0, 0, W / 2, H / 2);
   X.fillStyle = P.night; X.fillRect(0, 0, W, H); screen();
@@ -235,8 +239,9 @@ function drawOnce(t) {
   if (SCENES.length) SCENES[i][1](t, t - SCENES[i][0]);
 }
 function drawFrame(t) {
-  const n = Math.max(1, Math.round(MBLUR(t)));
-  if (n === 1) return drawOnce(t);
+  const n = Math.max(LOWFPS() ? 3 : 1, Math.round(MBLUR(t)));                // at 30 fps every frame gets a 180° shutter
+  FT = t;
+  if (n === 1) { drawOnce(t); FT = null; return; }
   const shutter = .5 / 30;                                     // a 180° shutter at 30 fps, whatever the output rate: a 60 fps
                                                                // render that a platform cuts to 30 shows exactly the 30 fps look
   accX.setTransform(1, 0, 0, 1, 0, 0); accX.globalCompositeOperation = 'source-over';
@@ -245,6 +250,7 @@ function drawFrame(t) {
     accX.globalAlpha = 1 / (k + 1); accX.drawImage(cv, 0, 0);    // running average
   }
   OUT.setTransform(1, 0, 0, 1, 0, 0); OUT.globalAlpha = 1; OUT.globalCompositeOperation = 'source-over'; OUT.drawImage(accC, 0, 0);
+  FT = null;
 }
 
 window.renderAt = async (t, type = 'image/png', q = .92) => { drawFrame(t); return cv.toDataURL(type, q); };

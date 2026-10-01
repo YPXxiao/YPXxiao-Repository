@@ -172,7 +172,7 @@
   // ================= bars 26–27: everyone is asking =================
   function asker(t) {
     const i = Math.min(ASK.length - 1, Math.floor((t - B26) / BEAT)), t0 = B26 + i * BEAT, lt = t - t0, a = ASK[i];
-    MAIN = { cx: W / 2, cy: H / 2, z: 1 + .045 * (lt / BEAT) + .02 * kick(t, 9), r: 0 }; camera(MAIN.cx, MAIN.cy, MAIN.z);
+    MAIN = { cx: W / 2, cy: H / 2, z: 1 + .045 * (lt / BEAT) + .02 * kickZ(t), r: 0 }; camera(MAIN.cx, MAIN.cy, MAIN.z);
     X.fillStyle = '#0A0B16'; X.fillRect(-200, -200, W + 400, H + 400);                          // the facade
     for (let r = 0; r < 30; r++) for (let c = 0; c < 26; c++) { if (hash(r * 31 + c + i * 7) > .5) continue; X.fillStyle = 'rgba(40,36,60,.35)'; X.fillRect(-160 + c * 90 + (r % 2) * 45, -160 + r * 46, 84, 40); }
     const wx = 250, wy = 110, ww = 1420, wh = 800;                                             // the window and the room behind it

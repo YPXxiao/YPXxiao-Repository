@@ -225,6 +225,8 @@ function wisp(x, y, t, o = {}) {
 const lastHit = (list, t) => { let lo = 0, hi = list.length - 1, r = -1; while (lo <= hi) { const m = (lo + hi) >> 1; if (list[m] <= t) { r = m; lo = m + 1; } else hi = m - 1; } return r < 0 ? -1e9 : list[r]; };
 const kick = (t, k = 9) => Math.exp(-(t - lastHit(ONSETS.kick, t)) * k);
 const snare = (t, k = 12) => Math.exp(-(t - lastHit(ONSETS.snare, t)) * k);
+// the camera's punch on each kick: a 60 ms attack instead of an instant jump, and gentler at 30 fps
+const kickZ = t => { const d = t - lastHit(ONSETS.kick, t); return (LOWFPS() ? .6 : 1) * (d < .06 ? d / .06 : Math.exp(-(d - .06) * 8)); };
 
 // ---------- breakthrough cut-scenes: shared pieces ----------
 // shootingStar: a streak of light climbing to a point and hanging there before the impact at t0 (its trail turns gold

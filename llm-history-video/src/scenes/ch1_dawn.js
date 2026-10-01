@@ -98,7 +98,7 @@
   function road(t) {
     const k = day(t), cx = camX(t), q = V() ? dusk(t) : 0, nk = V() ? V().night(t) : 0;
     const vd = (c, a) => V() ? V().dk(c, t, a) : c, to = (a, b) => q > 0 ? mix(a, vd(...b), q) : a;   // a day colour → the valley's
-    MAIN = { cx, cy: camY(t), z: 1 + .035 * kick(t, 8), r: camR(t) };
+    MAIN = { cx, cy: camY(t), z: 1 + .035 * kickZ(t), r: camR(t) };
     screen(); daySky(k, t, 1300 - (cx - 600) * .02, -crane(t) * .35, q);
     if (t > bar(3) - .2 && t < bar(4) + .3) word2vec(t);
     layer(.1, c => { hills(c - 1300, c + 1300, 700, 170, to(dk('#7E8AB8', k, .85), ['#4B4A78', .75]), 1); mist(700, 120, to(dk('#E8C9B0', k, .9), ['#C98A7A', .9]), lerp(.25, .22, q)); },

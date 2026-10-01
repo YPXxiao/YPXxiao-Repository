@@ -42,7 +42,7 @@
   // ================= bars 16–18: the valley =================
   function valley(t) {
     const k = night(t), cx = camX(t);
-    MAIN = { cx, cy: 540 - 30 * Math.sin((t - 40) * .3) + 50 * ease(seg(t, bar(18) - .3, bar(18) + .4)), z: 1 + .035 * kick(t, 8), r: camR(t) };
+    MAIN = { cx, cy: 540 - 30 * Math.sin((t - 40) * .3) + 50 * ease(seg(t, bar(18) - .3, bar(18) + .4)), z: 1 + .035 * kickZ(t), r: camR(t) };
     screen(); sky(k, t, { sun: sunX(t) }); orderStars(t, tryAlign(t), k);
     layer(.1, c => { hills(c - 1300, c + 1300, 700, 170, dk('#4B4A78', t, .75), 1); mist(700, 120, dk('#C98A7A', t, .9), .22); }, { blur: 5, fog: .05, fogCol: dk('#3A3060', t) });
     if (window.CH1_GIANT) window.CH1_GIANT(t, .6 * night(t));                     // the GPT-3 tower, driving off with the town

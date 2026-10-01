@@ -67,7 +67,7 @@
     // At the chalkboard the camera snaps to whole pixels and reads at exactly 120 px/s = 2 px a frame: a bitmap moved by a
     // fraction of a pixel is resampled differently every frame, and thin strokes (the 1s of 9.11) flicker between crisp and smeared.
     const snap = t > bar(50) + .35;
-    MAIN = fx.cam ? fx.cam : snap ? { cx: Math.round(cx), cy: 540, z: 1, r: 0 } : { cx, cy: 540 + crane(t), z: 1 + .035 * kick(t, 8) * (1 - seg(t, bar(50) - .1, bar(50) + .3)), r: camR(t) };
+    MAIN = fx.cam ? fx.cam : snap ? { cx: Math.round(cx), cy: 540, z: 1, r: 0 } : { cx, cy: 540 + crane(t), z: 1 + .035 * kickZ(t) * (1 - seg(t, bar(50) - .1, bar(50) + .3)), r: camR(t) };
     screen(); sky(1, t);
     if (t > bar(36, 3) && t < bar(42)) lanternsSky(t);
     layer(.1, c => { hills(c - 1400, c + 1400, 720, 160, '#141630', 1); mist(720, 110, y24 ? '#3A2058' : '#2A2550', .25); }, { blur: 5 });

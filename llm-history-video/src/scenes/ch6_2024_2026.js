@@ -84,7 +84,7 @@
 
   function dawnRoad(t, o = {}) {
     const cx = camX(t), d = dayK(t), crane = o.crane || 0;
-    MAIN = { cx: Math.round(cx), cy: 540 + crane, z: 1 + .03 * kick(t, 8) * (t < B72 ? 1 : 0), r: camR(t) };
+    MAIN = { cx: Math.round(cx), cy: 540 + crane, z: 1 + .03 * kickZ(t) * (t < B72 ? 1 : 0), r: camR(t) };
     screen(); sky(skyK(t), t, { sun: 1480 });
     light(1480, 780, 1100, '#FFB070', .55 * seg(d, 0, .35));                    // the glow in the east
     layer(.1, c => { hills(c - 1400, c + 1400, 720, 160, mix('#141630', '#8A7A98', d), 1); mist(720, 110, mix('#2A2550', '#F6D2B4', d), .25 + .1 * d); }, { blur: 5 });
