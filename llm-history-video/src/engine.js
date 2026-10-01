@@ -295,7 +295,7 @@ function drawLogo(name, ctx, cx, cy, size, col = null) {
   ctx.drawImage(c, cx - w / 2, cy - h / 2, w, h);
 }
 // for seal(): the same signature as drawOpenAI
-const logo = name => (ctx, cx, cy, size, col) => drawLogo(name, ctx, cx, cy, size * .82, col);
+const logo = name => (ctx, cx, cy, size, col) => drawLogo(LOGOS[name + '_m'] ? name + '_m' : name, ctx, cx, cy, size * .82, col);   // seals use the monochrome mark when there is one
 
 function devUI() {
   const s = document.getElementById('scrub'), lab = document.getElementById('tt'); s.max = DUR;

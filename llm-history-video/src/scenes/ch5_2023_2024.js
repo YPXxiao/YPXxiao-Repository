@@ -164,7 +164,7 @@
   const FLEECE = ['#F4EADA', '#E8D2B4', '#FFFFFF', '#D9B58C', '#F0E2CC'];
   function llamaShape(x, y, s, key, q, k = 0) {
     if (q <= 0) return;
-    const col = FLEECE[k % FLEECE.length], shade = mix(col, '#7A6048', .28), inkc = '#2A2018', blanket = [null, '#C0283A', '#1F8A8A', null, '#E0A030'][k % 5];
+    const col = FLEECE[0], shade = mix(col, '#7A6048', .28), inkc = '#2A2018', blanket = null;   // one fleece for all of them
     X.save(); X.translate(x, y); X.scale(s * q, s * q); X.lineJoin = 'round'; X.lineCap = 'round';
     const lw = 1.7 * Math.max(1, Math.sqrt(s)) / s; X.lineWidth = lw; X.strokeStyle = inkc;
     for (const [lx, far] of [[-25, 1], [-13, 0], [13, 1], [25, 0]]) {                  // legs, fluffy at the top, dark hooves
@@ -469,10 +469,10 @@
     // the seals, in screen space, each held until its station has passed
     const mono = (name, k) => (c, cx0, cy0, s, col) => drawLogo(name, c, cx0, cy0, s * k, col || '#FFFFFF');
     [['Meta', bar(32, 2.07), bar(34) - .3, logo('meta'), 1740], ['GPT-4', bar(34, .94), bar(36) - .3, drawOpenAI, 1740], ['Claude', bar(36, .99), bar(37) - .3, logo('claude'), 1600],
-      ['ChatGLM', bar(36, 1.44), bar(37) - .3, logo('chatglm'), 1740], ['Gemini', bar(44, .94), bar(45) - .3, logo('gemini'), 1740], ['Sora', bar(45, 2.19), bar(46) - .3, logo('sora'), 1740],
-      ['Cursor', bar(48, 2.23), bar(49) - .3, mono('cursor', .82), 1740], ['Kling', bar(49, 2.48), bar(50) - .3, logo('kling'), 1600], ['Apple', bar(49, 3.45), bar(50) - .3, mono('apple', .7), 1740]]
+      ['ChatGLM', bar(36, 1.44), bar(37) - .3, logo('chatglm'), 1740], ['Gemini', bar(44, .94), bar(45) + .35, logo('gemini'), 1740], ['Sora', bar(45, .68), bar(46) + .35, logo('sora'), 1740],
+      ['Cursor', bar(48, 1.48), bar(49) + .35, mono('cursor', .82), 1740], ['Kling', bar(49, .67), bar(50) + .4, logo('kling'), 1600], ['Apple', bar(49, 1.18), bar(50) + .4, mono('apple', .7), 1740]]
       .forEach(([n, t0, t1, lg, sx]) => { if (t < t1) seal(n, sx, sx === 1600 ? 170 : 160, 62, t, t0, lg); });
-    if (t > bar(49, 2.48) && t < bar(50) - .3) text(S.new24, 1670, 250, { font: 'cn', w: 700, size: 20, col: '#E9DFCC', align: 'center', alpha: seg(t, bar(49, 2.48), bar(49, 2.8)) });
+    if (t > bar(49, .67) && t < bar(50) + .4) text(S.new24, 1670, 250, { font: 'cn', w: 700, size: 20, col: '#E9DFCC', align: 'center', alpha: seg(t, bar(49, .67), bar(49, 1)) });
   }
 
   // ---------- frames ----------
