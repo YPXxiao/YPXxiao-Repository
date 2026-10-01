@@ -12,9 +12,11 @@
     "@fontsource/cinzel": "^5.3.0",
     "@fontsource/inter": "^5.3.0",
     "@fontsource/jetbrains-mono": "^5.3.0",
+    "@fontsource/kalam": "^5.3.0",
     "@fontsource/noto-sans-sc": "^5.3.0",
     "@fontsource/noto-serif-sc": "^5.3.0",
     "@fontsource/source-serif-4": "^5.3.0",
+    "@fontsource/zcool-kuaile": "^5.3.0",
     "p5": "^2.3.3",
     "p5.brush": "^2.2.3",
     "puppeteer-core": "^25.11.0"
