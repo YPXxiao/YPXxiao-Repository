@@ -24,12 +24,14 @@
     date: T_('2022.11.30'), q: T_('？'), a1: T_('你好！有什么可以帮你的吗？'), q2: T_('你能做什么？'), a2: T_('写文章、写代码、翻译、解题……'),
     name: T_('ChatGPT'), sub: T_('GPT-3.5 · 2022.11.30'), tag: T_('第一次，人人都能和 AI 对话'),
   };
-  ['ENTER', 'II · 规模', 'III · 涌现', 'PARAMS', '175B', '1.3B', '1', '2', '3', '2021', '2022', 'Copilot', '大模型编年史'].forEach(T_);
+  ['ENTER', 'III · 规模', 'IV · 涌现', 'PARAMS', '175B', '1.3B', '1', '2', '3', '2021', '2022', 'Copilot', '大模型编年史'].forEach(T_);
 
   // ---------- the camera: a steady drift with a surge into every downbeat ----------
   const surge = t => { let s = 0; for (let n = 15; n <= 19; n++) s += 140 * easeOut(seg(t, bar(n) - .25, bar(n) + .35)); return s; };
   const whip = t => [17, 18].reduce((s, n) => s + 520 * easeIO(seg(t, bar(n) - .3, bar(n) + .05)), 0);   // whip pans into bars 17, 18
-  const camX = t => 900 + 300 * (t - 40) + surge(t) + whip(t);
+  const camX0 = t => 900 + 300 * (t - 40) + surge(t) + whip(t);
+  const OFF = window.CH1_END_X != null ? window.CH1_END_X - camX0(bar(16) - .3) : 0;   // carry on from where chapter 1's camera is
+  const camX = t => camX0(t) + OFF;
   const camR = t => [17, 18].reduce((r, n) => r + .035 * Math.sin(Math.PI * seg(t, bar(n) - .3, bar(n) + .05)) * (n % 2 ? 1 : -1), 0);
   const STX = n => camX(bar(n) + 1.25) - 120;                  // each theatre sits a little left of centre mid-bar
   const ST = [16, 17, 18].map(n => ({ n, t0: bar(n), x: STX(n) }));
@@ -41,7 +43,7 @@
   function valley(t) {
     const k = night(t), cx = camX(t);
     MAIN = { cx, cy: 540 - 30 * Math.sin((t - 40) * .3) + 50 * ease(seg(t, bar(18) - .3, bar(18) + .4)), z: 1 + .035 * kick(t, 8), r: camR(t) };
-    screen(); sky(k, t, { sun: 1450 - (cx - 900) * .04 }); orderStars(t, tryAlign(t), k);
+    screen(); sky(k, t, { sun: sunX(t) }); orderStars(t, tryAlign(t), k);
     layer(.1, c => { hills(c - 1300, c + 1300, 700, 170, dk('#4B4A78', t, .75), 1); mist(700, 120, dk('#C98A7A', t, .9), .22); }, { blur: 5, fog: .05, fogCol: dk('#3A3060', t) });
     layer(.38, c => {
       hills(c - 1200, c + 1200, 806, 50, dk('#3A4A4A', t, .8), 2);
@@ -58,11 +60,9 @@
       ink([[c - 1100, GROUND + 18], [c + 1100, GROUND + 18]], 2, '#120F18', 'road', { taper: false });
       ink([[c - 1100, GROUND + 54], [c + 1100, GROUND + 54]], 3, '#F2B655', 'thread', { taper: false, emit: '#F2B655' });  // the time-thread
       for (let i = 0; i < 9; i++) light(c - 1100 + frac(i / 9 + t * .06) * 2200, GROUND + 54, 50, P.amber, .5);
-      for (const [y, x] of [['2021', ST[0].x - 520], ['2022', ST[1].x - 440]]) {
-        shape(rrect(x - 52, GROUND + 6, 104, 48, 16), 'stone' + y, { sharp: true, fill: dk('#A79E92', t, .6), ink: '#120F18', lw: 1.4 });
-        text(y, x, GROUND + 41, { font: 'mono', w: 500, size: 26, col: '#120F18', align: 'center' });
-      }
-      copilot(t, ST[0]); cot(t, ST[1]); rlhf(t, ST[2]);
+      ahead(t);
+      if (window.CH1_TAIL && t < bar(17)) window.CH1_TAIL(t);   // chapter 1's last station, still passing on the left
+      cot(t, ST[1]); rlhf(t, ST[2]);
       guide(t, cx);
     });
     layer(1.7, c => {                                          // lamp posts sweeping past close to the lens
@@ -73,10 +73,23 @@
         if (k > .45) { light(x + 84, 282, 360, P.amber, .7 * seg(k, .45, .6)); beam(x + 84, 290, Math.PI / 2, .5, 900, P.amber, .5 * seg(k, .45, .6)); }
       }
     }, { blur: 9 });
-    hud(t, { date: t < bar(17) - .2 ? '2021.06' : t < bar(18) - .2 ? '2022.01' : '2022.03', chapter: 'II · 规模', year: kf(t, [[bar(16), 2021.45], [bar(17), 2022.05], [bar(18), 2022.2], [bar(19), 2022.6]], easeIO),
+    hud(t, { date: t < bar(17) - .2 ? '2021.06' : t < bar(18) - .2 ? '2022.01' : '2022.03', chapter: 'III · 规模', year: kf(t, [[bar(16) - .3, 2021.35], [bar(16), 2021.45], [bar(17), 2022.05], [bar(18), 2022.2], [bar(19), 2022.6]], easeIO),
       metricLabel: 'PARAMS', metric: t < bar(18, 2) ? '175B' : '1.3B' });
     post(t, { bloom: 1, ca: 0 });
   }
+
+  // the stones and the Copilot station, which chapter 1 also draws as they come into view
+  function ahead(t) {
+    for (const [y, x] of [['2021', ST[0].x - 440], ['2022', ST[1].x - 440]]) {
+      shape(rrect(x - 52, GROUND + 6, 104, 48, 16), 'stone' + y, { sharp: true, fill: dk('#A79E92', t, .6), ink: '#120F18', lw: 1.4 });
+      text(y, x, GROUND + 41, { font: 'mono', w: 500, size: 26, col: '#120F18', align: 'center' });
+    }
+    copilot(t, ST[0]);
+  }
+  const sunX = t => 1450 - (camX0(t) - 900) * .04;
+  // what chapter 1 needs to dissolve into this valley without a cut
+  window.VALLEY = { night, dk, ahead, sunX, sunY: t => lerp(420, 860, seg(night(t), .15, .72)),
+    sky: t => { sky(night(t), t, {}); orderStars(t, tryAlign(t), night(t)); } };
 
   // Copilot: three programmers under a neon sign, code drifting up from the screens like fireflies. A grey ghost line
   // writes itself in the panel above the middle desk; on beat 3 it turns gold (accepted) and its programmer throws both
@@ -195,7 +208,7 @@
     MAIN = { cx: lerp(960, WIN[0], m), cy: lerp(540, WIN[1], m), z: lerp(1, 18, k), r: 0 };
     cityLights(t, 0, 0);
     screen(); text(S.date, W / 2, 230, { font: 'en', w: 700, size: 118, col: P.cream, align: 'center', track: 12, alpha: easeOut(seg(t, N0, N0 + .2)) * (1 - k), glow: .5, blur: (1 - seg(t, N0, N0 + .18)) * 14 });
-    hud(t, { date: '2022.11.30', chapter: 'III · 涌现', year: 2022.91, alpha: 1 - k });
+    hud(t, { date: '2022.11.30', chapter: 'IV · 涌现', year: 2022.91, alpha: 1 - k });
     post(t, { bloom: 1.2 });
   }
 
@@ -241,7 +254,7 @@
     if (kf2 < 1) { const s2 = lerp(1, 7, easeIn(kf2)); X.fillStyle = '#05050A'; for (const d of [-1, 1]) { X.fillRect(W / 2 + d * 560 * s2 - 70 * s2, -200, 140 * s2, H + 400); X.fillRect(-200, H / 2 + d * 360 * s2 - 60 * s2, W + 400, 120 * s2); } }
     screen();
     if (flood > 0) { X.fillStyle = `rgba(255,248,232,${flood})`; X.fillRect(0, 0, W, H); }
-    hud(t, { date: '2022.11.30', chapter: 'III · 涌现', year: 2022.91, alpha: seg(t, IN + .2, IN + .6) * .8 * (1 - flood) });
+    hud(t, { date: '2022.11.30', chapter: 'IV · 涌现', year: 2022.91, alpha: seg(t, IN + .2, IN + .6) * .8 * (1 - flood) });
     post(t, { bloom: .55, vignette: lerp(1, .45, gl), flash: .35 * enterK + (t > D0 ? .35 * Math.exp(-(t - D0) * 6) : 0) + .12 * pulse16, ca: t > D0 && t < D0 + .25 ? 10 * (1 - (t - D0) / .25) : 0 });
   }
 
@@ -265,7 +278,7 @@
       text(USERS2, W / 2, 500, { font: 'cn', w: 500, size: 30, col: '#E9DFCC', align: 'center', alpha: seg(t, bar(22, 1), bar(22, 1.4)) });
     }
     seal('ChatGPT', 1720, 170, 80, t, REV + 1.4, drawOpenAI);
-    hud(t, { date: t < B22 ? '2022.11.30' : '2022.12.05', chapter: 'III · 涌现', year: kf(t, [[REV, 2022.91], [B22 + 2, 2022.93]]), alpha: seg(t, REV + .8, REV + 1.4) });
+    hud(t, { date: t < B22 ? '2022.11.30' : '2022.12.05', chapter: 'IV · 涌现', year: kf(t, [[REV, 2022.91], [B22 + 2, 2022.93]]), alpha: seg(t, REV + .8, REV + 1.4) });
     post(t, { bloom: 1, flash: 1.2 * Math.exp(-lt * 6), ca: lt < .3 ? 14 * (1 - lt / .3) : 0 });
   }
 

@@ -153,10 +153,12 @@ function layer(depth, fn, o = {}) {
   camera(c.cx * depth + (o.dx || 0), lerp(H / 2, c.cy, Math.min(1, depth)) + (o.dy || 0), z, c.r * Math.min(1, depth));
   fn(c.cx * depth);
   X = prevX; X.setTransform(1, 0, 0, 1, 0, 0);
+  X.globalAlpha = o.alpha ?? 1;
   if (o.blur > .5) {                                           // depth of field: blur at half resolution, then upscale
     halfX.setTransform(1, 0, 0, 1, 0, 0); halfX.clearRect(0, 0, W / 2, H / 2); halfX.filter = `blur(${o.blur / 2}px)`; halfX.drawImage(layerC, 0, 0, W / 2, H / 2); halfX.filter = 'none';
     X.drawImage(halfC, 0, 0, W, H);
   } else X.drawImage(layerC, 0, 0);
+  X.globalAlpha = 1;
   if (o.fog) { X.save(); X.globalAlpha = o.fog; X.fillStyle = o.fogCol || P.indigo; X.fillRect(0, 0, W, H); X.restore(); }
   screen();
 }
@@ -231,10 +233,11 @@ function drawOnce(t) {
   let i = 0; while (i + 1 < SCENES.length && t >= SCENES[i + 1][0]) i++;
   if (SCENES.length) SCENES[i][1](t, t - SCENES[i][0]);
 }
-function drawFrame(t, fps = window.FPS || 24) {
+function drawFrame(t) {
   const n = Math.max(1, Math.round(MBLUR(t)));
   if (n === 1) return drawOnce(t);
-  const shutter = .5 / fps;                                    // a 180° shutter
+  const shutter = .5 / 30;                                     // a 180° shutter at 30 fps, whatever the output rate: a 60 fps
+                                                               // render that a platform cuts to 30 shows exactly the 30 fps look
   accX.setTransform(1, 0, 0, 1, 0, 0); accX.globalCompositeOperation = 'source-over';
   for (let k = 0; k < n; k++) {
     drawOnce(t + shutter * ((k + .5) / n - .5));

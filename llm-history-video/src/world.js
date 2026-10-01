@@ -269,21 +269,21 @@ function burst(x, y, t, t0, o = {}) {
 function lightType(str, cx, cy, t, t0, o = {}) {
   const lt = t - t0; if (lt < 0) return;
   const f = { font: o.font || 'en', w: o.w || 900, size: o.size || 220, track: o.track ?? 8 }, pts = glyphPoints(str, f, o.step || 7), from = o.from || [cx, cy];
-  const land = o.land ?? 1.3, solid = seg(lt, land - .25, land + .2);
+  const land = o.land ?? 1.3, solid = seg(lt, land - .25, land + .2), A = o.alpha ?? 1; if (A <= .003) return;
   for (let i = 0; i < pts.length; i++) {
     const h = hash(i * 1.37), a = h * TAU, sp = 300 + 700 * hash(i + 9), d0 = .25 + .35 * hash(i + 4), k = easeIO(seg(lt, d0, d0 + .55 + .3 * hash(i + 2)));
     const out = expoOut(seg(lt, 0, d0)), ox = from[0] + Math.cos(a) * sp * out, oy = from[1] + Math.sin(a) * sp * .6 * out;
     const x = lerp(ox, cx + pts[i][0], k), y = lerp(oy, cy + pts[i][1], k), r = 1.8 + 1.4 * h;
     if (solid > .98) break;
-    X.fillStyle = rgba('#FFF4DA', 1 - solid); X.beginPath(); X.arc(x, y, r, 0, TAU); X.fill();
-    EM.fillStyle = rgba('#FFC860', .8 * (1 - solid)); EM.beginPath(); EM.arc(x, y, r * 1.8, 0, TAU); EM.fill();
+    X.fillStyle = rgba('#FFF4DA', (1 - solid) * A); X.beginPath(); X.arc(x, y, r, 0, TAU); X.fill();
+    EM.fillStyle = rgba('#FFC860', .8 * (1 - solid) * A); EM.beginPath(); EM.arc(x, y, r * 1.8, 0, TAU); EM.fill();
   }
   if (solid > 0) {
-    X.save(); X.globalAlpha = solid; setFont(X, f); X.textAlign = 'center'; X.textBaseline = 'middle';
+    X.save(); X.globalAlpha *= solid * A; setFont(X, f); X.textAlign = 'center'; X.textBaseline = 'middle';
     const sheen = frac((lt - land) / 2.2) * 2.6 - .8, gr = X.createLinearGradient(cx - 700, 0, cx + 700, 0);
     gr.addColorStop(0, '#E8B04A'); gr.addColorStop(clamp(sheen - .07), '#F5C766'); gr.addColorStop(clamp(sheen), '#FFFBEA'); gr.addColorStop(clamp(sheen + .07), '#F5C766'); gr.addColorStop(1, '#D9962E');
     X.fillStyle = gr; X.shadowColor = '#FFB040'; X.shadowBlur = 30; X.fillText(str, cx, cy); X.restore();
-    EM.save(); EM.globalAlpha = .5 * solid; setFont(EM, f); EM.textAlign = 'center'; EM.textBaseline = 'middle'; EM.fillStyle = '#FFC860'; EM.fillText(str, cx, cy); EM.restore();
+    EM.save(); EM.globalAlpha = .5 * solid * A; setFont(EM, f); EM.textAlign = 'center'; EM.textBaseline = 'middle'; EM.fillStyle = '#FFC860'; EM.fillText(str, cx, cy); EM.restore();
   }
 }
 

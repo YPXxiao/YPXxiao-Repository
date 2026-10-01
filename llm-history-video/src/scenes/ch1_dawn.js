@@ -1,4 +1,6 @@
 // ch1_dawn.js: bars 0–15 (0:00–0:40.8). One take along the road, from the dark before dawn to noon.
+//   bar 0       the title, written in light across the night sky by a spark from Clawd's lamp; then the camera cranes
+//               down to the road.
 //   bars 0–3    before dawn. Clawd lights a lamp and walks: 1948 Shannon's teletype guessing the next letter; 1950 Turing's
 //               two curtains; 1966 ELIZA's green terminal; 2013 word2vec in the stars; 2016 a Go stone.
 //   bars 4–6    Transformer, a breakthrough cut-scene: the sun leaps over the horizon on the drop and every word in the air
@@ -6,7 +8,8 @@
 //   bars 7–11   morning: 2018 GPT-1 · BERT eating books (pre-training); 2019 GPT-2 writes the unicorn story and is put
 //               under glass; 2020 Scaling Laws on a billboard.
 //   bars 12–15  GPT-3, a breakthrough cut-scene at noon: a colossal machine rises behind the hill; Clawd shows it three
-//               examples and it answers the fourth by itself.
+//               examples and it answers the fourth by itself. Then the afternoon passes in a few seconds, the sun
+//               sinking and the colours running into the valley's dusk, so bar 16 carries on in the same shot.
 (() => {
   const GROUND = 905, END = bar(16) - .3;
   // ---------- the day: before dawn → sunrise on bar 4 → morning → noon → early afternoon ----------
@@ -24,6 +27,7 @@
     s19: T_('2019.02'), g2: T_('GPT-2'), g2L: T_('“太危险”，暂不完整发布'),
     sl: T_('SCALING LAWS'), slD: T_('2020.01'), slL: T_('越大越强，而且可以预测'), cx: T_('算力 →'), cy: T_('损失'),
     g3: T_('GPT-3'), g3S: T_('1750 亿参数 · 2020.05'), g3L: T_('给几个例子，它就会'), icl: T_('上下文学习：不改一个参数，看几个例子就学会'),
+    title: T_('大模型编年史'), titleEn: T_('A CHRONICLE OF LARGE LANGUAGE MODELS'), titleY: T_('1948 — 2026'),
     c1: T_('猫 → cat'), c2: T_('狗 → dog'), c3: T_('鸟 → '), bird: T_('bird'), q: T_('?'),
   };
   ['I · 前世', 'II · 架构', 'III · 规模', 'R', 'S', 'D', 'N', 'Google', 'OpenAI', '大模型编年史'].forEach(T_);
@@ -38,57 +42,67 @@
   const whip = t => WHIPS.reduce((s, n) => s + 520 * easeIO(seg(t, bar(n) - .3, bar(n) + .05)), 0);
   const camX = t => 600 + speed(t) + surge(t) + whip(t);
   const camR = t => WHIPS.reduce((r, n) => r + .035 * Math.sin(Math.PI * seg(t, bar(n) - .3, bar(n) + .05)) * (n % 2 ? 1 : -1), 0);
-  const camY = t => 540 - 70 * ease(seg(t, bar(4) - .2, bar(4) + 1)) * (1 - ease(seg(t, bar(6, 2), bar(7)))) - 90 * ease(seg(t, bar(12) - .1, bar(12) + .9)) * (1 - ease(seg(t, bar(13, 3), bar(14, 1))));
+  const crane = t => -420 * (1 - easeIO(seg(t, bar(0, 2.2), bar(1) + .15)));      // the opening: looking up into the sky
+  const V = () => window.VALLEY, dusk = t => easeIO(seg(t, bar(15, .5), END));           // afternoon → the valley's dusk
+  const camY = t => 540 + crane(t) - 30 * Math.sin((t - 40) * .3) * dusk(t) - 70 * ease(seg(t, bar(4) - .2, bar(4) + 1)) * (1 - ease(seg(t, bar(6, 2), bar(7)))) - 90 * ease(seg(t, bar(12) - .1, bar(12) + .9)) * (1 - ease(seg(t, bar(13, 3), bar(14, 1))));
   const STX = (n, b = 1.25) => camX(bar(n) + b) - 120;
+  const FSX = STX(15, .2) + 200;                               // the few-shot easel
+  window.CH1_END_X = camX(END);                                // the valley (bar 16 on) carries on from this camera position
 
   // ---------- sky by time of day ----------
-  function daySky(k, t, sunX) {
+  function daySky(k, t, sunX, dy, q) {
+    X.save(); X.translate(0, dy);
     const keys = [[0, ['#05071A', '#141634']], [.25, ['#101640', '#5A3E6A']], [.42, ['#2A3A78', '#F0925E']], [.6, ['#6F9AD0', '#F4D6AE']], [1, ['#4D88D4', '#CFE4F4']]];
     let i = 1; while (i < keys.length - 1 && keys[i][0] < k) i++;
-    const [k0, [a0, b0]] = keys[i - 1], [k1, [a1, b1]] = keys[i], q = clamp((k - k0) / (k1 - k0));
-    const g = X.createLinearGradient(0, -80, 0, 960); g.addColorStop(0, mix(a0, a1, q)); g.addColorStop(.8, mix(b0, b1, q)); g.addColorStop(1, mix(b0, b1, q));
+    const [k0, [a0, b0]] = keys[i - 1], [k1, [a1, b1]] = keys[i], u = clamp((k - k0) / (k1 - k0));
+    const g = X.createLinearGradient(0, -80, 0, 960); g.addColorStop(0, mix(a0, a1, u)); g.addColorStop(.8, mix(b0, b1, u)); g.addColorStop(1, mix(b0, b1, u));
     X.fillStyle = g; X.fillRect(-400, -400, W + 800, H + 800);
     const starA = 1 - seg(k, .25, .5);
     if (starA > 0) for (let i = 0; i < 110; i++) {
       const tw = .55 + .45 * Math.sin(t * (1.3 + hash(i + 3) * 2) + i), r = (1 + 2 * hash(i + 7)) * tw, x = hash(i) * (W + 200) - 100, y = hash(i + 40) * 640 - 40;
       X.fillStyle = rgba(P.cream, .85 * starA); X.beginPath(); X.arc(x, y, r, 0, TAU); X.fill(); if (r > 2) light(x, y, r * 6, P.cream, .3 * starA);
     }
-    if (k > .2) {                                                // the sun: up over the horizon on the drop, climbing to noon
-      const sy = kf(k, [[.2, 860], [.3, 760], [.42, 560], [.6, 380], [1, 190]], x => x), warm = 1 - seg(k, .42, .8);
-      light(sunX, sy, lerp(700, 420, seg(k, .5, 1)), mix('#FFE8C0', '#FF9A5A', warm), lerp(.9, .4, seg(k, .5, 1)));
-      shape(ell(sunX, sy, 72, 72, 30), 'sun', { fill: mix('#FFF6DE', '#FFC27A', warm), edge: 0, emit: '#FFD7A0' });
+    if (q > 0 && V()) { X.globalAlpha = q; V().sky(t); X.globalAlpha = 1; }   // dusk: the valley's sky, faded in over the day's
+    if (k > .2) {                                                // the sun: up over the horizon on the drop, climbing to noon,
+      const sy = kf(k, [[.2, 860], [.3, 760], [.42, 560], [.6, 380], [1, 190]], x => x), warm = 1 - seg(k, .42, .8);   // then down to dusk
+      const e = q > 0 && V() ? q : 0, x = lerp(sunX, e ? V().sunX(t) : 0, e), y = lerp(sy, e ? V().sunY(t) : 0, e);
+      light(x, y, lerp(lerp(700, 420, seg(k, .5, 1)), 520, e), mix(mix('#FFE8C0', '#FF9A5A', warm), '#FF9A5A', e), lerp(lerp(.9, .4, seg(k, .5, 1)), .8, e));
+      shape(ell(x, y, lerp(72, 66, e), lerp(72, 66, e), 30), 'sun', { fill: mix(mix('#FFF6DE', '#FFC27A', warm), '#FFD49A', e), edge: 0, emit: mix('#FFD7A0', '#FFB070', e) });
     }
+    X.restore();
   }
   const dk = (c, k, a = .75) => mix(c, '#0A0C20', (1 - clamp(k / .6)) * a);   // a colour, darkened before dawn
 
   // ================= the frame =================
   function road(t) {
-    const k = day(t), cx = camX(t);
+    const k = day(t), cx = camX(t), q = V() ? dusk(t) : 0, nk = V() ? V().night(t) : 0;
+    const vd = (c, a) => V() ? V().dk(c, t, a) : c, to = (a, b) => q > 0 ? mix(a, vd(...b), q) : a;   // a day colour → the valley's
     MAIN = { cx, cy: camY(t), z: 1 + .035 * kick(t, 8), r: camR(t) };
-    screen(); daySky(k, t, 1300 - (cx - 600) * .02);
+    screen(); daySky(k, t, 1300 - (cx - 600) * .02, -crane(t) * .35, q);
     if (t > bar(3) - .2 && t < bar(4) + .3) word2vec(t);
-    layer(.1, c => { hills(c - 1300, c + 1300, 700, 170, dk('#7E8AB8', k, .85), 1); mist(700, 120, dk('#E8C9B0', k, .9), .25); }, { blur: 5, fog: .05, fogCol: dk('#9AA8D0', k) });
-    layer(.38, c => {
-      hills(c - 1200, c + 1200, 806, 50, dk('#6E8A70', k, .85), 2);
+    layer(.1, c => { hills(c - 1300, c + 1300, 700, 170, to(dk('#7E8AB8', k, .85), ['#4B4A78', .75]), 1); mist(700, 120, to(dk('#E8C9B0', k, .9), ['#C98A7A', .9]), lerp(.25, .22, q)); },
+      { blur: 5, fog: .05, fogCol: to(dk('#9AA8D0', k), ['#3A3060', .6]) });
+    if (t > bar(12) - .4 && t < END + .1) layer(.22, c => giant(t, c), { blur: 2.2, alpha: 1 - q });
+    layer(.38, c => {                                            // the same street of buildings as the valley's, so they carry on
+      hills(c - 1200, c + 1200, 806, 50, to(dk('#6E8A70', k, .85), ['#3A4A4A', .8]), 2);
       for (let i = Math.floor((c - 1200) / 250); i < (c + 1200) / 250; i++) {
-        const bx = i * 250 + 60 * hash(i + 99), bh = 150 + 190 * hash(i + 111), bw = 120 + 60 * hash(i + 121);
-        building(bx, 812, bw, bh, { key: 'd' + i, night: lerp(.9, .15, clamp(k / .6)), col: '#B08A70', colorK: .25 * clamp(k / .6), roof: hash(i + 5) > .6 ? 44 : 0, ink: '#0E0C16',
-          lit: j => k < .45 && hash(j * 7.1 + i) < .25 ? 1 - k / .45 : 0, spill: true });
+        const bx = i * 250 + 60 * hash(i), bh = 170 + 200 * hash(i + 11), bw = 120 + 60 * hash(i + 21);
+        building(bx, 812, bw, bh, { key: 'v' + i, night: lerp(lerp(.9, .15, clamp(k / .6)), .45 + .5 * nk, q), col: to('#B08A70', ['#8A6A5A', 0]), colorK: lerp(.25 * clamp(k / .6), .2, q), roof: hash(i + 5) > .6 ? 44 : 0, ink: '#0E0C16',
+          lit: j => lerp(k < .45 && hash(j * 7.1 + i) < .25 ? 1 - k / .45 : 0, hash(j * 7.1 + i) < (nk - .2) * 1.2 ? 1 : 0, q), spill: true });
       }
-      mist(800, 90, dk('#D8C8D8', k, .9), .18);
-    }, { blur: 1.6, fog: .04, fogCol: dk('#B0B8D8', k) });
-    if (t > bar(12) - .4 && t < bar(16)) layer(.6, c => giant(t, c), {});
+      mist(800, 90, to(dk('#D8C8D8', k, .9), ['#9A7A90', .9]), lerp(.18, .16, q));
+    }, { blur: 1.6, fog: .04, fogCol: to(dk('#B0B8D8', k), ['#2A2650', .6]) });
     layer(1, c => {
-      hills(c - 1100, c + 1100, GROUND + 4, 14, dk('#7E9A52', k), 3);
-      X.fillStyle = dk('#D2BA8E', k, .7); X.fillRect(c - 1100, GROUND + 18, 2200, 74);
+      hills(c - 1100, c + 1100, GROUND + 4, 14, to(dk('#7E9A52', k), ['#6E7A48', .7]), 3, q > 0 ? { rim: rgba('#FFD9A0', .35 * (1 - nk) * q) } : {});
+      X.fillStyle = to(dk('#D2BA8E', k, .7), ['#C9B088', .65]); X.fillRect(c - 1100, GROUND + 18, 2200, 74);
       ink([[c - 1100, GROUND + 18], [c + 1100, GROUND + 18]], 2, '#120F18', 'road', { taper: false });
       ink([[c - 1100, GROUND + 54], [c + 1100, GROUND + 54]], 3, '#F2B655', 'thread', { taper: false, emit: '#F2B655' });
-      for (let i = 0; i < 9; i++) light(c - 1100 + frac(i / 9 + t * .06) * 2200, GROUND + 54, 50, P.amber, .5 * (1 - .5 * clamp(k)));
-      for (const [y, x] of [['1950', STX(1) - 520], ['2010', STX(3) - 600], ['2018', STX(7) - 520], ['2020', STX(11) - 480]]) {
+      for (let i = 0; i < 9; i++) light(c - 1100 + frac(i / 9 + t * .06) * 2200, GROUND + 54, 50, P.amber, lerp(.5 * (1 - .5 * clamp(k)), .5, q));
+      for (const [y, x] of [['2010', STX(3) - 600], ['2018', STX(7) - 520], ['2020', STX(11) - 480]]) {
         shape(rrect(x - 52, GROUND + 6, 104, 48, 16), 'stone' + y, { fill: dk('#A79E92', k, .6), ink: '#120F18', lw: 1.4, sharp: true });
         text(y, x, GROUND + 41, { font: 'mono', w: 500, size: 26, col: '#120F18', align: 'center' });
       }
-      if (t < bar(2) + 3) shannon(t, STX(0, .6));
+      if (t < bar(2) + 3) shannon(t, STX(0, 1.9));
       if (t > bar(1) - 3 && t < bar(3) + 3) turing(t, STX(1));
       if (t > bar(2) - 3 && t < bar(4) + 3) eliza(t, STX(2));
       if (t > bar(3) - 3 && t < bar(5) + 3) alphago(t, STX(3, 2.6));
@@ -96,8 +110,9 @@
       if (t > bar(7) - 3 && t < bar(9) + 3) pretrain(t, STX(7, 1.6), k);
       if (t > bar(9) - 3 && t < bar(11) + 3) gpt2(t, STX(9, 1.6), k);
       if (t > bar(11) - 3 && t < bar(12) + 3) scaling(t, STX(11), k);
-      if (t > bar(13) && t < bar(16)) fewshot(t, STX(15, .2) + 200, k);
-      guide(t, c, k);
+      if (t > bar(13) && t < END) fewshot(t, FSX, k);
+      if (V() && t > bar(15) - 1) V().ahead(t);                   // the valley's first stone and the Copilot station coming into view
+      guide(t, c, k, q);
     });
     layer(1.7, c => {                                            // lamp posts sweeping past close to the lens (lit before dawn)
       for (let i = Math.floor((c - 1600) / 1500); i < (c + 1600) / 1500; i++) {
@@ -108,23 +123,24 @@
       }
     }, { blur: 9 });
     breakthroughText(t);
-    const date = t < bar(1) - .2 ? '1948' : t < bar(2) - .2 ? '1950' : t < bar(3) - .2 ? '1966' : t < bar(3, 2.3) ? '2013' : t < bar(4) - .2 ? '2016' : t < bar(7) - .2 ? '2017.06'
+    opening(t);
+    const date = t < bar(1) + .3 ? '1948' : t < bar(2) - .2 ? '1950' : t < bar(3) - .2 ? '1966' : t < bar(3, 2.3) ? '2013' : t < bar(4) - .2 ? '2016' : t < bar(7) - .2 ? '2017.06'
       : t < bar(9) - .2 ? '2018' : t < bar(11) - .2 ? '2019.02' : t < bar(12) - .2 ? '2020.01' : '2020.05';
-    const year = kf(t, [[0, 1948], [bar(1), 1950], [bar(2), 1966], [bar(3), 2013], [bar(3, 2.5), 2016], [bar(4), 2017.45], [bar(7), 2018.45], [bar(9), 2019.12], [bar(11), 2020.06], [bar(12), 2020.4], [END, 2020.8]], easeIO);
-    hud(t, { date, chapter: t < bar(4) - .2 ? 'I · 前世' : t < bar(12) - .2 ? 'II · 架构' : 'III · 规模', year, alpha: seg(t, .2, 1.2), metricLabel: t > bar(9) - .2 ? 'PARAMS' : '', metric: t > bar(12) - .2 ? '175B' : t > bar(9) - .2 ? '1.5B' : '' });
+    const year = kf(t, [[0, 1948], [bar(1), 1950], [bar(2), 1966], [bar(3), 2013], [bar(3, 2.5), 2016], [bar(4), 2017.45], [bar(7), 2018.45], [bar(9), 2019.12], [bar(11), 2020.06], [bar(12), 2020.4], [bar(15), 2020.6], [END, 2021.35]], easeIO);
+    hud(t, { date, chapter: t < bar(4) - .2 ? 'I · 前世' : t < bar(12) - .2 ? 'II · 架构' : 'III · 规模', year, alpha: seg(t, bar(0, 3), bar(1) + .2), metricLabel: t > bar(9) - .2 ? 'PARAMS' : '', metric: t > bar(12) - .2 ? '175B' : t > bar(9) - .2 ? '1.5B' : '' });
     const lt4 = t - bar(4), lt12 = t - bar(12);
-    post(t, { bloom: lerp(1, .5, seg(k, .45, .8)), paper: lerp(.32, .2, seg(k, .45, .8)), flash: (lt4 > 0 ? 1.2 * Math.exp(-lt4 * 6) : 0) + (lt12 > 0 ? 1.1 * Math.exp(-lt12 * 6) : 0),
+    post(t, { bloom: lerp(lerp(1, .5, seg(k, .45, .8)), 1, q), paper: lerp(lerp(.32, .2, seg(k, .45, .8)), .32, q), flash: (lt4 > 0 ? 1.2 * Math.exp(-lt4 * 6) : 0) + (lt12 > 0 ? 1.1 * Math.exp(-lt12 * 6) : 0),
       ca: (lt4 > 0 && lt4 < .3 ? 14 * (1 - lt4 / .3) : 0) + (lt12 > 0 && lt12 < .3 ? 14 * (1 - lt12 / .3) : 0) });
   }
 
   // Clawd walks the road with the camera, carrying a lamp until the sun is up
-  function guide(t, c, k) {
-    const x = c - 590, lampK = 1 - seg(k, .35, .5), hop = [bar(3, 2.5), bar(4), bar(12), bar(15)].reduce((h, t0) => Math.max(h, t > t0 && t < t0 + .45 ? Math.sin(Math.PI * (t - t0) / .45) * 70 : 0), 0);
+  function guide(t, c, k, q) {
+    const x = c - lerp(590, 360, q), lampK = 1 - seg(k, .35, .5), hop = [bar(3, 2.5), bar(4), bar(12), bar(15)].reduce((h, t0) => Math.max(h, t > t0 && t < t0 + .45 ? Math.sin(Math.PI * (t - t0) / .45) * 70 : 0), 0);
     const strike = seg(t, .25, .5);                                // the lamp catches at the start
     const prop = lampK > .02 ? u => { ink([[0, 0], [0, -1.2 * u]], .25 * u, '#2A1E14', 'lampH', { taper: false });
       shape(rrect(-1 * u, -3.4 * u, 2 * u, 2.4 * u, .4 * u), 'lantern', { fill: mix('#3A2A1A', '#FFE3A0', strike * lampK), ink: '#120F18', lw: 1.4, sharp: true, emit: strike > .5 ? '#FFC46B' : null });
       if (strike > 0) light(0, -2.2 * u, 300 * strike * lampK, '#FFC46B', 1.1 * lampK); } : null;
-    clawd(x, GROUND + 16 - hop, 15, { arm: prop ? .9 : hop > 0 ? .8 : .1, rim: k < .4 ? '#FFD9A0' : null, prop, bounce: 1.6 });
+    clawd(x, GROUND + 16 - hop, 15, { arm: prop ? .9 : hop > 0 ? .8 : .1, rim: k < .4 || q > .5 ? '#FFD9A0' : null, prop, bounce: 1.6 });
   }
 
   // ---------- 1948: Shannon ----------
@@ -132,12 +148,12 @@
     desk(x - 140, GROUND + 14, 1.2, { screen: '#3A3428', glow: 0 });
     shape(rrect(x - 230, GROUND - 120, 180, 70, 8), 'tele', { fill: '#4A4034', ink: '#120F18', lw: 1.6, sharp: true });
     shape(rect(x - 214, GROUND - 260, 150, 150), 'paper', { fill: '#EFE6D0', ink: '#120F18', lw: 1.2, sharp: true });
-    const pick = t > bar(0, 2), cand = 'RSDN'[Math.floor(Math.max(0, t - .4) / (BEAT / 4)) % 4];
+    const pick = t > bar(0, 3.5), cand = 'RSDN'[Math.floor(Math.max(0, t - .4) / (BEAT / 4)) % 4];
     text(S.tele, x - 206, GROUND - 210, { font: 'mono', w: 500, size: 13, col: '#2A2218' });
     text(pick ? 'R' : cand, x - 206 + measure(S.tele, { font: 'mono', w: 500, size: 13 }) + 1, GROUND - 210, { font: 'mono', w: 500, size: 13, col: pick ? P.clayDk : '#8A7E68' });
     if (!pick) ['R .83', 'S .07', 'D .04'].forEach((s, i) => text(s, x - 200, GROUND - 180 + i * 18, { font: 'mono', w: 400, size: 11, col: '#6A5E48' }));
     light(x - 140, GROUND - 200, 260, '#FFC46B', .5);
-    board(x + 60, GROUND - 330, 270, 160, [[S.s48, 30, '#3A2210', 'mono', 44, 500], [S.sh, 50, '#1B1210', 'cn', 100], [S.shL, 26, '#3A2210', 'cn', 138, 700]], { posts: true, groundY: GROUND + 14, k: seg(t, .3, .6) });
+    board(x + 60, GROUND - 330, 270, 160, [[S.s48, 30, '#3A2210', 'mono', 44, 500], [S.sh, 50, '#1B1210', 'cn', 100], [S.shL, 26, '#3A2210', 'cn', 138, 700]], { posts: true, groundY: GROUND + 14, k: seg(t, bar(0, 2.8), bar(0, 3.1)) });
     light(x + 195, GROUND - 260, 340, '#FFC46B', .35);
   }
   // ---------- 1950: Turing ----------
@@ -278,20 +294,67 @@
   }
 
   // ---------- 2020.05: GPT-3 rises ----------
+  // A colossal stepped cylinder far behind the town (its own parallax layer, hazed by the air between, its foot hidden by
+  // the hills and roofs in front). It heaves up out of the ground on the drop in a cloud of dust, lit from the sun's side;
+  // its 96 layers are rings of light, and on every kick a pulse runs up through them, a forward pass. The eye opens
+  // when it is up, and flares when it answers the fourth example.
+  const GX = camX(bar(12) + .6) * .22 + 380, GB = 840;
+  const TIERS = [[0, 330, 330, 300], [330, 560, 230, 205], [560, 720, 150, 130]];   // [from, to] above the foot, half-widths
   function giant(t, c) {
-    const b = bar(12), rise = easeOut(seg(t, b - .05, b + .9)), gx = c + 480, base = 820, h = 760 * rise;
+    const b = bar(12), rise = easeOut(seg(t, b - .05, b + 1.3)), dy = (1 - rise) * 900;
     if (rise <= 0) return;
-    const sh = t > b && t < b + .6 ? shake(t, 10 * (1 - (t - b) / .6)) : [0, 0];
-    X.save(); X.translate(sh[0], sh[1]);
-    shape([[gx - 230, base + 10], [gx - 200, base - h * .6], [gx - 150, base - h * .9], [gx - 60, base - h], [gx + 60, base - h], [gx + 150, base - h * .9], [gx + 200, base - h * .6], [gx + 230, base + 10]], 'giantB', { fill: '#2E3448', ink: '#0B0A12', lw: 3, sharp: true });
-    for (let r = 0; r < 14; r++) for (let q = 0; q < 6; q++) {                                  // racks of lights across its body
-      const lx = gx - 150 + q * 60, ly = base - 40 - r * 50; if (ly < base - h + 40) continue;
-      const on = hash(r * 7 + q) < .5 + .4 * kick(t, 4); X.fillStyle = on ? '#9FD8FF' : '#1E2436'; X.fillRect(lx, ly, 34, 8); if (on) { EM.fillStyle = '#7FC8FF'; EM.fillRect(lx, ly, 34, 8); }
-    }
-    const ey = base - h + 110, eyeK = 1 + 2.5 * (t > bar(15) ? Math.exp(-(t - bar(15)) * 4) : 0);   // the eye flares when it answers
-    shape(ell(gx, ey, 70, 26, 26), 'eye', { fill: '#FFE7A0', ink: '#0B0A12', lw: 3, emit: '#FFC46B' }); light(gx, ey, 260 * eyeK, '#FFC46B', .9);
+    const sh = t > b && t < b + 1.2 ? shake(t, 9 * (1 - (t - b) / 1.2)) : [0, 0];
+    const sunS = clamp(((1300 - (camX(t) - 600) * .02) - (GX - c + W / 2)) / 500, -1, 1), phi = sunS * 1.1;   // where the sun is
+    const shade = u => { const th = Math.asin(2 * u - 1), l = Math.max(0, Math.cos(th - phi));
+      return mix(mix('#141724', '#D6BE9C', .06 + .8 * l * l), '#8FA6C4', .12); };
+    X.save(); X.translate(sh[0], sh[1] + dy);
+    const kt = t - lastHit(ONSETS.kick, t), front = GB - kt / .5 * 760, pk = Math.exp(-kt * 1.6);
+    TIERS.forEach(([a, z, hw0, hw1], ti) => {
+      const y0 = GB - a, y1 = GB - z, hw = y => lerp(hw0, hw1, (y0 - y) / (y0 - y1));
+      const g = X.createLinearGradient(GX - hw0, 0, GX + hw0, 0); for (let i = 0; i <= 10; i++) g.addColorStop(i / 10, shade(i / 10));
+      X.fillStyle = g; X.beginPath(); X.moveTo(GX - hw0, y0 + 20); X.lineTo(GX - hw1, y1); X.lineTo(GX + hw1, y1); X.lineTo(GX + hw0, y0 + 20); X.closePath(); X.fill();
+      X.strokeStyle = 'rgba(12,12,22,.28)'; X.lineWidth = 2;                       // ribs, closer together towards the edges
+      for (let d = -75; d <= 75; d += 25) { const sn = Math.sin(d * Math.PI / 180); X.beginPath(); X.moveTo(GX + hw0 * sn, y0 + 20); X.lineTo(GX + hw1 * sn, y1); X.stroke(); }
+      for (let y = y0 - 10; y > y1 + 6; y -= 9) {                                // the layers: rings of small lights
+        const w = hw(y), boost = Math.exp(-(((y - front) / 46) ** 2)) * pk;
+        X.fillStyle = 'rgba(10,12,24,.22)'; X.fillRect(GX - w, y + 3, 2 * w, 1.5);
+        for (let d = -62.5; d <= 62.5; d += 25) {
+          const sn = Math.sin(d * Math.PI / 180), face = Math.cos(d * Math.PI / 180), on = hash(y * .37 + d + ti * 5) < .55 + .3 * kick(t, 4);
+          const L = face * ((on ? .6 : .1) + 1.3 * boost); if (L < .05) continue;
+          const lx = GX + w * sn - 7 * face;
+          X.fillStyle = rgba(mix('#4A6A90', '#CFF0FF', clamp(L)), clamp(.35 + L)); X.fillRect(lx, y, 14 * face, 3);
+          if (L > .4) { EM.fillStyle = rgba('#7FC8FF', clamp(L - .3)); EM.fillRect(lx, y - 1, 14 * face, 5); }
+        }
+      }
+      const ly = y1, lw = hw1 + 16;                                              // a ledge round the top of the tier
+      X.fillStyle = shade(.5); X.beginPath(); X.ellipse(GX, ly, lw, 11, 0, 0, TAU); X.fill();
+      X.strokeStyle = rgba('#FFE9C8', .55); X.lineWidth = 2; X.beginPath(); X.ellipse(GX, ly, lw, 11, 0, sunS < 0 ? Math.PI * .55 : -Math.PI * .45, sunS < 0 ? Math.PI * 1.45 : Math.PI * .45); X.stroke();
+      const ex = sunS < 0 ? -1 : 1;                                             // the sunlit edge
+      ink([[GX + ex * hw0, y0 + 20], [GX + ex * hw1, y1]], 3, rgba('#FFEBD0', .75 * Math.abs(sunS) + .2), 'grim' + ti, { taper: false });
+      ink([[GX - ex * hw0, y0 + 20], [GX - ex * hw1, y1]], 2.4, 'rgba(10,9,16,.6)', 'gdk' + ti, { taper: false });
+    });
+    const top = GB - 720;                                                        // the crown, its eye and a mast
+    X.fillStyle = shade(.45); X.beginPath(); X.ellipse(GX, top, 130, 62, 0, Math.PI, TAU); X.fill();
+    ink([[GX, top - 62], [GX, top - 150]], 5, '#2A2E40', 'mast', { taper: false });
+    const blink = frac(bpOf(t)) < .2 ? 1 : .2; X.fillStyle = rgba('#FF6A50', blink); X.beginPath(); X.arc(GX, top - 152, 6, 0, TAU); X.fill(); if (blink > .5) light(GX, top - 152, 60, '#FF6A50', .8);
+    const ey = GB - 640, open = easeOut(seg(t, b + 1.1, b + 1.4)), flare = t > bar(15) ? Math.exp(-(t - bar(15)) * 3.5) : 0;
+    X.fillStyle = '#0A0B14'; X.beginPath(); X.ellipse(GX, ey, 100, 36, 0, 0, TAU); X.fill();                 // socket, iris, core
+    if (open > 0) { X.fillStyle = mix('#C8761E', '#FFD27A', flare); X.beginPath(); X.ellipse(GX, ey, 80 * open, 24 * open, 0, 0, TAU); X.fill();
+      X.fillStyle = mix('#FFE7A8', '#FFFFFF', flare); X.beginPath(); X.ellipse(GX, ey, 34 * open, 14 * open, 0, 0, TAU); X.fill();
+      EM.fillStyle = '#FFB050'; EM.beginPath(); EM.ellipse(GX, ey, 40 * open, 16 * open, 0, 0, TAU); EM.fill();
+      light(GX, ey, (200 + 520 * flare) * open, '#FFB050', .55 + 1.2 * flare); }
+    X.save(); X.globalCompositeOperation = 'source-atop';                      // the air between: haze, thickest at the foot
+    const hz = X.createLinearGradient(0, GB, 0, GB - 900); hz.addColorStop(0, rgba('#BFD0E6', .5)); hz.addColorStop(.4, rgba('#BFD0E6', .16)); hz.addColorStop(1, rgba('#BFD0E6', .04));
+    X.fillStyle = hz; X.fillRect(GX - 500, GB - 1000, 1000, 1100); X.restore();
     X.restore();
-    if (t > b) burst(gx, base - h * .6, t, b, { life: 2.6 });
+    const lt = t - b;                                                           // dust thrown up round its foot
+    if (lt > 0 && lt < 4) for (let i = 0; i < 18; i++) {
+      const px = GX + (hash(i) - .5) * 1000 + (hash(i + 2) - .5) * 140 * lt, py = GB - 30 - 120 * hash(i + 3) - lt * 40 * hash(i + 5);
+      const r = (110 + 120 * hash(i + 7)) * (.5 + 1.1 * expoOut(clamp(lt / 1.6))), a = .6 * seg(lt, 0, .2) * (1 - seg(lt, .8, 4));
+      const g = X.createRadialGradient(px, py, 0, px, py, r); g.addColorStop(0, rgba('#E4D8C4', a)); g.addColorStop(.6, rgba('#D8CCB8', a * .45)); g.addColorStop(1, rgba('#D8CCB8', 0));
+      X.fillStyle = g; X.fillRect(px - r, py - r, 2 * r, 2 * r);
+    }
+    if (t > b) burst(GX, GB - 420, t, b, { life: 2.6 });
   }
   // ---------- few-shot: three examples on an easel; it answers the fourth ----------
   function fewshot(t, x, k) {
@@ -307,6 +370,22 @@
     if (t > bar(15)) { const q = expoOut(seg(t, bar(15), bar(15) + .3)); text(S.bird, qx, qy, { font: 'serif', w: 700, size: 58 * lerp(1.6, 1, q), col: '#B0281F', glow: .6 * (1 - q) + .2 }); light(qx + 60, qy - 20, 260, '#FFC46B', 1.2 * Math.exp(-(t - bar(15)) * 3)); }
     if (t > bar(15, .5)) text(S.icl, x, GROUND - 440, { font: 'cn', w: 700, size: 30, col: '#1B1622', align: 'center', alpha: seg(t, bar(15, .5), bar(15, .9)) });
     [[-380, '#4F7EA0'], [-470, '#D8994A'], [350, '#6E8C52'], [450, '#B8607A']].forEach(([dx, c], i) => person(x + dx, GROUND + 14, 104, { pose: t > bar(15) + i * .08 ? 'cheer' : 'stand', col: c, key: 'fs' + i, flip: dx > 0, phase: i * .3 }));
+  }
+
+  // ---------- the opening title: a spark from the lamp writes it across the night sky ----------
+  function opening(t) {
+    if (t > bar(1) + .3) return;
+    screen();
+    const lift = (crane(t) + 420) * .78, out = 1 - seg(t, bar(0, 2.6), bar(1) + .1), y = 410 - lift;
+    lightType(S.title, W / 2, y, t, .3, { from: [W / 2 - 590, 1180], font: 'cn', w: 900, size: 156, track: 30, land: 1.05, alpha: out });
+    const la = seg(t, 1.2, 1.55) * out, rule = easeOut(seg(t, 1.25, 1.9));
+    text(S.titleEn, W / 2, y + 112, { font: 'mono', w: 500, size: 24, col: '#FFF1D0', align: 'center', track: 9, alpha: la });
+    X.save(); X.globalAlpha = out; X.strokeStyle = rgba('#F2B655', .9); X.lineWidth = 2;
+    for (const d of [-1, 1]) { X.beginPath(); X.moveTo(W / 2 + d * 150, y + 168); X.lineTo(W / 2 + d * (150 + 330 * rule), y + 168); X.stroke(); }
+    X.restore();
+    for (const d of [-1, 1]) if (rule > 0) light(W / 2 + d * (150 + 330 * rule), y + 168, 40, P.amber, out);
+    text(S.titleY, W / 2, y + 180, { font: 'en', w: 700, size: 34, col: '#F2D08A', align: 'center', track: 6, alpha: la, glow: .3 });
+    if (t > 1.35) light(W / 2, y, 900, '#FFC46B', .5 * Math.exp(-(t - 1.35) * 2.5) * out);
   }
 
   // ---------- the breakthrough titles, written in light across the sky ----------
@@ -337,4 +416,5 @@
   const prevMB = MBLUR;
   scenes([[0, road]]);
   window.CH1_MBLUR = prevMB;
+  window.CH1_TAIL = t => fewshot(t, FSX, 1);                   // the valley keeps drawing the easel until it has passed
 })();
