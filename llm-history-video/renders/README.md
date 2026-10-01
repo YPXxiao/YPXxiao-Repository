@@ -2,7 +2,7 @@
 
 | 文件 | 内容 |
 |---|---|
-| `0000-0121_60fps.mp4` | 0:00–1:21.5，60 帧：开场标题 → 前世 → Transformer → GPT-1/2 → Scaling Laws → GPT-3 → OpenAI API → 黄昏山谷 → ChatGPT → 1 亿用户 → 全世界都在问 → Code Red → Sydney |
+| `0000-0121_60fps.mp4` | 0:00–1:21.5，60 帧：开场标题 → 前世 → Transformer → GPT-1/2 → Scaling Laws → GPT-3 → OpenAI API → 黄昏山谷 → ChatGPT → 1 亿用户（地球）→ 全世界都在问 → Code Red → 新必应（含 Sydney 彩蛋） |
 
 - 运动模糊快门固定为 30 帧下的 180°，平台把 60 帧压成 30 帧后观感与 30 帧样片一致。
 - GitHub 单文件上限 100MB，所以仓库里是压过的版本（约 9 Mbps）。无损级母版（CRF 16）通过 claude.ai 私有页面分段中转下载。
