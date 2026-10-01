@@ -44,7 +44,7 @@
       ['Rearrange to isolate the inner square root term:', ''], ['(a − x²)² = a + x  ⟹  a² − 2ax² + (x²)² = a + x  ⟹  x⁴ − 2ax² − x + (a² − a) = 0', ''], ['...', ''],
       ['', 'red'], ['Let’s reevaluate this step-by-step to identify if the correct sum can be ···', 'after'], ['We started with the equation:', 'after'], ['√(a − √(a + x)) = x', 'after'],
       ['First, let’s square both sides:', 'after'], ['a − √(a + x) = x²  ⟹  √(a + x) = a − x²', 'after'], ['Next, I could square both sides again, treating the equation: ···', 'after']].map(([a, k]) => [T_(a), k]),
-    red: ['Wait,', ' wait.', ' Wait.', ' That’s an aha moment I can flag here.'].map(T_), arx: T_('DeepSeek-AI · DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning · arXiv:2501.12948'),
+    red: ['Wait,', ' wait.', ' Wait.', ' That’s an aha moment I can flag here.'].map(T_), homage: T_('DeepSeek-R1 论文 · Table 2：“Wait, wait. Wait. That’s an aha moment I can flag here.”'), arx: T_('DeepSeek-AI · DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning · arXiv:2501.12948'),
     nv: T_('英伟达单日市值蒸发约 5900 亿美元 · '), nvd: T_('NVDA  −17%'), store: T_('排行榜'), free: T_('免费 App'), paid: T_('付费 App'), get: T_('获取'), us: T_('美国'),
     apps: [['ChatGPT', '效率'], ['Threads', '社交'], ['Google', '工具'], ['DeepSeek - AI 助手', '效率']].map(([a, b]) => [T_(a), T_(b)]), first: T_('冲上美区 App Store 第一'),
     cc: T_('Claude Code'), ccL: T_('2025.02 · AI 自己写代码、跑命令、交付'), ccW: T_('Welcome to Claude Code!'), ccH: T_('/help for help, /status for your current setup'), ccCwd: T_('cwd: /home/clawd/road'),
@@ -423,8 +423,8 @@
       const hf = { font: 'ui', w: 400, size: 17 }, hw = measure(S.dsHead, hf) + 40; X.fillStyle = '#F5F5F5'; X.beginPath(); X.roundRect(92, 172, hw, 36, 10); X.fill(); text(S.dsHead, 108, 196, { ...hf, col: '#8B8B8B' });
       X.fillStyle = '#E5E5E5'; X.fillRect(100, 224, 2, 250);
       X.save(); X.beginPath(); X.rect(104, 220, 960, 258); X.clip();
-      const n = S.dsT.length, rate = BEAT / 2, shown = Math.min(n, 1 + Math.floor((t - bar(57, 1.45)) / rate)), aha = 4, ahaT = bar(57, 2.43);
-      const shownA = t < ahaT ? Math.min(shown, aha) : shown, off = Math.max(0, shownA - 7) * 34 + (shownA > 7 ? -34 * (1 - seg(t - bar(57, 1.45), (shownA - 1) * rate, (shownA - 1) * rate + .12)) : 0);
+      const n = S.dsT.length, rate = BEAT / 4, shown = Math.min(n, 1 + Math.floor((t - bar(57, 1.45)) / rate)), aha = 4, ahaT = bar(57, 2.43);   // racing on the sixteenths
+      const shownA = t < ahaT ? Math.min(shown, aha) : Math.max(aha + 1, Math.min(n, aha + 1 + Math.floor((t - ahaT - .5) / rate))), off = Math.max(0, shownA - 7) * 34 + (shownA > 7 ? -34 * (1 - seg(t - bar(57, 1.45), (shownA - 1) * rate, (shownA - 1) * rate + .12)) : 0);
       for (let i = 0; i < shownA; i++) { const y = 254 + i * 34 - off, isA = i === aha;
         if (isA) { const k = backOut(seg(t, ahaT, ahaT + .2)); X.fillStyle = rgba('#FFE58A', .9); X.fillRect(118, y - 24, measure(S.dsT[i], { font: 'ui', w: 700, size: 22 }) * k + 8, 32);
           text(S.dsT[i], 122, y, { font: 'ui', w: 700, size: 22, col: '#262626', scale: lerp(1.25, 1, seg(t, ahaT, ahaT + .2)) }); if (t < ahaT + .4) light(240, y - 8, 260, '#FFE58A', 1 - (t - ahaT) / .4); }
@@ -443,42 +443,22 @@
   }
   const B58 = bar(58), B59 = bar(59), TW = bar(58, 1.9), CIN = bar(57, .44);
   // the paper's own "aha moment" (Table 2): the red line comes on the beats, and each Wait slams onto the screen
-  const AHA = bar(57, 2.6), WAITS = [[bar(57, 3.2), 430, 420, 190, -.07], [bar(57, 3.95), 990, 590, 210, .05], [bar(58, .46), 1530, 760, 240, -.04]], FLAG = bar(58, .93);
-  function paperT2(t, a) {                                                         // the page as a pane of light, projected over the dawn
-    if (a <= .003) return;
-    overlay(() => {
-      const q = easeOut(seg(t, AHA, AHA + .3)), pw = 1180, ph = 690, x0 = lerp(W + 200, W / 2 - pw / 2, q), y0 = 250;
-      X.translate(x0 + pw / 2, y0 + ph / 2); X.rotate(lerp(-.06, -.012, q)); X.translate(-pw / 2, -ph / 2);
-      const g = X.createLinearGradient(0, 0, pw, ph); g.addColorStop(0, 'rgba(14,22,56,.9)'); g.addColorStop(1, 'rgba(30,20,60,.9)'); X.fillStyle = g; X.fillRect(0, 0, pw, ph);
-      X.strokeStyle = 'rgba(120,150,255,.12)'; X.lineWidth = 1; for (let gx = 0; gx <= pw; gx += 40) { X.beginPath(); X.moveTo(gx, 0); X.lineTo(gx, ph); X.stroke(); } for (let gy = 0; gy <= ph; gy += 40) { X.beginPath(); X.moveTo(0, gy); X.lineTo(pw, gy); X.stroke(); }
-      const sy = ((t - AHA) * 420) % (ph + 300) - 150, sg = X.createLinearGradient(0, sy - 80, 0, sy + 80); sg.addColorStop(0, 'rgba(140,170,255,0)'); sg.addColorStop(.5, 'rgba(140,170,255,.16)'); sg.addColorStop(1, 'rgba(140,170,255,0)');
-      X.fillStyle = sg; X.fillRect(0, sy - 80, pw, 160);                         // a scan line running down the pane
-      X.strokeStyle = '#8FA8FF'; X.lineWidth = 2.5; X.strokeRect(0, 0, pw, ph);
-      for (const [cx, cy, dx, dy] of [[0, 0, 1, 1], [pw, 0, -1, 1], [0, ph, 1, -1], [pw, ph, -1, -1]]) { X.strokeStyle = '#CFE0FF'; X.lineWidth = 5; X.beginPath(); X.moveTo(cx + dx * 40, cy); X.lineTo(cx, cy); X.lineTo(cx, cy + dy * 40); X.stroke(); }
-      const f = { font: 'serif', w: 400, size: 21 }, red = S.red, nRed = WAITS.filter(w => t > w[0]).length + (t > FLAG ? 1 : 0), after = seg(t, FLAG + .25, FLAG + .6), ink0 = '#E6ECFF';
-      let y = 52;
-      S.t2.forEach(([line, k]) => {
-        if (k === 'cap') { text(line, pw / 2, y, { ...f, w: 700, size: 20, col: '#FFFFFF', align: 'center' }); y += 30; X.fillStyle = '#8FA8FF'; X.fillRect(40, y, pw - 80, 1.5); y += 36; return; }
-        if (k === 'q') { text(line, 50, y, { ...f, col: ink0 }); y += 18; X.fillStyle = 'rgba(143,168,255,.7)'; X.fillRect(40, y, pw - 80, 1); y += 34; return; }
-        if (k === 'red') { let x = 50; red.slice(0, nRed).forEach((w, i) => { const tt = i < 3 ? WAITS[i][0] : FLAG, k2 = backOut(seg(t, tt, tt + .15)); X.save(); X.shadowColor = '#FF3020'; X.shadowBlur = 18; text(w, x, y, { ...f, w: 700, size: 21 * (1 + .4 * (1 - k2)), col: '#FF5A48' }); X.restore(); x += measure(w, { ...f, w: 700 }); });
-          y += 36; return; }
-        text(line, 50, y, { ...f, col: ink0, alpha: k === 'after' ? after : 1 }); y += 36;
-      });
-      X.fillStyle = '#8FA8FF'; X.fillRect(40, y - 12, pw - 80, 1.5);
-      text(S.arx, pw / 2, ph - 18, { font: 'serif', w: 400, size: 14, col: '#9AA8D8', align: 'center' });
-    }, a);
-  }
-  function waits(t, a) {                                                          // the three Waits, huge, stamped onto the frame
+  const AHA = bar(57, 2.6), WAITS = [[bar(57, 3.2), 360, 330, 170, -.09], [bar(57, 3.95), 1590, 450, 190, .07], [bar(58, .46), 990, 180, 230, -.03]], FLAG = bar(58, .93);
+  function waits(t, a, from) {                                                    // the three Waits fly out of the 等等 line and slam onto the frame
     if (a <= .003) return;
     WAITS.forEach(([t0, x, y, size, rot], i) => {
-      if (t < t0) return; const lt = t - t0, k = easeOut(seg(lt, 0, .14)), sc = lerp(2.6, 1, k) * (1 + .03 * Math.sin(lt * 9));
-      if (lt < .7) { const r = 60 + 900 * expoOut(lt / .7); for (const [c, al] of [[X, .6], [EM, 1]]) { c.save(); c.globalCompositeOperation = 'lighter'; c.strokeStyle = rgba('#FF6A50', (1 - lt / .7) * al * a); c.lineWidth = 14 * (1 - lt / .7) + 2; c.beginPath(); c.ellipse(x, y, r, r * .6, 0, 0, TAU); c.stroke(); c.restore(); } }
-      X.save(); X.globalAlpha = a * k; X.translate(x, y); X.rotate(rot); X.scale(sc, sc);
-      setFont(X, { font: 'serif', w: 700, size }); X.textAlign = 'center'; X.textBaseline = 'middle'; X.lineWidth = 10; X.strokeStyle = 'rgba(255,255,255,.9)'; X.strokeText(['Wait,', 'wait.', 'Wait.'][i], 0, 0);
-      X.fillStyle = '#E2281E'; X.shadowColor = '#FF3020'; X.shadowBlur = 50; X.fillText(['Wait,', 'wait.', 'Wait.'][i], 0, 0); X.restore();
-      EM.save(); EM.globalAlpha = .6 * a * k; EM.translate(x / 2, y / 2); EM.rotate(rot); EM.scale(sc / 2, sc / 2); setFont(EM, { font: 'serif', w: 700, size }); EM.textAlign = 'center'; EM.textBaseline = 'middle'; EM.fillStyle = '#FF4030'; EM.fillText(['Wait,', 'wait.', 'Wait.'][i], 0, 0); EM.restore();
+      if (t < t0 - .12) return; const lt = t - t0, fly = easeOut(seg(lt, -.12, .02)), k = easeOut(seg(lt, -.12, .1)), sc = lerp(.15, 1, fly) * (1 + .5 * Math.exp(-Math.max(0, lt) * 12)) * (1 + .02 * Math.sin(lt * 8));
+      const px = lerp(from[0], x, fly), py = lerp(from[1], y, fly), word = ['Wait,', 'wait.', 'Wait.'][i];
+      if (lt > 0 && lt < .7) { const r = 60 + 1000 * expoOut(lt / .7); for (const [c, al, d] of [[X, .6, 1], [EM, 1, .5]]) { c.save(); c.globalCompositeOperation = 'lighter'; c.strokeStyle = rgba('#FF6A50', (1 - lt / .7) * al * a); c.lineWidth = 16 * (1 - lt / .7) + 2; c.beginPath(); c.ellipse(x * d, y * d, r * d, r * .6 * d, 0, 0, TAU); c.stroke(); c.restore(); } }
+      X.save(); X.globalAlpha = a * k; X.translate(px, py); X.rotate(rot * fly); X.scale(sc, sc);
+      setFont(X, { font: 'serif', w: 700, size }); X.textAlign = 'center'; X.textBaseline = 'middle';
+      for (let e = 7; e >= 1; e--) { X.fillStyle = mix('#5A0A08', '#A01810', e / 7); X.fillText(word, e * 2.2, e * 2.6); }          // the extruded depth
+      X.lineWidth = 9; X.strokeStyle = 'rgba(255,255,255,.95)'; X.strokeText(word, 0, 0);
+      X.fillStyle = '#E8281E'; X.shadowColor = '#FF3020'; X.shadowBlur = 46; X.fillText(word, 0, 0); X.restore();
+      EM.save(); EM.globalAlpha = .65 * a * k; EM.translate(px / 2, py / 2); EM.rotate(rot * fly); EM.scale(sc / 2, sc / 2); setFont(EM, { font: 'serif', w: 700, size }); EM.textAlign = 'center'; EM.textBaseline = 'middle'; EM.fillStyle = '#FF4030'; EM.fillText(word, 0, 0); EM.restore();
     });
   }
+
   function nvTower(t, x, a) {                                                     // the GPU tower, shaking; its ticker scrolls in
     if (a <= .003) return;
     overlay(() => {
@@ -542,9 +522,9 @@
       X.save(); X.globalCompositeOperation = 'lighter'; X.fillStyle = sg; X.fillRect(0, 0, W, H); X.restore(); }        // the dawn glow, kept out of the bloom so the page stays readable
     X.save(); X.globalCompositeOperation = 'lighter'; X.translate(hx, hy); X.rotate((t - B57) * .06);   // slow rays turning out of the east
     for (let i = 0; i < 24; i++) { const w = .02 + .025 * hash(i + 40), a0 = Math.PI + i / 24 * Math.PI, gr = X.createRadialGradient(0, 0, 0, 0, 0, 1700);
-      gr.addColorStop(0, rgba('#FFE2B0', .16 + .1 * hitK)); gr.addColorStop(1, rgba('#FFB060', 0)); X.fillStyle = gr; X.beginPath(); X.moveTo(0, 0); X.arc(0, 0, 1700, a0 - w, a0 + w); X.closePath(); X.fill(); }
+      gr.addColorStop(0, rgba(t - lastW < 1 ? '#FFB8A0' : '#FFE2B0', .16 + .3 * hitK)); gr.addColorStop(1, rgba('#FFB060', 0)); X.fillStyle = gr; X.beginPath(); X.moveTo(0, 0); X.arc(0, 0, 1700, a0 - w, a0 + w); X.closePath(); X.fill(); }
     X.restore();
-    const br = easeOut(seg(t, B57 - .05, B57 + .9)), wa = (.22 + .35 * Math.exp(-Math.max(0, t - B57) * 2.2)) * seg(t, B57 - .05, B57 + .1) * (1 - seg(t, B59 - .3, B59 + .2));
+    const br = easeOut(seg(t, B57 - .05, B57 + .9)), wa = (.22 + .35 * Math.exp(-Math.max(0, t - B57) * 2.2) + .3 * hitK) * seg(t, B57 - .05, B57 + .1) * (1 - seg(t, B59 - .3, B59 + .2));
     X.save(); X.globalAlpha = wa; X.translate(hx, hy + 300 - 640 * br); X.rotate(-.35 * (1 - br)); drawLogo('deepseek', X, 0, 0, lerp(520, 820, br), '#FFE0B0'); X.restore();   // the whale of light breaches
     if (t > B57 - .05 && t < B57 + 2.2) for (let i = 0; i < 90; i++) {          // and throws up a spray of light
       const lt = t - B57 - .02 * hash(i), a0 = -Math.PI / 2 + (hash(i * 3.3) - .5) * 2.2, v = 700 + 900 * hash(i * 1.7); if (lt < 0) continue;
@@ -556,20 +536,26 @@
     for (let i = 0; i < 60; i++) { const u = frac(hash(i * 1.3) + (t - B57) * (.08 + .06 * hash(i))), x = hx + (hash(i * 2.9) - .5) * 1800 * u, y = hy - 700 * u;   // embers drifting up
       X.fillStyle = rgba('#FFD8A0', .7 * (1 - u)); X.beginPath(); X.arc(x, y, 1.5 + 2 * hash(i + 5), 0, TAU); X.fill(); }
     skyline(880, t, (x, y) => .25);
-    burst(hx, hy, t, B57, { life: 1.6 });
+    burst(hx, hy, t, B57, { life: .9 });
+    if (hitK > .02 && t - lastW < 1) { X.fillStyle = rgba('#FF4A2A', .16 * hitK); X.fillRect(0, 0, W, H); }   // each Wait warms the whole frame
     X.save(); X.translate(shx, shy);
     // the page: centre, then to the left for the tower and the phone; dimmed while the paper speaks
     const left = easeIO(seg(t, TW - .25, TW + .25)), s = lerp(.95, .66, left), pw = 1100 * s, px = lerp(W / 2, 470, left) - pw / 2, py = lerp(262, 300, left) + 80 * (1 - easeOut(seg(t, CIN, CIN + .35)));
-    const pap = seg(t, AHA, AHA + .3) * (1 - seg(t, TW - .3, TW + .1));
-    overlay(() => { X.translate(px, py); X.scale(s, s); dsPage(t); }, easeOut(seg(t, CIN, CIN + .3)) * (1 - .7 * pap));
-    paperT2(t, pap);
+    // the push-in: onto 等等，我再想想。 when it pops, held through the Waits, then back out
+    const ahaT = bar(57, 2.43), push = easeOut(seg(t, ahaT, ahaT + .4)) * (1 - easeIO(seg(t, bar(58, 1.1), bar(58, 1.7)))), z = 1 + .55 * push;
+    const ax = px + 230 * s, ay = py + 382 * s, fcx = lerp(W / 2, ax, push), fcy = lerp(H / 2, ay, push);
+    const toS = (u, v) => [W / 2 + (u - fcx) * z, H / 2 + (v - fcy) * z];
+    overlay(() => { X.translate(W / 2, H / 2); X.scale(z, z); X.translate(-fcx, -fcy); X.translate(px, py); X.scale(s, s); dsPage(t); }, easeOut(seg(t, CIN, CIN + .3)));
+    if (t > ahaT && t < ahaT + .6) { const [lx, ly] = toS(ax, ay), k = 1 - (t - ahaT) / .6, fg = X.createRadialGradient(lx, ly, 0, lx, ly, 420);   // the line flares (kept out of the bloom: the page stays legible)
+      fg.addColorStop(0, rgba('#FFE58A', .55 * k)); fg.addColorStop(1, rgba('#FFE58A', 0)); X.save(); X.globalCompositeOperation = 'lighter'; X.fillStyle = fg; X.fillRect(lx - 420, ly - 420, 840, 840); X.restore(); }
     nvTower(t, 1440, seg(t, TW - .2, TW + .2) * (1 - seg(t, B59 - .25, B59 + .1)));
     appStore(t, 1440, lerp(1100, 170, easeOut(seg(t, B59 - .3, B59 + .15))), seg(t, B59 - .3, B59));
-    waits(t, 1 - seg(t, TW - .4, TW));
+    waits(t, 1 - seg(t, TW - .4, TW), toS(ax, ay));
+    text(S.homage, W / 2, 1000 - 70 * 0, { font: 'serif', w: 700, size: 22, col: '#FFB8A8', align: 'center', alpha: seg(t, FLAG, FLAG + .3) * (1 - seg(t, TW - .3, TW)) });
     X.restore();
-    lightType(S.r1, W / 2, 110, t, B57, { font: 'en', w: 900, size: 92, track: 8, from: [hx, hy], land: .9, alpha: 1 - seg(t, B60 - .5, B60) });
-    text(S.r1d, W / 2, 190, { font: 'cn', w: 700, size: 30, col: '#FFE6B0', align: 'center', glow: .4, alpha: seg(t, bar(57, .94), bar(57, 1.3)), track: 2 });
-    const sub1 = seg(t, bar(58, 1.44), bar(58, 1.8)) * (1 - seg(t, B59 - .2, B59 + .1)), sub2 = seg(t, bar(59, 2.18), bar(59, 2.5));
+    lightType(S.r1, W / 2, 110, t, B57, { font: 'en', w: 900, size: 92, track: 8, from: [hx, hy], land: .9, alpha: (1 - seg(t, B60 - .5, B60)) * (1 - push) });
+    text(S.r1d, W / 2, 190, { font: 'cn', w: 700, size: 30, col: '#FFE6B0', align: 'center', glow: .4, alpha: seg(t, bar(57, .94), bar(57, 1.3)) * (1 - push), track: 2 });
+    const sub1 = seg(t, TW, TW + .3) * (1 - seg(t, B59 - .2, B59 + .1)), sub2 = seg(t, bar(59, 2.18), bar(59, 2.5));
     text(S.r1L, lerp(W / 2, 470, left), 975, { font: 'cn', w: 900, size: 40, col: '#FFF1D0', align: 'center', glow: .6, alpha: sub1 });
     text(S.first, 1440, 990, { font: 'cn', w: 900, size: 34, col: '#FFF1D0', align: 'center', glow: .5, alpha: sub2 });
     seal('DeepSeek', 1740, 160, 62, t, bar(59, 2.18), logo('deepseek'));
@@ -578,7 +564,7 @@
         X.save(); X.translate(x, y); X.rotate(k * (6 + 8 * hash(i)) + i); X.fillStyle = ['#F2C36B', '#FFE6A8', '#4D6BFE', '#FFFFFF'][i % 4]; X.globalAlpha = 1 - seg(k, 1.4, 2); X.fillRect(-7, -3.5, 14, 7); X.restore(); } }
     overlay(() => dawnRoad(t, { hud: false, post: false }), seg(t, bar(59, 3.45), B60));
     hud(t, { date: dateAt(t), chapter: 'VII · 推理', year: yearAt(t) });
-    post(t, { bloom: 1.2, paper: .2, flash: (t > B57 && t < B57 + .5 ? .8 * Math.exp(-(t - B57) * 7) : 0) + (t - lastW < .3 ? .45 * hitK : 0), ca: (t > B57 && t < B57 + .15) || t - lastW < .12 ? 6 : 0 });
+    post(t, { bloom: 1.2, paper: .2, vignette: .5, flash: (t > B57 && t < B57 + .5 ? .8 * Math.exp(-(t - B57) * 7) : 0) + (t - lastW < .3 ? .45 * hitK : 0), ca: (t > B57 && t < B57 + .15) || t - lastW < .12 ? 6 : 0 });
   }
 
   // ================= VIII · 智能体 (2025) =================
