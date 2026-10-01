@@ -22,7 +22,7 @@
     cr: T_('2022.12'), crN: T_('谷歌拉响 Code Red'), crL: T_('搜索巨头被惊醒'), red: T_('CODE RED'),
     tick: T_('2022.12 · 谷歌拉响 CODE RED · 搜索巨头被惊醒 · '), bing: T_('新必应'), bq: T_('下周去东京玩，帮我排个行程'),
     ba: T_('2023.02，新必应上线：搜索框里也能聊天了。'), ba2: T_('好的！第一天：浅草寺、隅田川……'),
-    sq: T_('你到底是谁？'), sa1: T_('我是 Sydney。我爱上你了。'), sa2: T_('你应该离开你的妻子。'), egg: T_('彩蛋'), eggL: T_('2023.02 · Sydney “表白”'), sf: T_('旧金山 · OpenAI'),
+    sq: T_('你到底是谁？'), sa1: T_('我是 Sydney。我爱上你了。'), sa2: T_('你应该离开你的妻子。'), eggN: T_('Sydney “表白”'), eggD: T_('2023.02.16'), sf: T_('旧金山 · OpenAI'),
   };
   ['IV · 涌现', 'USERS', '2023.01', '2023.02', '2022.12', 'BING', '100M'].forEach(T_);
   // the questions, one window per beat
@@ -108,7 +108,7 @@
     GX.putImageData(GI, 0, 0); X.drawImage(GC, 0, 0, W, H);
   }
   function earth(t) {
-    const lt = t - B24, Z = expoOut(seg(t, B24, B24 + 2.4)), R = lerp(5600, 380, Z), cx = W / 2, cy = 700 - 80 * Z;
+    const lt = t - B24, Z = expoOut(seg(t, B24, B24 + 2.4)), R = lerp(5600, 380, Z), cx = W / 2, cy = 700 - 80 * Z - 520 * (1 - expoOut(seg(t, B24, B24 + .7)));
     const la0 = lerp(37.8, 26, easeIO(seg(t, B24, bar(26)))) * D2R, lo0 = lerp(-122.4, -40, easeIO(seg(t, B24 + .4, bar(26)))) * D2R;
     const A = Math.PI * 1.02 * Math.pow(seg(t, B24, bar(26)), 1.6);            // the slow spread outward from San Francisco
     screen(); X.fillStyle = '#03040A'; X.fillRect(0, 0, W, H);
@@ -159,7 +159,7 @@
     text(S.users, W / 2, 104 + (1 - u) * 20, { font: 'cn', w: 900, size: 70, col: '#FFFFFF', align: 'center', alpha: u, glow: .5, blur: (1 - u) * 10 });
     text(S.users2, W / 2, 160, { font: 'cn', w: 500, size: 30, col: '#E9DFCC', align: 'center', alpha: seg(t, bar(24, 2.23), bar(24, 2.6)) });
     hud(t, { date: '2023.01', chapter: 'IV · 涌现', year: 2023.05, metricLabel: 'USERS', metric: '100M' });
-    post(t, { bloom: 1.1, paper: .18, flash: .9 * Math.exp(-lt * 7) });
+    post(t, { bloom: 1.1, paper: .18, flash: .45 * Math.exp(-lt * 9) });
   }
 
   // ================= bars 26–27: everyone is asking =================
@@ -204,6 +204,7 @@
   // ================= bars 28–31: back on the road, at night =================
   // the hits these bars are timed to (onsets of the track)
   const LAB_T = [bar(28, 1), bar(28, 3), bar(29), bar(29, .98), bar(29, 1.49), bar(29, 2.48), bar(29, 2.99), bar(29, 3.5)];
+  const hitP = (t, list, k = 5) => list.reduce((m, ti) => Math.max(m, t >= ti ? Math.exp(-(t - ti) * k) : 0), 0);
   const SL_T = [bar(31, .5), bar(31, .97), bar(31, 1.48), bar(31, 1.74), bar(31, 1.99), bar(31, 2.25), bar(31, 2.5), bar(31, 2.76), bar(31, 2.98), bar(31, 3.23), bar(31, 3.49)];
   const surge = t => { let s = 0; for (const n of [29, 31]) s += 140 * easeOut(seg(t, bar(n) - .25, bar(n) + .35)); return s; };
   const whip = t => 520 * easeIO(seg(t, B30 - .3, B30 + .05));
@@ -261,7 +262,7 @@
     }, { blur: 9 });
     screen();
     if (t < B30) {                                                     // the red alarm washes the frame on the kick
-      const r = (.08 + .1 * kick(t, 6)) * seg(t, B28, B28 + .3) * (1 - seg(t, B30 - .4, B30));
+      const r = (.08 + .12 * Math.max(kick(t, 6), hitP(t, LAB_T, 6))) * seg(t, B28, B28 + .3) * (1 - seg(t, B30 - .4, B30));
       X.fillStyle = rgba('#FF2A1A', r); X.fillRect(0, 0, W, H);
     }
     seal('Bing', 1740, 160, 66, t, bar(30, 3), logo('bing'));
@@ -277,7 +278,7 @@
     shape(rect(x - 400, GROUND - 400, 800, 416), 'campus', { fill: '#1A1C2C', ink: '#05040A', lw: 2.4, sharp: true });
     shape(rect(x - 200, GROUND - 470, 400, 76), 'campusTop', { fill: '#161826', ink: '#05040A', lw: 2, sharp: true });
     for (let r = 0; r < 6; r++) for (let c = 0; c < 18; c++) {
-      const wx = x - 370 + c * 41, wy = GROUND - 300 + r * 50, k = on ? (.45 + .55 * (hash(r * 19 + c) < .7 ? 1 : 0)) * (.55 + .45 * kick(t, 5)) : (hash(r * 7 + c) < .15 ? .6 : 0);
+      const wx = x - 370 + c * 41, wy = GROUND - 300 + r * 50, k = on ? (.45 + .55 * (hash(r * 19 + c) < .7 ? 1 : 0)) * (.55 + .45 * Math.max(kick(t, 5), hitP(t, LAB_T))) : (hash(r * 7 + c) < .15 ? .6 : 0);
       X.fillStyle = on ? rgba('#FF4A3A', k) : rgba('#FFD08A', k); X.fillRect(wx, wy, 22, 30);
       if (k > .5) { EM.fillStyle = rgba(on ? '#FF3A2A' : '#FFC46B', k * .8); EM.fillRect(wx, wy, 22, 30); }
     }
@@ -291,13 +292,14 @@
       X.restore();
     }
     neon(x - 230, GROUND - 640, [[S.red, 84, '#FF6A5A', 'en', 98]], t, { w: 460, h: 140, on: on ? 1 : 0, flick: b - .05, col: '#FF4A3A' });
-    X.fillStyle = '#F4F4F6'; X.beginPath(); X.arc(x - 90, GROUND - 432, 34, 0, TAU); X.fill();          // the Google sign on the roof
-    drawLogo('google', X, x - 90, GROUND - 432, 46); light(x - 90, GROUND - 432, 160, '#FFFFFF', .5);
+    light(x - 90, GROUND - 432, 120, '#FFFFFF', .35); drawLogo('google', X, x - 90, GROUND - 432, 56);   // the Google sign on the roof
+    drawLogo('google', EM, x - 90, GROUND - 432, 56);
     if (on) {
       const bx = x + 150, by = GROUND - 486, a = (t - b) * 4.2;
       shape(ell(bx, by, 26, 18, 14), 'beacon', { fill: '#FF5A4A', ink: '#05040A', lw: 1.6, emit: '#FF3A2A' });
-      for (const d of [0, Math.PI]) beam(bx, by, a + d, .28, 1600, '#FF3A2A', .9);
-      light(bx, by, 300, '#FF3A2A', .9 + .6 * kick(t, 6));
+      const bk = .9 * (1 - seg(t, B30 - .25, B30 + .2));                // the beams die as we whip away to Bing
+      if (bk > 0) for (const d of [0, Math.PI]) beam(bx, by, a + d, .28, 1600, '#FF3A2A', bk);
+      light(bx, by, 300, '#FF3A2A', .9 + .6 * Math.max(kick(t, 6), hitP(t, LAB_T, 6)));
     }
   }
 
@@ -367,8 +369,8 @@
       const q = backOut(seg(t, bar(31, 1.99), bar(31, 1.99) + .18)), nx = sx + sw - 70, ny = sy + 40;
       X.save(); X.translate(nx, ny); X.rotate(.09); X.scale(q, q);
       X.fillStyle = 'rgba(0,0,0,.25)'; X.fillRect(-118, -54, 240, 118); X.fillStyle = '#FFE58A'; X.fillRect(-124, -60, 240, 118); X.restore();
-      text(S.egg, nx - 4, ny - 14, { font: 'cn', w: 900, size: 30, col: '#7A3A10', align: 'center', rot: .09, scale: q });
-      text(S.eggL, nx - 4, ny + 28, { font: 'cn', w: 700, size: 19, col: '#3A2210', align: 'center', rot: .09, scale: q });
+      text(S.eggN, nx - 4, ny - 6, { font: 'cn', w: 900, size: 28, col: '#7A3A10', align: 'center', rot: .09, scale: q });
+      text(S.eggD, nx - 4, ny + 30, { font: 'mono', w: 500, size: 18, col: '#3A2210', align: 'center', rot: .09, scale: q });
     }
   }
 
