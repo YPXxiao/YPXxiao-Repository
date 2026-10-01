@@ -259,31 +259,41 @@
   }
 
   // ---------- out over the city ----------
+  // the user count from 1 million (bar 22) to 100 million (bar 24), stepping up on every eighth note
+  const usersAt = t => { const q = Math.floor(clamp((t - B22) / (BEAT / 2), 0, 16)) / 16, n = Math.pow(100, q); return (n < 10 ? n.toFixed(1) : Math.round(n)) + 'M'; };
+  window.USERS_AT = usersAt;
   function reveal(t) {                                         // 53.76–
     const lt = t - REV, k = expoOut(seg(t, REV, REV + 1.5));
     const [sx, sy] = lt < .4 ? shake(t, 12 * (1 - lt / .4)) : [0, 0];
-    MAIN = { cx: lerp(WIN[0], 960, k) + sx, cy: lerp(WIN[1], 540, k) + sy - 330 * easeIO(seg(t, B22 - .2, B22 + 2.4)), z: lerp(16, .95, k) * (1 + .02 * kick(t)), r: 0 };
+    const up = easeIn(seg(t, bar(23, 1.5), bar(24)));                // bar 23: the camera tilts up off the city into the stars
+    MAIN = { cx: lerp(WIN[0], 960, k) + sx, cy: lerp(WIN[1], 540, k) + sy - 330 * easeIO(seg(t, B22 - .2, B22 + 2.4)) - 1400 * up, z: lerp(16, .95, k) * (1 + .02 * kick(t)), r: 0 };
     const R = 13000 * expoOut(seg(t, REV, REV + 4.2)), Rs = 2600 * expoOut(seg(t, REV, REV + 1.6));
     cityLights(t, R, Rs);
     camera(MAIN.cx, MAIN.cy, MAIN.z); burst(WIN[0], WIN[1], t, REV, { life: 2.6 });
+    if (up > 0) for (let i = 0; i < 140; i++) {                       // stars above the city, sliding down as the camera tilts up
+      const x = -200 + hash(i * 1.3) * 2400, y = -1700 + hash(i * 2.7) * 1500, r = 1 + 2 * hash(i + 5);
+      X.fillStyle = rgba(P.cream, .8); X.beginPath(); X.arc(x, y, r, 0, TAU); X.fill(); if (r > 2.2) light(x, y, r * 7, P.cream, .4);
+    }
     screen();
+    const outT = 1 - seg(t, bar(23, 1.5), bar(23, 2.5));
     const from = (() => { camera(MAIN.cx, MAIN.cy, MAIN.z); const p = toScreen(...WIN); screen(); return p; })();
-    lightType(S.name, W / 2, 250, t, REV, { from, size: 200, land: 1.2 });
-    text(S.sub, W / 2, 352, { font: 'mono', w: 500, size: 26, col: P.cream, align: 'center', track: 8, alpha: seg(t, REV + 1.2, REV + 1.5) });
+    lightType(S.name, W / 2, 250, t, REV, { from, size: 200, land: 1.2, alpha: outT });
+    text(S.sub, W / 2, 352, { font: 'mono', w: 500, size: 26, col: P.cream, align: 'center', track: 8, alpha: seg(t, REV + 1.2, REV + 1.5) * outT });
     const swap = seg(t, B22 - .15, B22 + .15);
     text(S.tag, W / 2, 420, { font: 'cn', w: 700, size: 40, col: '#FFE6B0', align: 'center', alpha: seg(t, REV + 1.5, REV + 1.8) * (1 - swap), glow: .3 });
     if (swap > 0) {
       const u = expoOut(seg(t, B22, B22 + .4));
-      text(USERS, W / 2, 440 + (1 - u) * 20, { font: 'cn', w: 900, size: 72, col: '#FFFFFF', align: 'center', alpha: u, glow: .5, blur: (1 - u) * 10 });
-      text(USERS2, W / 2, 500, { font: 'cn', w: 500, size: 30, col: '#E9DFCC', align: 'center', alpha: seg(t, bar(22, 1), bar(22, 1.4)) });
+      text(USERS, W / 2, 440 + (1 - u) * 20, { font: 'cn', w: 900, size: 72, col: '#FFFFFF', align: 'center', alpha: u * outT, glow: .5, blur: (1 - u) * 10 });
+      text(USERS2, W / 2, 500, { font: 'cn', w: 500, size: 30, col: '#E9DFCC', align: 'center', alpha: seg(t, bar(22, 1), bar(22, 1.4)) * outT });
     }
-    seal('ChatGPT', 1720, 170, 80, t, REV + 1.4, drawOpenAI);
-    hud(t, { date: t < B22 ? '2022.11.30' : '2022.12.05', chapter: 'IV · 涌现', year: kf(t, [[REV, 2022.91], [B22 + 2, 2022.93]]), alpha: seg(t, REV + .8, REV + 1.4) });
+    if (outT > .5) seal('ChatGPT', 1720, 170, 80, t, REV + 1.4, drawOpenAI);
+    hud(t, { date: t < B22 ? '2022.11.30' : t < bar(23, 3) ? '2022.12.05' : '2023.01', chapter: 'IV · 涌现', year: kf(t, [[REV, 2022.91], [B22 + 2, 2022.93], [bar(24), 2023.05]]), alpha: seg(t, REV + .8, REV + 1.4),
+      metricLabel: t > B22 ? 'USERS' : '', metric: t > B22 ? usersAt(t) : '' });
     post(t, { bloom: 1, flash: 1.2 * Math.exp(-lt * 6), ca: lt < .3 ? 14 * (1 - lt / .3) : 0 });
   }
 
   MBLUR = t => (t > N0 + .05 && t < IN + .25) || (t > OUT - .05 && t < REV + .9) || (t > D0 - .02 && t < D0 + .2) ? 6
-    : [17, 18].some(n => t > bar(n) - .3 && t < bar(n) + .1) ? 6 : [16, 19].some(n => t > bar(n) - .25 && t < bar(n) + .2) ? 3 : 1;
+    : [17, 18].some(n => t > bar(n) - .3 && t < bar(n) + .1) || (t > bar(23, 3) && t < bar(24) + .1) ? 6 : [16, 19].some(n => t > bar(n) - .25 && t < bar(n) + .2) ? 3 : 1;
   // chapter 1 (ch1_dawn.js) runs until just before bar 16; this file takes over from there
   const ch1MB = window.CH1_MBLUR, ownMB = MBLUR;
   MBLUR = t => ch1MB && t < bar(16) - .3 ? ch1MB(t) : ownMB(t);
