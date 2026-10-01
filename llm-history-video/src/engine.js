@@ -286,7 +286,10 @@ const PHOTOS = {};
 async function loadPhotos() {
   if (typeof LOGO_IMG === 'undefined') return;
   for (const [k, o] of Object.entries(LOGO_IMG)) { const img = new Image(); img.src = o.src; await img.decode(); PHOTOS[k] = { img, ...o }; }
+  if (typeof ART !== 'undefined') for (const [k, src] of Object.entries(ART)) { const img = new Image(); img.src = src; await img.decode(); PHOTOS[k] = { img }; }
 }
+// a whole picture (fan art), h px tall, its bottom centre at (x, y)
+function drawArt(name, ctx, x, y, h) { const p = PHOTOS[name]; if (!p) return; const w = p.img.width * h / p.img.height; ctx.drawImage(p.img, x - w / 2, y - h, w, h); }
 // a picture logo cut to its round tile, d = diameter, centred on (x, y)
 function drawPhoto(name, ctx, x, y, d) {
   const p = PHOTOS[name]; if (!p) return;

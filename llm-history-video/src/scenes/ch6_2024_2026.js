@@ -39,6 +39,12 @@
     r1: T_('DeepSeek-R1'), r1d: T_('2025.01.20 · 开源推理模型'), r1L: T_('纯强化学习，自己学会了反思'), dsq: T_('9.11 和 9.9 哪个大？'), dsHead: T_('已深度思考（用时 12 秒）'),
     dsT: ['嗯，用户问 9.11 和 9.9 哪个大。', '先比整数部分，都是 9。', '再比小数部分：0.11 和 0.9。', '11 比 9 大，所以 9.11 更大？', '等等，我再想想。', '0.9 应该看成 0.90。', '0.90 比 0.11 大。', '所以是 9.9 更大。', '再检查一遍：9.90 − 9.11 = 0.79 > 0。', '没错。'].map(T_),
     dsA: T_('9.9 更大。'), dsA2: T_('把 9.9 写成 9.90，再逐位比较：0.90 > 0.11。'), dsPh: T_('给 DeepSeek 发送消息'), dsR1: T_('深度思考 (R1)'), dsWeb: T_('联网搜索'),
+    t2: [['Table 2 | An interesting “aha moment” of an intermediate version of DeepSeek-R1-Zero.', 'cap'], ['Question: If a > 1, then the sum of the real solutions of √(a − √(a + x)) = x is equal to', 'q'],
+      ['Response: <think>', ''], ['To solve the equation √(a − √(a + x)) = x, let’s start by squaring both ···', ''], ['(√(a − √(a + x)))² = x²  ⟹  a − √(a + x) = x².', ''],
+      ['Rearrange to isolate the inner square root term:', ''], ['(a − x²)² = a + x  ⟹  a² − 2ax² + (x²)² = a + x  ⟹  x⁴ − 2ax² − x + (a² − a) = 0', ''], ['...', ''],
+      ['', 'red'], ['Let’s reevaluate this step-by-step to identify if the correct sum can be ···', 'after'], ['We started with the equation:', 'after'], ['√(a − √(a + x)) = x', 'after'],
+      ['First, let’s square both sides:', 'after'], ['a − √(a + x) = x²  ⟹  √(a + x) = a − x²', 'after'], ['Next, I could square both sides again, treating the equation: ···', 'after']].map(([a, k]) => [T_(a), k]),
+    red: ['Wait,', ' wait.', ' Wait.', ' That’s an aha moment I can flag here.'].map(T_), arx: T_('DeepSeek-AI · DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning · arXiv:2501.12948'),
     nv: T_('英伟达单日市值蒸发约 5900 亿美元 · '), nvd: T_('NVDA  −17%'), store: T_('排行榜'), free: T_('免费 App'), paid: T_('付费 App'), get: T_('获取'), us: T_('美国'),
     apps: [['ChatGPT', '效率'], ['Threads', '社交'], ['Google', '工具'], ['DeepSeek - AI 助手', '效率']].map(([a, b]) => [T_(a), T_(b)]), first: T_('冲上美区 App Store 第一'),
     cc: T_('Claude Code'), ccL: T_('2025.02 · AI 自己写代码、跑命令、交付'), ccW: T_('Welcome to Claude Code!'), ccH: T_('/help for help, /status for your current setup'), ccCwd: T_('cwd: /home/clawd/road'),
@@ -53,7 +59,8 @@
     hb: T_('2026 春节 · AI 红包大战'), tea: T_('9 小时 1000 万单'),
     nb: T_('Nano Banana 2'), gi: T_('GPT Image 2'), poster1: T_('新春快乐'), poster2: T_('HAPPY 2026'), imgL: T_('2026.02 / 04 · AI 画图：字写对了，手指也终于是五根了'),
     apr: T_('2026.04 · 史上最密集的发布月'), run: ['GPT-5.5', 'DeepSeek-V4', 'Claude Opus 4.7'].map(T_),
-    whale: T_('DeepSeek “鲸鱼娘”'), whaleL: T_('AI 拟人二创出圈'),
+    whale: T_('DeepSeek “鲸鱼娘”'), whaleL: T_('AI 拟人二创出圈'), girls: ['Claude', 'GPT', 'Gemini'].map(T_),
+    g6: T_('GPT-6 Astra'), g6d: T_('2026.09.03'), o55: T_('Claude Opus 5.5'), o55d: T_('2026.09.22'), newest: T_('2026.09 · 最新'),
     pano: T_('1948 — 2026'), y2025: T_('2025'), y2026: T_('2026'),
     next1: T_('20??'), next2: T_('下一站？'), credit: T_('本片由 Claude 绘制'), tm: T_('文中商标归各自所有者所有'),
   };
@@ -62,7 +69,8 @@
   // ================= the camera on the road at dawn (bars 56, 60–74) =================
   const WH = [60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70];
   const surge = t => { let s = 0; for (let n = 57; n <= 71; n++) s += 140 * easeOut(seg(t, bar(n) - .25, bar(n) + .35)); return s; };
-  const whip = t => WH.reduce((s, n) => s + 520 * easeIO(seg(t, bar(n) - .3, bar(n) + .05)), 0);
+  const W709 = bar(70, 2.45);                                                  // a whip off the whale poster into September's two releases
+  const whip = t => WH.reduce((s, n) => s + 520 * easeIO(seg(t, bar(n) - .3, bar(n) + .05)), 0) + 900 * easeIO(seg(t, W709 - .3, W709 + .05));
   const slowK = t => 1 - easeIO(seg(t, B72 - .3, bar(72, 2.2)));               // the road ends: the camera comes to rest
   const DT = 1 / 240, DRIFT = (() => { const a = []; let x = 0; for (let tt = B56; tt <= END + 1; tt += DT) { a.push(x); x += 300 * slowK(tt) * DT; } return a; })();
   const drift = t => { const f = (t - B56) / DT, i = clamp(Math.floor(f), 0, DRIFT.length - 2); return lerp(DRIFT[i], DRIFT[i + 1], f - i); };
@@ -70,6 +78,7 @@
   const camR = t => WH.reduce((r, n) => r + .03 * Math.sin(Math.PI * seg(t, bar(n) - .3, bar(n) + .05)) * (n % 2 ? 1 : -1), 0);
   const STX = (n, b = 1.3) => camX(bar(n) + b) - 120;
   const X56 = STX(56, 1.1), XS = {}; for (let n = 60; n <= 70; n++) XS[n] = STX(n);
+  const X709 = camX(bar(70, 3.3)) + 400;
   const XEND = camX(END) + 250;                                                 // where the gold thread stops
   const dayK = t => kf(t, [[B56, 0], [B60, .3], [B64, .55], [bar(68), .78], [B72, .95]], ease);
   const skyK = t => lerp(.9, .12, dayK(t));
@@ -107,7 +116,8 @@
       if (t > bar(67) - 3 && t < bar(68) + 3) redPackets(t, XS[67]);
       if (t > bar(68) - 3 && t < bar(69) + 3) posters(t, XS[68]);
       if (t > bar(69) - 3 && t < bar(70) + 3) finish(t, XS[69]);
-      if (t > bar(70) - 3 && t < B71 + 2) whaleGirl(t, XS[70]);
+      if (t > bar(70) - 3 && t < bar(71, 1.6)) whaleGirl(t, XS[70]);
+      if (t > bar(70, 1.5) && t < bar(71, 1.6)) releases(t, X709);
       if (t > B72 - 3) roadEnd(t);
       guide(t, c);
     });
@@ -129,7 +139,7 @@
   const chapterAt = t => t < B60 ? 'VII · 推理' : t < B64 ? 'VIII · 智能体' : t < B72 ? 'IX · 现在' : '';
   const DATES = [[B52, '2024.09', 2024.7], [B56 - .2, '2024.10', 2024.8], [bar(56, 2.4), '2024.11', 2024.86], [B57 - .2, '2025.01', 2025.05], [B60 - .2, '2025.02', 2025.12], [bar(61) - .2, '2025.03', 2025.2],
     [bar(62) - .2, '2025.07', 2025.55], [bar(63) - .2, '2025.08', 2025.62], [bar(63, 2), '2025.11', 2025.88], [B64 - .2, '2026.01', 2026.04], [bar(65) - .2, '2026.02', 2026.1], [bar(68) - .2, '2026.02', 2026.15],
-    [bar(69) - .2, '2026.04', 2026.28], [bar(70) - .2, '2026', 2026.32], [bar(73, 1.05), '20??', 2026.9]];
+    [bar(69) - .2, '2026.04', 2026.28], [bar(70) - .2, '2026', 2026.32], [bar(70, 2.25), '2026.09', 2026.7], [bar(73, 1.05), '20??', 2026.9]];
   const dateAt = t => DATES.reduce((d, [t0, s]) => t >= t0 ? s : d, '2024.09');
   const yearAt = t => kf(t, DATES.map(([t0, , y]) => [t0, y]), easeIO);
 
@@ -138,10 +148,10 @@
   // Clawd: walks with the camera carrying a little lamp; jumps into the terminal at bar 60 and back out; at the end of the road
   // it stops, the lamp goes out, it sets the stone down, looks at us and winks
   function guide(t, c) {
-    const x0 = c - 360, lampOn = 1 - seg(t, bar(72, 1.03), bar(72, 1.03) + .5);
+    const x0 = c - 360, LO = bar(72, 2.27), lampOn = 1 - seg(t, LO, LO + .5);
     const lamp = u => { ink([[0, 0], [0, 1.3 * u]], .25 * u, '#2A2018', 'lampw', { taper: false }); shape(rrect(-.9 * u, 1.3 * u, 1.8 * u, 2.2 * u, .5 * u), 'lampb', { fill: mix('#6A5A48', '#FFE2A0', lampOn), ink: '#2A2018', lw: 1.2, emit: lampOn > .05 ? '#FFC46B' : null, emitA: lampOn });
       if (lampOn > .02) light(0, 2.4 * u, 160 * lampOn, '#FFC46B', .9 * lampOn);
-      else if (t < bar(72, 1.03) + 1.6) { const q = seg(t, bar(72, 1.03) + .5, bar(72, 1.03) + 1.6); X.strokeStyle = rgba('#E8E0D0', .5 * (1 - q)); X.lineWidth = 1.5; X.beginPath(); X.moveTo(0, 1.2 * u); X.quadraticCurveTo(8 * Math.sin(q * 6), -10 - 30 * q, 4, -50 * q - 10); X.stroke(); } };
+      else if (t < LO + 1.6) { const q = seg(t, LO + .5, LO + 1.6); X.strokeStyle = rgba('#E8E0D0', .5 * (1 - q)); X.lineWidth = 1.5; X.beginPath(); X.moveTo(0, 1.2 * u); X.quadraticCurveTo(8 * Math.sin(q * 6), -10 - 30 * q, 4, -50 * q - 10); X.stroke(); } };
     if (t > B60 - .05 && t < bar(61) + .1) {                                     // into the terminal and back
       const tin = B60, tout = bar(60, 3.47), tx = XS[60] - 400, ty = GROUND - 470;
       if (t < bar(60, .44)) { const u = easeIO(seg(t, tin, bar(60, .44))), px = lerp(x0, tx, u), py = lerp(GROUND + 16, ty, u) - Math.sin(Math.PI * u) * 220, s = lerp(15, 6, u);
@@ -152,7 +162,7 @@
     }
     if (t > B72 - .3) {                                                           // the end of the road
       const stop = XEND - 250, u = easeOut(seg(t, B72 - .3, bar(72, 2.2))), x = lerp(Math.min(x0, stop), stop, u);
-      const look = t > bar(72, 2.27) && t < bar(73) ? -1 : 0, wink = Math.sin(Math.PI * seg(t, bar(73, 3.53), bar(73, 3.53) + .45));
+      const look = t > bar(72, 2.78) && t < bar(73) ? -1 : 0, wink = Math.sin(Math.PI * seg(t, bar(73, 3.53), bar(73, 3.53) + .45));
       const put = t > bar(72, 3.5) && t < bar(73, .5) ? .9 : 0;
       clawd(x, GROUND + 16, 15, { arm: put || .3, prop: lamp, bounce: u < 1 ? 1.4 : .4, look, wink });
       return;
@@ -433,11 +443,42 @@
     X.restore();
     if (on && t < bar(57, .44) + .4) { X.save(); X.globalCompositeOperation = 'lighter'; X.strokeStyle = rgba('#4D6BFE', 1 - (t - bar(57, .44)) / .4); X.lineWidth = 4; X.beginPath(); X.roundRect(56, 596, pw + 8, 32, 16); X.stroke(); X.restore(); }
   }
-  const B58 = bar(58), B59 = bar(59);
+  const B58 = bar(58), B59 = bar(59), TW = bar(58, 1.9);
+  // the paper's own "aha moment" (Table 2): the red line comes on the beats, and each Wait slams onto the screen
+  const AHA = bar(57, 2.6), WAITS = [[bar(57, 3.2), 430, 420, 190, -.07], [bar(57, 3.95), 990, 590, 210, .05], [bar(58, .46), 1530, 760, 240, -.04]], FLAG = bar(58, .93);
+  function paperT2(t, a) {
+    if (a <= .003) return;
+    const q = easeOut(seg(t, AHA, AHA + .3)), pw = 1180, ph = 690, x0 = lerp(W + 200, W / 2 - pw / 2, q), y0 = 250;
+    X.save(); X.globalAlpha = a; X.translate(x0 + pw / 2, y0 + ph / 2); X.rotate(lerp(-.06, -.012, q)); X.translate(-pw / 2, -ph / 2);
+    X.shadowColor = 'rgba(0,0,0,.45)'; X.shadowBlur = 40; X.fillStyle = '#FBFAF6'; X.fillRect(0, 0, pw, ph); X.shadowBlur = 0;
+    const f = { font: 'serif', w: 400, size: 21 }, red = S.red, nRed = WAITS.filter(w => t > w[0]).length + (t > FLAG ? 1 : 0), after = seg(t, FLAG + .25, FLAG + .6);
+    let y = 52;
+    S.t2.forEach(([line, k]) => {
+      if (k === 'cap') { text(line, pw / 2, y, { ...f, w: 700, size: 20, col: '#1A1A1A', align: 'center' }); y += 30; X.fillStyle = '#1A1A1A'; X.fillRect(40, y, pw - 80, 1.5); y += 36; return; }
+      if (k === 'q') { text(line, 50, y, { ...f, col: '#1A1A1A' }); y += 18; X.fillStyle = '#1A1A1A'; X.fillRect(40, y, pw - 80, 1); y += 34; return; }
+      if (k === 'red') { let x = 50; red.slice(0, nRed).forEach((w, i) => { const tt = i < 3 ? WAITS[i][0] : FLAG, k2 = backOut(seg(t, tt, tt + .15)); text(w, x, y, { ...f, size: 21 * (1 + .4 * (1 - k2)), col: '#D8241C' }); x += measure(w, f); });
+        if (nRed) light(260, y - 8, 300, '#FF5040', .4 * nRed); y += 36; return; }
+      text(line, 50, y, { ...f, col: '#1A1A1A', alpha: k === 'after' ? after : 1 }); y += 36;
+    });
+    X.fillStyle = '#1A1A1A'; X.fillRect(40, y - 12, pw - 80, 1.5);
+    text(S.arx, pw / 2, ph - 18, { font: 'serif', w: 400, size: 14, col: '#666666', align: 'center' });
+    X.restore();
+  }
+  function waits(t, a) {                                                          // the three Waits, huge, stamped onto the frame
+    if (a <= .003) return;
+    WAITS.forEach(([t0, x, y, size, rot], i) => {
+      if (t < t0) return; const lt = t - t0, k = easeOut(seg(lt, 0, .14)), sc = lerp(2.6, 1, k) * (1 + .03 * Math.sin(lt * 9));
+      if (lt < .7) { const r = 60 + 900 * expoOut(lt / .7); for (const [c, al] of [[X, .6], [EM, 1]]) { c.save(); c.globalCompositeOperation = 'lighter'; c.strokeStyle = rgba('#FF6A50', (1 - lt / .7) * al * a); c.lineWidth = 14 * (1 - lt / .7) + 2; c.beginPath(); c.ellipse(x, y, r, r * .6, 0, 0, TAU); c.stroke(); c.restore(); } }
+      X.save(); X.globalAlpha = a * k; X.translate(x, y); X.rotate(rot); X.scale(sc, sc);
+      setFont(X, { font: 'serif', w: 700, size }); X.textAlign = 'center'; X.textBaseline = 'middle'; X.lineWidth = 10; X.strokeStyle = 'rgba(255,255,255,.9)'; X.strokeText(['Wait,', 'wait.', 'Wait.'][i], 0, 0);
+      X.fillStyle = '#E2281E'; X.shadowColor = '#FF3020'; X.shadowBlur = 50; X.fillText(['Wait,', 'wait.', 'Wait.'][i], 0, 0); X.restore();
+      EM.save(); EM.globalAlpha = .6 * a * k; EM.translate(x / 2, y / 2); EM.rotate(rot); EM.scale(sc / 2, sc / 2); setFont(EM, { font: 'serif', w: 700, size }); EM.textAlign = 'center'; EM.textBaseline = 'middle'; EM.fillStyle = '#FF4030'; EM.fillText(['Wait,', 'wait.', 'Wait.'][i], 0, 0); EM.restore();
+    });
+  }
   function nvTower(t, x, a) {                                                     // the GPU tower, shaking; its ticker scrolls in
     if (a <= .003) return;
     overlay(() => {
-      const [sx, sy] = [0, 1, 2].reduce((s, i) => { const t0 = bar(58, [.46, .93, 1.44][i]), lt = t - t0; if (lt < 0 || lt > .6) return s; const [dx, dy] = shake(t, 9 * (1 - lt / .6)); return [s[0] + dx, s[1] + dy]; }, [0, 0]);
+      const [sx, sy] = [0, 1, 2].reduce((s, i) => { const t0 = bar(58, [2.44, 2.95, 3.45][i]), lt = t - t0; if (lt < 0 || lt > .6) return s; const [dx, dy] = shake(t, 9 * (1 - lt / .6)); return [s[0] + dx, s[1] + dy]; }, [0, 0]);
       X.save(); X.translate(sx, sy);
       const bx = x - 140, top = 150;
       shape([[bx, 860], [bx, top + 120], [bx + 60, top + 60], [bx + 60, top], [bx + 220, top], [bx + 220, top + 60], [bx + 280, top + 120], [bx + 280, 860]], 'nvt', { fill: '#0C0E16', ink: '#000000', lw: 2, sharp: true, wob: .3 });
@@ -447,15 +488,15 @@
       const lx = x - 430, ly = 640, lw = 860, lh = 70;                            // the LED band in front of the tower
       X.save(); X.fillStyle = '#0A0508'; X.fillRect(lx, ly, lw, lh); X.strokeStyle = '#2A1A20'; X.lineWidth = 3; X.strokeRect(lx, ly, lw, lh);
       X.beginPath(); X.rect(lx, ly, lw, lh); X.clip();
-      const f = { font: 'cn', w: 900, size: 42 }, tw = measure(S.nv, f); let p = lx + lw - (t - B58) * 520; while (p + tw < lx) p += tw;
+      const f = { font: 'cn', w: 900, size: 42 }, tw = measure(S.nv, f); let p = lx + lw - (t - TW) * 520; while (p + tw < lx) p += tw;
       for (; p < lx + lw; p += tw) text(S.nv, p, ly + 50, { ...f, col: '#FF5A48', glow: .8 });
       X.fillStyle = 'rgba(10,5,8,.45)'; for (let yy = ly; yy < ly + lh; yy += 4) X.fillRect(lx, yy, lw, 1.5);
       X.restore();
-      if (t > bar(58, .93)) {                                                     // the chart below: the drop
-        const cx0 = x - 300, cy0 = 770, q = seg(t, bar(58, .93), bar(58, 1.6)), pts = [[0, 0], [60, -8], [120, 4], [180, -6], [240, 0], [300, 70], [360, 86], [420, 80], [480, 92]];
+      if (t > bar(58, 2.44)) {                                                    // the chart below: the drop
+        const cx0 = x - 300, cy0 = 770, q = seg(t, bar(58, 2.44), bar(58, 3.1)), pts = [[0, 0], [60, -8], [120, 4], [180, -6], [240, 0], [300, 70], [360, 86], [420, 80], [480, 92]];
         X.fillStyle = 'rgba(12,8,14,.75)'; X.fillRect(cx0 - 20, cy0 - 50, 640, 160);
         const n = Math.max(2, Math.floor(pts.length * q)); ink(pts.slice(0, n).map(([dx, dy]) => [cx0 + dx, cy0 + dy]), 4, '#FF4A3A', 'nvc', { taper: false, emit: '#FF4A3A' });
-        text(S.nvd, cx0 + 600, cy0 - 14, { font: 'mono', w: 500, size: 30, col: '#FF6A5A', align: 'right', alpha: seg(t, bar(58, 1.44), bar(58, 1.7)) });
+        text(S.nvd, cx0 + 600, cy0 - 14, { font: 'mono', w: 500, size: 30, col: '#FF6A5A', align: 'right', alpha: seg(t, bar(58, 2.95), bar(58, 3.2)) });
       }
     }, a);
   }
@@ -485,26 +526,41 @@
   }
   function r1(t) {
     screen();
+    const lastW = WAITS.reduce((m, w) => t > w[0] ? w[0] : m, -9), hitK = Math.exp(-(t - lastW) * 7), [shx, shy] = t - lastW < .35 ? shake(t, 16 * hitK) : [0, 0];
     const g = X.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#141B3A'); g.addColorStop(.5, '#4A4E86'); g.addColorStop(.74, '#E8A882'); g.addColorStop(1, '#3A2A3A'); X.fillStyle = g; X.fillRect(0, 0, W, H);
-    { const sg = X.createRadialGradient(W / 2 + 200, 800, 0, W / 2 + 200, 800, 1200); sg.addColorStop(0, rgba('#FFC890', .45)); sg.addColorStop(.4, rgba('#FFC890', .14)); sg.addColorStop(1, rgba('#FFC890', 0));
+    const hx = W / 2 + 200, hy = 820;
+    { const sg = X.createRadialGradient(hx, hy, 0, hx, hy, 1200); sg.addColorStop(0, rgba('#FFC890', .45)); sg.addColorStop(.4, rgba('#FFC890', .14)); sg.addColorStop(1, rgba('#FFC890', 0));
       X.save(); X.globalCompositeOperation = 'lighter'; X.fillStyle = sg; X.fillRect(0, 0, W, H); X.restore(); }        // the dawn glow, kept out of the bloom so the page stays readable
+    X.save(); X.globalCompositeOperation = 'lighter'; X.translate(hx, hy); X.rotate((t - B57) * .06);   // slow rays turning out of the east
+    for (let i = 0; i < 24; i++) { const w = .02 + .025 * hash(i + 40), a0 = Math.PI + i / 24 * Math.PI, gr = X.createRadialGradient(0, 0, 0, 0, 0, 1700);
+      gr.addColorStop(0, rgba('#FFE2B0', .16 + .1 * hitK)); gr.addColorStop(1, rgba('#FFB060', 0)); X.fillStyle = gr; X.beginPath(); X.moveTo(0, 0); X.arc(0, 0, 1700, a0 - w, a0 + w); X.closePath(); X.fill(); }
+    X.restore();
+    const rise = easeOut(seg(t, B57, B57 + 1.6)), wa = .22 * rise * (1 - seg(t, B59 - .3, B59 + .2));          // a whale of light rising behind it all
+    X.save(); X.globalAlpha = wa; drawLogo('deepseek', X, hx, hy - 260 * rise, 760, '#FFE0B0'); X.restore();
     for (let i = 0; i < 40; i++) { const x = hash(i * 3.1) * W, y = hash(i * 7.7) * 300; X.fillStyle = rgba('#FFFFFF', .5 * (1 - seg(t, B57, B60))); X.beginPath(); X.arc(x, y, 1.2 + hash(i), 0, TAU); X.fill(); }
+    for (let i = 0; i < 60; i++) { const u = frac(hash(i * 1.3) + (t - B57) * (.08 + .06 * hash(i))), x = hx + (hash(i * 2.9) - .5) * 1800 * u, y = hy - 700 * u;   // embers drifting up
+      X.fillStyle = rgba('#FFD8A0', .7 * (1 - u)); X.beginPath(); X.arc(x, y, 1.5 + 2 * hash(i + 5), 0, TAU); X.fill(); }
     skyline(880, t, (x, y) => .25);
-    burst(W / 2 + 200, 820, t, B57, { life: 1.6 });
-    // the page: centre, then to the left for the tower and the phone
-    const left = easeIO(seg(t, B58 - .25, B58 + .25)), s = lerp(.95, .66, left), pw = 1100 * s, px = lerp(W / 2, 470, left) - pw / 2, py = lerp(262, 300, left) + 60 * (1 - easeOut(seg(t, B57, B57 + .35)));
-    overlay(() => { X.translate(px, py); X.scale(s, s); dsPage(t); }, easeOut(seg(t, B57, B57 + .3)));
-    nvTower(t, 1440, seg(t, B58 - .2, B58 + .2) * (1 - seg(t, B59 - .25, B59 + .1)));
+    burst(hx, hy, t, B57, { life: 1.6 });
+    X.save(); X.translate(shx, shy);
+    // the page: centre, then to the left for the tower and the phone; dimmed while the paper speaks
+    const left = easeIO(seg(t, TW - .25, TW + .25)), s = lerp(.95, .66, left), pw = 1100 * s, px = lerp(W / 2, 470, left) - pw / 2, py = lerp(262, 300, left) + 60 * (1 - easeOut(seg(t, B57, B57 + .35)));
+    const pap = seg(t, AHA, AHA + .3) * (1 - seg(t, TW - .3, TW + .1));
+    overlay(() => { X.translate(px, py); X.scale(s, s); dsPage(t); }, easeOut(seg(t, B57, B57 + .3)) * (1 - .7 * pap));
+    paperT2(t, pap);
+    nvTower(t, 1440, seg(t, TW - .2, TW + .2) * (1 - seg(t, B59 - .25, B59 + .1)));
     appStore(t, 1440, lerp(1100, 170, easeOut(seg(t, B59 - .3, B59 + .15))), seg(t, B59 - .3, B59));
-    lightType(S.r1, W / 2, 110, t, B57, { font: 'en', w: 900, size: 92, track: 8, from: [W / 2 + 200, 820], land: .9, alpha: 1 - seg(t, B60 - .5, B60) });
+    waits(t, 1 - seg(t, TW - .4, TW));
+    X.restore();
+    lightType(S.r1, W / 2, 110, t, B57, { font: 'en', w: 900, size: 92, track: 8, from: [hx, hy], land: .9, alpha: 1 - seg(t, B60 - .5, B60) });
     text(S.r1d, W / 2, 190, { font: 'cn', w: 700, size: 30, col: '#FFE6B0', align: 'center', glow: .4, alpha: seg(t, bar(57, .94), bar(57, 1.3)), track: 2 });
-    const sub1 = seg(t, bar(57, 2.43), bar(57, 2.8)) * (1 - seg(t, B59 - .2, B59 + .1)), sub2 = seg(t, bar(59, 2.18), bar(59, 2.5));
-    text(S.r1L, lerp(W / 2, 470, left), 960, { font: 'cn', w: 900, size: 36, col: '#FFF1D0', align: 'center', glow: .5, alpha: sub1 });
+    const sub1 = seg(t, bar(58, 1.44), bar(58, 1.8)) * (1 - seg(t, B59 - .2, B59 + .1)), sub2 = seg(t, bar(59, 2.18), bar(59, 2.5));
+    text(S.r1L, lerp(W / 2, 470, left), 975, { font: 'cn', w: 900, size: 40, col: '#FFF1D0', align: 'center', glow: .6, alpha: sub1 });
     text(S.first, 1440, 990, { font: 'cn', w: 900, size: 34, col: '#FFF1D0', align: 'center', glow: .5, alpha: sub2 });
     seal('DeepSeek', 1740, 160, 62, t, bar(59, 2.18), logo('deepseek'));
     overlay(() => dawnRoad(t, { hud: false, post: false }), seg(t, bar(59, 3.45), B60));
     hud(t, { date: dateAt(t), chapter: 'VII · 推理', year: yearAt(t) });
-    post(t, { bloom: 1.2, paper: .2, flash: t > B57 && t < B57 + .5 ? .8 * Math.exp(-(t - B57) * 7) : 0, ca: t > B57 && t < B57 + .15 ? 4 : 0 });
+    post(t, { bloom: 1.2, paper: .2, flash: (t > B57 && t < B57 + .5 ? .8 * Math.exp(-(t - B57) * 7) : 0) + (t - lastW < .3 ? .45 * hitK : 0), ca: (t > B57 && t < B57 + .15) || t - lastW < .12 ? 6 : 0 });
   }
 
   // ================= VIII · 智能体 (2025) =================
@@ -590,7 +646,7 @@
     X.translate(0, my); X.scale(Math.abs(cs) + .02, 1);
     light(0, 0, 300, '#FFD36B', 1); X.fillStyle = '#E8B040'; X.beginPath(); X.arc(0, 0, 120, 0, TAU); X.fill(); X.strokeStyle = '#8A5A10'; X.lineWidth = 5; X.stroke(); X.beginPath(); X.arc(0, 0, 98, 0, TAU); X.stroke();
     if (cs > 0) { text(S.imo, 0, -14, { font: 'serif', w: 700, size: 34, col: '#5A3A08', align: 'center' }); text(S.imoG, 0, 34, { font: 'cn', w: 900, size: 44, col: '#5A3A08', align: 'center' }); }
-    else { X.scale(-1, 1); text(S.imoQ, 0, -20, { font: 'cn', w: 900, size: 28, col: '#5A3A08', align: 'center' }); text(S.imoF, 0, 22, { font: 'cn', w: 700, size: 15, col: '#5A3A08', align: 'center' }); }
+    else { text(S.imoQ, 0, -20, { font: 'cn', w: 900, size: 28, col: '#5A3A08', align: 'center' }); text(S.imoF, 0, 22, { font: 'cn', w: 700, size: 15, col: '#5A3A08', align: 'center' }); }
     X.restore();
     if (t > bar(62, 1.47) && t < bar(62, 1.47) + .3) light(x, GROUND - 400, 400, '#FFF1C0', 1 - (t - bar(62, 1.47)) / .3);
     drawOpenAI(X, x - 200, GROUND - 160, 44, '#F4ECD8'); drawLogo('gemini', X, x + 200, GROUND - 130, 46);
@@ -771,40 +827,50 @@
     const q = backOut(seg(t, b - .1, b + .2)); X.save(); X.translate(px + pw / 2, py + ph / 2); X.rotate(-.03); X.scale(q, q); X.translate(-(px + pw / 2), -(py + ph / 2));
     X.fillStyle = '#EAF4FA'; X.fillRect(px, py, pw, ph); X.strokeStyle = '#3A2618'; X.lineWidth = 2; X.strokeRect(px, py, pw, ph);
     X.fillStyle = 'rgba(240,230,190,.85)'; X.fillRect(px + pw / 2 - 50, py - 14, 100, 28);
-    const cx = px + pw / 2, cy = py + 262, bob = Math.sin(t * 6) * 3;
-    // the whale tail behind her
-    X.fillStyle = '#4D6BFE'; X.beginPath(); X.moveTo(cx + 60, cy + 120); X.quadraticCurveTo(cx + 200, cy + 60, cx + 170, cy - 40 + bob); X.quadraticCurveTo(cx + 230, cy - 60, cx + 250, cy - 10); X.quadraticCurveTo(cx + 190, cy + 10, cx + 190, cy + 40); X.quadraticCurveTo(cx + 150, cy + 130, cx + 60, cy + 140); X.fill();
-    // hair, dress and apron, face
-    X.fillStyle = '#5A8AE8'; X.beginPath(); X.ellipse(cx, cy - 80, 104, 110, 0, Math.PI, TAU); X.fill(); X.fillRect(cx - 104, cy - 82, 46, 170); X.fillRect(cx + 58, cy - 82, 46, 170);
-    X.fillStyle = '#20232E'; X.beginPath(); X.moveTo(cx - 80, cy + 40); X.lineTo(cx + 80, cy + 40); X.lineTo(cx + 110, cy + 210); X.lineTo(cx - 110, cy + 210); X.closePath(); X.fill();
-    X.fillStyle = '#FFFFFF'; X.beginPath(); X.moveTo(cx - 50, cy + 60); X.lineTo(cx + 50, cy + 60); X.lineTo(cx + 66, cy + 200); X.lineTo(cx - 66, cy + 200); X.closePath(); X.fill();
-    X.fillStyle = '#F6DCC8'; X.beginPath(); X.ellipse(cx, cy - 40, 76, 82, 0, 0, TAU); X.fill();
-    X.fillStyle = '#5A8AE8'; X.beginPath(); X.ellipse(cx, cy - 104, 84, 40, 0, Math.PI, TAU); X.fill();
-    X.fillStyle = '#FFFFFF'; X.beginPath(); X.roundRect(cx - 52, cy - 136, 104, 16, 8); X.fill();
-    for (const s of [-1, 1]) { X.fillStyle = '#1A2A6A'; X.beginPath(); X.ellipse(cx + s * 28, cy - 34, 12, 16, 0, 0, TAU); X.fill(); X.fillStyle = '#FFFFFF'; X.beginPath(); X.arc(cx + s * 28 + 4, cy - 40, 4.5, 0, TAU); X.fill(); X.fillStyle = 'rgba(240,120,120,.45)'; X.beginPath(); X.arc(cx + s * 46, cy - 6, 9, 0, TAU); X.fill(); }
-    X.strokeStyle = '#7A3A2A'; X.lineWidth = 2.5; X.beginPath(); X.arc(cx, cy - 6, 9, .2, Math.PI - .2); X.stroke();
-    // the bowl of white rice, someone feeding her on the beats
-    X.fillStyle = '#FFFFFF'; X.beginPath(); X.ellipse(cx, cy + 96, 58, 30, 0, Math.PI, TAU); X.fill(); X.fillStyle = '#D8E4F0'; X.beginPath(); X.ellipse(cx, cy + 96, 58, 34, 0, 0, Math.PI); X.fill(); X.strokeStyle = '#3A5A8A'; X.lineWidth = 2; X.stroke();
-    for (let k = 0; k < 3; k++) { const lt = frac(t * .9 + k / 3); X.strokeStyle = rgba('#A0A0A8', .5 * (1 - lt)); X.beginPath(); X.moveTo(cx - 20 + k * 20, cy + 60 - 50 * lt); X.quadraticCurveTo(cx - 10 + k * 20 + 6 * Math.sin(lt * 6), cy + 40 - 60 * lt, cx - 20 + k * 20, cy + 20 - 70 * lt); X.stroke(); }
-    const sp = Math.sin(Math.PI * seg(t, bar(70, .95), bar(70, 1.68))) + Math.sin(Math.PI * seg(t, bar(70, 2.45), bar(70, 2.94)));
-    ink([[px + pw + 40, cy + 30], [lerp(px + pw - 20, cx + 30, sp), lerp(cy + 40, cy + 14, sp)]], 6, '#C8A070', 'spoon', { taper: false });
-    drawLogo('deepseek', X, px + 60, py + 60, 54);
-    text(S.whale, cx, py + ph - 44, { font: 'cn', w: 900, size: 32, col: '#1A2A6A', align: 'center' }); text(S.whaleL, cx, py + ph - 14, { font: 'cn', w: 700, size: 20, col: '#3A4A7A', align: 'center' });
+    const cx = px + pw / 2, bob = Math.sin(t * 5) * 3;
+    drawArt('whaleGirl', X, cx + 10, py + ph - 76 + bob, 470);                 // the community's 鲸鱼娘, as drawn by her fans
+    // a bowl of white rice for her, fed on the beats
+    const bx = px + 96, by = py + ph - 110;
+    X.fillStyle = '#FFFFFF'; X.beginPath(); X.ellipse(bx, by, 50, 24, 0, Math.PI, TAU); X.fill(); X.fillStyle = '#D8E4F0'; X.beginPath(); X.ellipse(bx, by, 50, 28, 0, 0, Math.PI); X.fill(); X.strokeStyle = '#3A5A8A'; X.lineWidth = 2; X.stroke();
+    for (let k = 0; k < 3; k++) { const lt = frac(t * .9 + k / 3); X.strokeStyle = rgba('#A0A0A8', .5 * (1 - lt)); X.beginPath(); X.moveTo(bx - 16 + k * 16, by - 26 - 30 * lt); X.quadraticCurveTo(bx - 8 + k * 16 + 6 * Math.sin(lt * 6), by - 40 - 40 * lt, bx - 16 + k * 16, by - 56 - 50 * lt); X.stroke(); }
+    const sp = Math.sin(Math.PI * seg(t, bar(70, .18), bar(70, .95))) + Math.sin(Math.PI * seg(t, bar(70, 1.48), bar(70, 2.23)));
+    ink([[bx, by - 10], [lerp(bx + 20, cx - 10, sp), lerp(by - 30, py + 200, sp)]], 5, '#C8A070', 'spoon', { taper: false });
+    drawLogo('deepseek', X, px + 52, py + 52, 50);
+    text(S.whale, cx, py + ph - 38, { font: 'cn', w: 900, size: 32, col: '#1A2A6A', align: 'center' }); text(S.whaleL, cx, py + ph - 10, { font: 'cn', w: 700, size: 18, col: '#3A4A7A', align: 'center' });
     X.restore();
-    // a few other mascots' silhouettes on little stickers beside it
-    [['#C46A4C', 0], ['#8E75B2', 1], ['#3A3A44', 2]].forEach(([c, i]) => { const sx0 = px + pw + 90 + i * 110, sy0 = GROUND - 420 + (i % 2) * 70, qq = backOut(seg(t, bar(70, 1.68) + i * .2, bar(70, 1.9) + i * .2));
-      if (qq <= 0) return; X.save(); X.translate(sx0, sy0); X.scale(qq, qq); X.rotate((i - 1) * .15); X.fillStyle = '#F4ECD8'; X.beginPath(); X.roundRect(-46, -56, 92, 112, 10); X.fill();
-      X.fillStyle = c; X.beginPath(); X.arc(0, -10, 22, 0, TAU); X.fill(); X.beginPath(); X.moveTo(-26, 44); X.quadraticCurveTo(0, 0, 26, 44); X.fill();
-      if (i === 1) { X.beginPath(); X.moveTo(-18, -26); X.lineTo(-12, -48); X.lineTo(-4, -30); X.moveTo(18, -26); X.lineTo(12, -48); X.lineTo(4, -30); X.fill(); }
-      X.restore(); });
+    // the other houses' girls, small, on stickers beside her: Claude, GPT, Gemini
+    ['claudeGirl', 'gptGirl', 'geminiGirl'].forEach((nm, i) => { const sx0 = px + pw + 80 + i * 112, sy0 = GROUND - 430 + (i % 2) * 60, qq = backOut(seg(t, bar(70, .95) + i * .18, bar(70, 1.2) + i * .18));
+      if (qq <= 0) return; X.save(); X.translate(sx0, sy0); X.scale(qq, qq); X.rotate((i - 1) * .12);
+      X.fillStyle = 'rgba(0,0,0,.25)'; X.beginPath(); X.roundRect(-46, -66, 98, 140, 8); X.fill(); X.fillStyle = '#FFFFFF'; X.beginPath(); X.roundRect(-50, -70, 100, 140, 8); X.fill();
+      drawArt(nm, X, 0, 46, 108); text(S.girls[i], 0, 64, { font: 'serif', w: 700, size: 15, col: '#3A2A20', align: 'center' }); X.restore(); });
+  }
+
+  // ---------- 2026.09: the newest two, rising on their stands ----------
+  function releases(t, x) {
+    const L = [[W709, 'oa', S.g6, S.g6d, '#0B1030', '#FFFFFF', -230], [bar(70, 3.43), 'claude', S.o55, S.o55d, '#F4E6D4', '#3A1A08', 230]];
+    text(S.newest, x, GROUND - 640, { font: 'cn', w: 900, size: 34, col: '#FFF1D0', align: 'center', glow: .5, alpha: seg(t, W709, W709 + .3) });
+    L.forEach(([t0, lg, name, date, bg, fg, dx], i) => {
+      const px = x + dx; shape(rect(px - 160, GROUND - 36, 320, 50), 'rped' + i, { fill: '#3A3440', ink: '#05040A', lw: 2, sharp: true });
+      if (t < t0 - .08) return;
+      const q = easeOut(seg(t, t0 - .08, t0 + .3)), h = 440 * q, top = GROUND - 36 - h;
+      X.save(); X.beginPath(); X.rect(px - 130, top, 260, h); X.clip();
+      X.fillStyle = bg; X.fillRect(px - 130, GROUND - 476, 260, 440);
+      if (lg === 'oa') for (let k = 0; k < 40; k++) { X.fillStyle = rgba('#FFFFFF', .3 + .6 * hash(k + 3)); X.beginPath(); X.arc(px - 120 + hash(k) * 240, GROUND - 470 + hash(k * 2.7) * 420, .8 + 1.6 * hash(k * 5.1), 0, TAU); X.fill(); }
+      if (lg === 'oa') drawOpenAI(X, px, GROUND - 340, 120, '#FFFFFF'); else drawLogo('claude', X, px, GROUND - 340, 130);
+      text(name, px, GROUND - 170, { font: 'serif', w: 700, size: name.length > 12 ? 30 : 36, col: fg, align: 'center' });
+      text(date, px, GROUND - 128, { font: 'mono', w: 500, size: 22, col: lg === 'oa' ? '#B8C4FF' : '#8A4A2A', align: 'center' });
+      X.restore();
+      X.strokeStyle = lg === 'oa' ? '#8FA0FF' : '#D97757'; X.lineWidth = 3; X.strokeRect(px - 130, top, 260, h);
+      light(px, top + 60, 300, lg === 'oa' ? '#9FB0FF' : '#FFB080', .5 + 1.2 * Math.exp(-Math.max(0, t - t0) * 5));
+    });
   }
 
   // ================= bar 71: the panorama =================
-  const PX = y => kf(y, [[1948, 120], [2013, 330], [2017, 470], [2020, 600], [2022, 720], [2022.9, 800], [2024, 1220], [2025, 1480], [2026, 1720], [2026.6, 1800]], x => x);
+  const PX = y => kf(y, [[1948, 120], [2013, 330], [2017, 470], [2020, 600], [2022, 720], [2022.9, 800], [2024, 1220], [2025, 1470], [2026, 1690], [2026.8, 1800]], x => x);
   const PY = x => 640 + 28 * Math.sin(x * .006) + 16 * Math.sin(x * .013 + 1);
   const STA = [[1948.5, 0], [1950.8, 0], [1966, 0], [2013.5, 0], [2016.2, 0], [2017.45, 2, 'Transformer'], [2018.45, 0], [2018.8, 0], [2019.1, 0], [2020.05, 0], [2020.4, 2, 'GPT-3'], [2021.45, 0], [2022.05, 0], [2022.2, 0],
     [2022.91, 3, 'ChatGPT'], [2022.95, 0], [2023.1, 0], [2023.15, 0], [2023.2, 1], [2023.3, 0], [2023.88, 0], [2023.93, 0], [2024.12, 0], [2024.15, 0], [2024.2, 0], [2024.37, 0], [2024.5, 0], [2024.55, 0], [2024.6, 0],
-    [2024.7, 2, 'o1'], [2024.85, 0], [2025.05, 2, 'DeepSeek-R1'], [2025.12, 0], [2025.2, 0], [2025.55, 0], [2025.75, 0], [2026.02, 0], [2026.08, 0], [2026.12, 0], [2026.14, 0], [2026.2, 0], [2026.3, 0]];
+    [2024.7, 2, 'o1'], [2024.85, 0], [2025.05, 2, 'DeepSeek-R1'], [2025.12, 0], [2025.2, 0], [2025.55, 0], [2025.75, 0], [2026.02, 0], [2026.08, 0], [2026.12, 0], [2026.14, 0], [2026.2, 0], [2026.3, 0], [2026.68, 0], [2026.73, 0]];
   STA.forEach(s => s[2] && T_(s[2]));
   const SEALS = [[2018.45, 'oa'], [2018.8, 'google'], [2021.45, 'copilot'], [2022.91, 'oa'], [2023.1, 'bing'], [2023.15, 'meta'], [2023.2, 'claude'], [2023.21, 'chatglm'], [2023.22, 'wenxin'], [2023.28, 'qwen'], [2023.35, 'spark'],
     [2023.63, 'doubaoP'], [2023.69, 'hunyuan'], [2023.77, 'kimi'], [2023.84, 'grok'], [2023.91, 'deepseek'], [2023.93, 'gemini'], [2023.95, 'mistral'], [2024.15, 'sora'], [2024.3, 'cursor'], [2024.45, 'kling'], [2024.46, 'apple'],
@@ -814,13 +880,13 @@
     const g = X.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#6F8EC0'); g.addColorStop(.55, '#E8C8B0'); g.addColorStop(1, '#C8B098'); X.fillStyle = g; X.fillRect(0, 0, W, H);
     light(1700, 160, 900, '#FFE2B0', .9);
     hills(-100, W + 100, 520, 60, '#B8A8B8', 11); hills(-100, W + 100, 700, 50, '#A89A98', 12); hills(-100, W + 100, 880, 40, '#988A82', 13);
-    const z = lerp(1.12, 1, easeOut(seg(t, B71 - .3, bar(71, 2)))); X.save(); X.translate(W / 2, 600); X.scale(z, z); X.translate(-W / 2, -600);
-    const lineK = easeOut(seg(t, B71 - .2, bar(71, .9))), pts = []; for (let x = 60; x <= 60 + (1800 - 60) * lineK; x += 12) pts.push([x, PY(x)]);
+    const z = lerp(1.12, 1, easeOut(seg(t, P71 - .3, bar(71, 2.6)))); X.save(); X.translate(W / 2, 600); X.scale(z, z); X.translate(-W / 2, -600);
+    const lineK = easeOut(seg(t, P71 - .2, bar(71, 2))), pts = []; for (let x = 60; x <= 60 + (1800 - 60) * lineK; x += 12) pts.push([x, PY(x)]);
     if (pts.length > 1) { X.save(); X.globalCompositeOperation = 'lighter'; X.strokeStyle = rgba('#FFC860', .35); X.lineWidth = 18; X.lineCap = 'round'; X.beginPath(); pts.forEach(([x, y], i) => (i ? X.lineTo : X.moveTo).call(X, x, y)); X.stroke(); X.restore();
       ink(pts, 5, '#F2B655', 'pline', { taper: false, emit: '#F2B655' }); }
-    [1950, 1966, 2013, 2017, 2020, 2022, 2023, 2024, 2025, 2026].forEach(y => { const x = PX(y); text(String(y), x, PY(x) + 52, { font: 'mono', w: 500, size: 18, col: '#4A3A40', align: 'center', alpha: seg(t, B71, bar(71, .5)) }); });
+    [1950, 1966, 2013, 2017, 2020, 2022, 2023, 2024, 2025, 2026].forEach(y => { const x = PX(y); text(String(y), x, PY(x) + 52, { font: 'mono', w: 500, size: 18, col: '#4A3A40', align: 'center', alpha: seg(t, P71, P71 + .3) }); });
     STA.forEach(([y, k, name], i) => {                                            // the stations light in order, the breakthroughs biggest
-      const x = PX(y), py = PY(x), t0 = bar(71, .18) + i / STA.length * 2.2 * BEAT, q = seg(t, t0, t0 + .15); if (q <= 0) return;
+      const x = PX(y), py = PY(x), t0 = bar(71, 1.68) + i / STA.length * .8 * BEAT, q = seg(t, t0, t0 + .15); if (q <= 0) return;
       const r = [6, 9, 15, 22][k]; light(x, py, r * 6, '#FFD890', (.6 + .4 * k / 3) * q + (t < t0 + .3 ? .6 * (1 - (t - t0) / .3) : 0));
       X.fillStyle = '#FFF6DC'; X.beginPath(); X.arc(x, py, r * q, 0, TAU); X.fill(); X.strokeStyle = '#B07A20'; X.lineWidth = 2; X.stroke();
       if (name) text(name, x, py - r - (name === 'DeepSeek-R1' ? 50 : 18), { font: 'serif', w: 700, size: k === 3 ? 30 : 22, col: '#3A2410', align: 'center', alpha: q });
@@ -834,16 +900,17 @@
       if (t < sa + .3) light(sx, sy, 90, P.gold, 1 - (t - sa) / .3);
     });
     X.restore();
-    text(S.pano, W / 2, 150, { font: 'serif', w: 700, size: 56, col: '#3A2410', align: 'center', alpha: seg(t, B71, bar(71, .6)), track: 10 });
+    text(S.pano, W / 2, 150, { font: 'serif', w: 700, size: 56, col: '#3A2410', align: 'center', alpha: seg(t, P71, P71 + .35), track: 10 });
   }
   function pano(t) {
     // up from the road: a crane into the morning, then the whole line from above; down again to the end of the road
-    const up = easeIn(seg(t, bar(70, 3.3), B71)), a = seg(t, B71 - .25, B71 + .1) * (1 - seg(t, bar(71, 3.55), B72));
-    if (a < 1) dawnRoad(t, { crane: -900 * up - 600 * (1 - easeOut(seg(t, bar(71, 3.55), B72))) * (t > B71 ? 1 : 0), hud: false, post: false });
+    const up = easeIn(seg(t, bar(71, 1.0), P71)), dn = 1 - easeOut(seg(t, bar(72, .9), PEND)), a = seg(t, P71 - .25, P71 + .1) * (1 - seg(t, bar(72, .9), PEND));
+    if (a < 1) dawnRoad(t, { crane: t < P71 ? -900 * up : -600 * dn, hud: false, post: false });
     overlay(() => panorama(t), a);
-    hud(t, { date: t > B71 && t < B72 ? '1948 — 2026' : dateAt(t), chapter: chapterAt(t), year: yearAt(t) });
+    hud(t, { date: t > P71 && t < bar(72, .9) ? '1948 — 2026' : dateAt(t), chapter: chapterAt(t), year: yearAt(t) });
     post(t, { bloom: 1.1, paper: .22 });
   }
+  const P71 = bar(71, 1.44), PEND = bar(72, 1.45);
 
   // ================= bars 72–74: the end of the road =================
   function roadEnd(t) {
@@ -855,10 +922,10 @@
     if (t > bar(73, 1.05)) {                                                      // the sign, written in light on the blank page
       const sx = x0 + 420, sy = GROUND - 420, q = seg(t, bar(73, 1.05), bar(73, 1.6));
       X.save(); X.strokeStyle = rgba('#E8A040', .9 * q); X.lineWidth = 4; X.lineCap = 'round';
-      X.beginPath(); X.moveTo(sx, GROUND + 14); X.lineTo(sx, GROUND + 14 - 280 * q); X.stroke();
-      X.fillStyle = rgba('#1E1828', .88 * q); X.beginPath(); X.roundRect(sx - 230, sy - 40, 460 * q, 190, 18); X.fill(); X.stroke(); X.restore();
-      lightType(S.next1, sx, sy + 36, t, bar(73, 1.05), { font: 'en', w: 900, size: 80, track: 8, from: [x0, GROUND + 54], land: .7 });
-      lightType(S.next2, sx, sy + 116, t, bar(73, 1.52), { font: 'cn', w: 900, size: 52, track: 6, from: [x0, GROUND + 54], land: .7 });
+      X.beginPath(); X.moveTo(sx, GROUND + 14); X.lineTo(sx, GROUND + 14 - 240 * q); X.stroke();
+      X.fillStyle = rgba('#1E1828', .88 * q); X.beginPath(); X.roundRect(sx - 270, sy - 110, 540 * q, 280, 20); X.fill(); X.stroke(); X.restore();
+      lightType(S.next1, sx, sy - 6, t, bar(73, 1.05), { font: 'en', w: 900, size: 90, track: 8, from: [x0, GROUND + 54], land: .7 });
+      lightType(S.next2, sx, sy + 92, t, bar(73, 1.52), { font: 'cn', w: 900, size: 60, track: 6, from: [x0, GROUND + 54], land: .7 });
     }
   }
   function outro(t) {
@@ -873,6 +940,6 @@
 
   const prevMB = MBLUR;
   MBLUR = t => t < B52 ? prevMB(t) : (t > bar(52, .6) && t < bar(52, .95) + .3) ? 4 : (t > bar(52, 3.1) && t < B53 + .1) ? 4 : (t > EXIT - .2 && t < EXIT + .3) ? 4
-    : WH.some(n => t > bar(n) - .3 && t < bar(n) + .1) ? 6 : (t > bar(70, 3.3) && t < B71 + .1) || (t > bar(71, 3.5) && t < B72 + .1) ? 4 : 1;
-  scenes([[B52, o1], [B56, dawnRoad], [B57, r1], [B60, dawnRoad], [bar(70, 3.3), pano], [B72, outro]]);
+    : WH.some(n => t > bar(n) - .3 && t < bar(n) + .1) ? 6 : (t > W709 - .3 && t < W709 + .1) ? 6 : (t > bar(71, 1.0) && t < P71 + .1) || (t > bar(72, .9) && t < PEND + .1) ? 4 : 1;
+  scenes([[B52, o1], [B56, dawnRoad], [B57, r1], [B60, dawnRoad], [bar(71, 1.0), pano], [PEND, outro]]);
 })();
