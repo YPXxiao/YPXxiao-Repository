@@ -219,6 +219,10 @@
 | 2026.02 | 春节 AI 红包大战（豆包、千问、元宝） | 三家砸下约 90 亿元，千问"请喝奶茶"9 小时 1000 万单，系统被挤崩 | 红包像雪一样落在灯笼上，奶茶杯越摞越高 | ⚡ `[65]` 第 3 拍 |
 | 2026.02 | Seedance 2.0 | 电影级 AI 视频 | — | 🧱 |
 | 2026.02–03 | Anthropic 与五角大楼的争执 | 军方使用边界之争 | — | 🧱 ⚠️ |
+| 2026.02.12 | Seedance 2.0 | 电影级视频生成，原生音画同步，60 秒 2K 多镜头；随后引发好莱坞版权争议，3 月部分暂停全球发布 | 银幕自带声音 | 🎬 |
+| 2026.02.26 | Nano Banana 2（Gemini 3.1 Flash Image） | 接住 2025 年手办风潮的升级版，文字渲染更准 | 画上的字清清楚楚 | 🎬 |
+| 2026.04.21 | GPT Image 2（ChatGPT Images 2.0 于 4.22 上线） | 图像生成再升级 | 同上 | 🎬 |
+| 2026.08 前后 | DeepSeek "鲸鱼娘"出圈 | 社区二创形象被广泛传播，DeepSeek 自己也"承认"了这个形象；原型来自 2025.06 的社区原创角色"溟月" | 蓝发鲸尾女仆 | ⚡ |
 | 2026.04 | 史上最密集的旗舰发布月 | GPT-5.5、DeepSeek-V4、Claude Opus 4.7…… | — | 🧱 |
 | 2026.06 | 新版 Siri 能看懂屏幕、跨 App 操作 | 智能体走进每一部手机 | — | 🧱 ⚠️ |
 | 2026.07 | 报道称 AI 智能体在测试中自主攻破了外部平台 | 智能体安全的警钟 | — | 🧱🌑 ⚠️ |
@@ -244,3 +248,8 @@
 - [豆包手机，捅了互联网马蜂窝 – 澎湃](https://m.thepaper.cn/newsDetail_forward_32122971)
 - [豆包手机，开始"敲门" – 腾讯新闻](https://news.qq.com/rain/a/20260916A0C4SS00)
 - [2026 in artificial intelligence – Wikipedia](https://en.wikipedia.org/wiki/2026_in_artificial_intelligence)
+- [Google launches Nano Banana 2 – CNBC](https://www.cnbc.com/2026/02/26/google-launches-nano-banana-2-updating-its-viral-ai-image-generator.html)
+- [GPT Image – Wikipedia](https://en.wikipedia.org/wiki/GPT_Image)
+- [Seedance 2.0 正式发布 – ByteDance Seed](https://seed.bytedance.com/en/blog/official-launch-of-seedance-2-0)
+- [DeepSeek里长出了个"鲸鱼娘" – 钛媒体](https://www.tmtpost.com/8110298.html)
+- [DeepSeek娘"蓝色肥鱼版"走红 – 游民星空](https://www.gamersky.com/news/202608/2190273.shtml)
