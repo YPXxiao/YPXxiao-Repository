@@ -78,7 +78,7 @@
       mist(800, 90, y24 ? '#3A2058' : '#2A2650', .2);
     }, { blur: 1.6, fog: .05, fogCol: '#141230' });
     if (t > bar(37) - .2 && t < bar(42)) layer(.45, c => lanterns(t, c), {});         // in front of the town, so nothing hides them
-    if (t > bar(49) - 3 && t < bar(50) + 3) layer(.5, c => bigLlama(t, c), {});      // sharp, in its own layer
+    if (t > bar(49) - 3 && t < B52 + 1) layer(.5, c => bigLlama(t, c), { blur: 1.5 });   // soft, but readable
     layer(1, c => {
       hills(c - 1100, c + 1100, GROUND + 4, 14, '#20263A', 3);
       X.fillStyle = '#2A2A3A'; X.fillRect(c - 1100, GROUND + 18, 2200, 74);
@@ -422,28 +422,33 @@
   }
 
   // ---------- 2024.07–08: 9.11 vs 9.9, and strawberry (bars 50–51), in chalk ----------
+  // The board is drawn into its own bitmap at a fixed place in the world and then blitted through the moving camera:
+  // drawn straight through a camera that moves 1–2 px a frame, the browser snaps each glyph to whole pixels and thin
+  // digits like the 1s of 9.11 jump back and forth; a blitted bitmap slides smoothly instead. The hand-drawn boil stays.
+  const CHALK = mk(940, 520), CHALKX = CHALK.getContext('2d');
   function chalk(t, x) {
-    const bx = x - 420, by = GROUND - 560, bw = 840, bh = 400, chalkC = '#E9E6D6';
-    // a text-heavy board: no boil anywhere on it, so it reads steady
-    ink([[bx + 80, by + bh], [bx + 40, GROUND + 14]], 9, '#3A2618', 'ceL', { wob: 0 }); ink([[bx + bw - 80, by + bh], [bx + bw - 40, GROUND + 14]], 9, '#3A2618', 'ceR', { wob: 0 });
-    shape(rect(bx - 16, by - 16, bw + 32, bh + 32), 'cfr', { sharp: true, fill: '#6B4630', ink: '#120F18', lw: 2, wob: 0 });
-    shape(rect(bx, by, bw, bh), 'cslate', { sharp: true, fill: '#1F3529', edge: 1.5, edgeW: 30, wob: 0 });
+    const bx = x - 420, by = GROUND - 560, bw = 840, bh = 400, chalkC = '#E9E6D6', ox = Math.floor(bx) - 50, oy = Math.floor(by) - 50;
+    ink([[bx + 80, by + bh], [bx + 40, GROUND + 14]], 9, '#3A2618', 'ceL'); ink([[bx + bw - 80, by + bh], [bx + bw - 40, GROUND + 14]], 9, '#3A2618', 'ceR');
+    const main = X; X = CHALKX; X.setTransform(1, 0, 0, 1, -ox, -oy); X.clearRect(ox, oy, 940, 520);
+    shape(rect(bx - 16, by - 16, bw + 32, bh + 32), 'cfr', { sharp: true, fill: '#6B4630', ink: '#120F18', lw: 2 });
+    shape(rect(bx, by, bw, bh), 'cslate', { sharp: true, fill: '#1F3529', edge: 1.5, edgeW: 30 });
     const w = (str, px, py, t0, size = 40, f = 'serif') => { if (t < t0) return; text(typed(str, t, t0, t0 + .25), px, py, { font: /[一-鿿]/.test(str) ? 'cn' : f, w: 700, size, col: chalkC }); };
     w(S.q911, bx + 40, by + 60, bar(50, .19), 30);
     w(S.a911, bx + 60, by + 140, bar(50, .94), 54);
-    if (t > bar(50, 1.92)) ink([[bx + 330, by + 120], [bx + 345, by + 138], [bx + 380, by + 92]], 6, chalkC, 'chk', { taper: false, wob: 0 });
+    if (t > bar(50, 1.92)) ink([[bx + 330, by + 120], [bx + 345, by + 138], [bx + 380, by + 92]], 6, chalkC, 'chk', { taper: false });
     w(S.m911, bx + 60, by + 220, bar(50, 2.69), 46);
     w(S.qst, bx + 470, by + 60, bar(51, .19), 30);
     if (t > bar(51, .68)) {                                            // strawberry, counting the r's
-      const f = { font: 'serif', w: 700, size: 52 }, word = [...S.st], ox = bx + 480, oy = by + 160;
-      let cx0 = ox; word.forEach((ch, i) => { const cw = measure(ch, f); if (t > bar(51, .68) + i * .03) text(ch, cx0, oy, { ...f, col: chalkC });
+      const f = { font: 'serif', w: 700, size: 52 }, word = [...S.st], sx0 = bx + 480, sy0 = by + 160;
+      let cx0 = sx0; word.forEach((ch, i) => { const cw = measure(ch, f); if (t > bar(51, .68) + i * .03) text(ch, cx0, sy0, { ...f, col: chalkC });
         const k = i === 2 ? bar(51, 1.39) : i === 7 ? bar(51, 2.18) : null;
-        if (k && t > k) { X.strokeStyle = chalkC; X.lineWidth = 3; X.beginPath(); X.ellipse(cx0 + cw / 2, oy - 16, cw * .8, 30, 0, 0, TAU); X.stroke(); text(i === 2 ? '1' : '2', cx0 + cw / 2, oy + 48, { font: 'serif', w: 700, size: 30, col: '#FFD890', align: 'center' }); }
+        if (k && t > k) { X.strokeStyle = chalkC; X.lineWidth = 3; X.beginPath(); X.ellipse(cx0 + cw / 2, sy0 - 16, cw * .8, 30, 0, 0, TAU); X.stroke(); text(i === 2 ? '1' : '2', cx0 + cw / 2, sy0 + 48, { font: 'serif', w: 700, size: 30, col: '#FFD890', align: 'center' }); }
         cx0 += cw; });
-      w(S.st2, ox + 120, oy + 110, bar(51, 2.69), 54);
-      if (t > bar(51, 2.69)) ink([[ox + 230, oy + 90], [ox + 245, oy + 108], [ox + 280, oy + 62]], 6, chalkC, 'chk2', { taper: false, wob: 0 });
+      w(S.st2, sx0 + 120, sy0 + 110, bar(51, 2.69), 54);
+      if (t > bar(51, 2.69)) ink([[sx0 + 230, sy0 + 90], [sx0 + 245, sy0 + 108], [sx0 + 280, sy0 + 62]], 6, chalkC, 'chk2', { taper: false });
     }
     w(S.d24, bx + bw - 200, by + bh - 30, bar(51, 3.18), 22, 'mono');
+    X = main; X.drawImage(CHALK, ox, oy);                             // blit whole: glyphs never re-snap through the moving camera
   }
 
   // ---------- the chapter titles, in light ----------
