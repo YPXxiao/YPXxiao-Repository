@@ -218,7 +218,6 @@ function hud(t, h) {
   text(h.date || '', 96, H - 58, { font: 'mono', w: 500, size: 30, col: P.cream, alpha: a, track: 3 });
   if (h.chapter) text(h.chapter, 96, H - 98, { font: 'mono', w: 400, size: 13, col, alpha: a * .9, track: 4 });
   text('大模型编年史', W - 96, H - 58, { font: 'cn', w: 700, size: 20, col, alpha: a, align: 'right', track: 6 });
-  text(CREDIT, W - 96, H - 98, { font: 'term', w: 400, size: 14, col, alpha: a * .9, align: 'right', track: 3 });          // through the whole film
   if (h.metric) text(h.metric, W - 300, H - 58, { font: 'mono', w: 500, size: 22, col: P.amber, alpha: a, align: 'right', track: 2, glow: .3 });
 }
 
@@ -233,6 +232,9 @@ function drawOnce(t) {
   X.fillStyle = P.night; X.fillRect(0, 0, W, H); screen();
   let i = 0; while (i + 1 < SCENES.length && t >= SCENES[i + 1][0]) i++;
   if (SCENES.length) SCENES[i][1](t, t - SCENES[i][0]);
+  // the credit, on every frame of the film, in the same Source Han Serif as 大模型编年史 (it gives way to the end credits)
+  screen(); X.setTransform(1, 0, 0, 1, 0, 0);
+  text(CREDIT, W - 96, H - 96, { font: 'cn', w: 500, size: 16, col: 'rgba(233,223,204,.72)', align: 'right', track: 3, alpha: 1 - seg(t, bar(73, 2), bar(73, 2.5)) });
 }
 function drawFrame(t) {
   const n = Math.max(1, Math.round(MBLUR(t)));
