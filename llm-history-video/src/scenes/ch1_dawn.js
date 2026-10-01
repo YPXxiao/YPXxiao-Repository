@@ -549,6 +549,7 @@
     X.restore();
     for (const d of [-1, 1]) if (rule > 0) light(W / 2 + d * (150 + 330 * rule), y + 168, 40, P.amber, out);
     text(S.titleY, W / 2, y + 180, { font: 'en', w: 700, size: 34, col: '#F2D08A', align: 'center', track: 6, alpha: la, glow: .3 });
+    text(CREDIT, W / 2, y + 236, { font: 'term', w: 400, size: 28, col: '#FFF1D0', align: 'center', track: 5, alpha: seg(t, bar(0, 2.9), bar(0, 3.4)) * out, glow: .2 });   // the byline, under the years
     if (t > bar(0, 2.5)) light(W / 2, y, 900, '#FFC46B', .5 * Math.exp(-(t - bar(0, 2.5)) * 2.5) * out);
   }
 
