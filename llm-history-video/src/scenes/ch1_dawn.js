@@ -103,7 +103,7 @@
     if (t > bar(3) - .2 && t < bar(4) + .3) word2vec(t);
     layer(.1, c => { hills(c - 1300, c + 1300, 700, 170, to(dk('#7E8AB8', k, .85), ['#4B4A78', .75]), 1); mist(700, 120, to(dk('#E8C9B0', k, .9), ['#C98A7A', .9]), lerp(.25, .22, q)); },
       { blur: 5, fog: .05, fogCol: to(dk('#9AA8D0', k), ['#3A3060', .6]) });
-    if (t > bar(12) - .4 && t < END + .1) layer(.22, c => giant(t, c), { blur: 2.2, alpha: 1 - seg(t, bar(15, 2.6), END) });
+    if (t > bar(12) - .4 && t < END + .1) giantLayer(t, .6 * nk * q);
     layer(.38, c => {                                            // the same street of buildings as the valley's, so they carry on
       hills(c - 1200, c + 1200, 806, 50, to(dk('#6E8A70', k, .85), ['#3A4A4A', .8]), 2);
       for (let i = Math.floor((c - 1200) / 250); i < (c + 1200) / 250; i++) {
@@ -362,7 +362,7 @@
   function apiThreads(t, a) {
     if (t < bar(15) - .05 || a <= 0) return;
     screen();
-    const eye = toLayer(.22, GX, GB - 640), I0 = Math.floor(camX(bar(15) + 1) * .38 / 250);
+    const eye = toLayer(.22, GX - giantDx(t), GB - 640), I0 = Math.floor(camX(bar(15) + 1) * .38 / 250);
     for (let k = 0; k < 7; k++) {
       const t0 = bar(15) + k * BEAT / 2 - .3, p = easeOut(seg(t, t0, t0 + .3)); if (p <= 0) continue;
       const i = I0 + [-3, 1, -1, 3, -2, 2, 0][k], bx = i * 250 + 60 * hash(i), bh = 170 + 200 * hash(i + 11), bw = 120 + 60 * hash(i + 21);
@@ -450,6 +450,15 @@
   // when it is up, and flares when it answers the fourth example.
   const GX = camX(bar(12) + .6) * .22 + 380, GB = 840;
   const TIERS = [[0, 330, 330, 300], [330, 560, 230, 205], [560, 720, 150, 130]];   // [from, to] above the foot, half-widths
+  // after its moment the tower moves at the town's pace (parallax .38, not .22) and leaves the frame like the buildings do;
+  // the valley (sample_chatgpt.js) keeps drawing it until it is gone. nightK darkens only the tower's own pixels.
+  const GT1 = bar(15, 1.5), GC1 = camX(GT1);
+  const giantDx = t => .16 * Math.max(0, MAIN.cx - GC1) * easeIn(seg(t, GT1, GT1 + 2.5));
+  function giantLayer(t, nightK) {
+    const dx = giantDx(t); if (W / 2 + GX - (MAIN.cx * .22 + dx) < -700) return;
+    layer(.22, c => { giant(t, c); if (nightK > 0) { X.save(); X.setTransform(1, 0, 0, 1, 0, 0); X.globalCompositeOperation = 'source-atop'; X.fillStyle = rgba('#0C0E22', nightK); X.fillRect(0, 0, W, H); X.restore(); } }, { blur: 2.2, dx });
+  }
+  window.CH1_GIANT = giantLayer;
   function giant(t, c) {
     const b = bar(12), rise = easeOut(seg(t, b - .05, b + 1.3)), dy = (1 - rise) * 900;
     if (rise <= 0) return;
