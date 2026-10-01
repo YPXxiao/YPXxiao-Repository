@@ -267,9 +267,36 @@ window.addEventListener('load', async () => {
   paperC = makePaper(); grainC = [1, 2, 3, 4].map(makeGrain); vignC = makeVignette();
   const all = [...new Set(TEXTS.join('') + '0123456789.,·—?？!！、，…%+−× ')].join('');
   for (const [fam, ws] of [[FONT.cn, [500, 700, 900]], [FONT.en, [700, 900]], [FONT.mono, [400, 500]], [FONT.serif, [600, 700]], ['"Inter"', [400, 600]], ['"Noto Sans SC"', [400]]]) for (const w of ws) await document.fonts.load(`${w} 40px ${fam}`, all);
+  await loadLogos();
   window.ready = true;
   if (!location.search.includes('render')) devUI();
 });
+// ---------- logos: official SVGs rasterised once; drawn in their own colours, or tinted for the gold seals ----------
+const LOGOS = {}, LOGO_TINT = {};
+async function loadLogos() {
+  if (typeof LOGO_SVG === 'undefined') return;
+  for (const [k, { w, h, body }] of Object.entries(LOGO_SVG)) {
+    const S = 512 / Math.max(w, h), img = new Image();
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${w * S}" height="${h * S}" viewBox="0 0 ${w} ${h}">${body}</svg>`);
+    await img.decode();
+    const c = mk(Math.round(w * S), Math.round(h * S)); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); LOGOS[k] = c;
+  }
+}
+function logoCanvas(name, col) {
+  const base = LOGOS[name]; if (!base || !col) return base;
+  const key = name + col; if (LOGO_TINT[key]) return LOGO_TINT[key];
+  const c = mk(base.width, base.height), g = c.getContext('2d'); g.drawImage(base, 0, 0); g.globalCompositeOperation = 'source-in'; g.fillStyle = col; g.fillRect(0, 0, c.width, c.height);
+  return (LOGO_TINT[key] = c);
+}
+// a logo fitted into a size×size box centred on (cx, cy); tinted to col, or in its own colours when col is null
+function drawLogo(name, ctx, cx, cy, size, col = null) {
+  const c = logoCanvas(name, col); if (!c) return;
+  const k = size / Math.max(c.width, c.height), w = c.width * k, h = c.height * k;
+  ctx.drawImage(c, cx - w / 2, cy - h / 2, w, h);
+}
+// for seal(): the same signature as drawOpenAI
+const logo = name => (ctx, cx, cy, size, col) => drawLogo(name, ctx, cx, cy, size * .82, col);
+
 function devUI() {
   const s = document.getElementById('scrub'), lab = document.getElementById('tt'); s.max = DUR;
   const go = () => { const t0 = performance.now(); drawFrame(+s.value); lab.textContent = `${(+s.value).toFixed(2)}s · ${Math.round(performance.now() - t0)} ms`; };

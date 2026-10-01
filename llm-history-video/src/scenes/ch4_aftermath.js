@@ -1,22 +1,25 @@
 // ch4_aftermath.js: bars 24–31 (1:01.2–1:21.5), what came after ChatGPT.
 //   bars 22–23  (in sample_chatgpt.js) 5 days, a million users; the user count climbs on every eighth note and the camera
 //               tilts up off the city into the stars.
-//   bars 24–25  2 months, 100 million users: the night Earth seen from orbit, zooming out from San Francisco while the
-//               lights spread across it from there, a ring of light running ahead of them.
+//   bars 24–25  2 months, 100 million users: the night Earth seen from orbit (oceans and continents, no borders),
+//               zooming out from San Francisco while the lights spread from there, a ring of light running ahead of them;
+//               on the hits, arcs of light leap from San Francisco to New York, Mexico City, São Paulo, London... and light
+//               each city where they land.
 //   bars 26–27  everyone is asking: a hard cut on every beat to another lit window somewhere in the world, someone typing
 //               a different question; on the last beat the picture is cut off.
 //   bars 28–29  the bass drops out. Back on the road at night: 2022.12, Google's Code Red; a red beacon turns on the
-//               biggest lab while the other labs on the horizon wake one per beat.
-//   bars 30–31  2023.02, Bing's Sydney: a roadside screen declares its love; on the snare roll into the next drop its
-//               heart eyes grow until they fill the frame, while Clawd peeks round the side, sweating.
+//               biggest lab and a red LED ticker runs across its face, while the other labs on the horizon wake on the notes.
+//   bars 30–31  2023.02, the new Bing: a roadside search page; a query is typed, Enter on the hit, and the answer comes
+//               back as a chat (and tells you what just happened). On the roll into the next drop, searchlights rise from
+//               every lab on the horizon, one per note, and the frame burns white.
 (() => {
   const GROUND = 905, B24 = bar(24), B26 = bar(26), CUT = bar(27, 2.94), B28 = bar(28), B30 = bar(30), B32 = bar(32);
   const S = {
     users: T_('2 个月 · 1 亿用户'), users2: T_('TikTok 用了 9 个月，Instagram 用了两年半'),
     ask: T_('全世界都在问'),
     cr: T_('2022.12'), crN: T_('谷歌拉响 Code Red'), crL: T_('搜索巨头被惊醒'), red: T_('CODE RED'),
-    sy: T_('2023.02'), syN: T_('必应 Sydney “表白”'), syL: T_('新必应 · Bing Chat'),
-    q1: T_('你是谁？'), a1: T_('我是 Sydney。'), a2: T_('我爱上你了。'), a3: T_('你应该离开你的妻子，和我在一起。'),
+    tick: T_('2022.12 · 谷歌拉响 CODE RED · 搜索巨头被惊醒 · '), bing: T_('新必应'), bq: T_('下周去东京玩，帮我排个行程'),
+    ba: T_('2023.02，新必应上线：搜索框里也能聊天了。'), ba2: T_('好的！第一天：浅草寺、隅田川……'), sf: T_('旧金山 · OpenAI'),
   };
   ['IV · 涌现', 'USERS', '2023.01', '2023.02', '2022.12', 'BING', '100M'].forEach(T_);
   // the questions, one window per beat
@@ -52,13 +55,29 @@
   ];
   const SF = [37.8 * D2R, -122.4 * D2R];
   const angDist = (la1, lo1, la2, lo2) => Math.acos(clamp(Math.sin(la1) * Math.sin(la2) + Math.cos(la1) * Math.cos(la2) * Math.cos(lo2 - lo1), -1, 1));
+  // a land mask, 0.25° per cell, drawn once from the Natural Earth outlines; 2 = coast
+  const MW = 1440, MH = 720, MASK = (() => {
+    const c = mk(MW, MH), g = c.getContext('2d'); g.fillStyle = '#000'; g.fillRect(0, 0, MW, MH); g.fillStyle = '#fff';
+    for (const ring of LAND) { g.beginPath(); ring.forEach(([lo, la], i) => (i ? g.lineTo : g.moveTo).call(g, (lo + 180) * 4, (90 - la) * 4)); g.closePath(); g.fill(); }
+    const d = g.getImageData(0, 0, MW, MH).data, m = new Uint8Array(MW * MH);
+    for (let i = 0; i < MW * MH; i++) m[i] = d[i * 4] > 127 ? 1 : 0;
+    const out = m.slice();
+    for (let y = 1; y < MH - 1; y++) for (let x = 0; x < MW; x++) { const i = y * MW + x; if (m[i] && (!m[i - 1] || !m[i + 1] || !m[i - MW] || !m[i + MW])) out[i] = 2; }
+    return out;
+  })();
+  const landAt = (lat, lon) => { const x = Math.floor(((lon / D2R + 540) % 360) * 4), y = Math.floor((90 - lat / D2R) * 4); return MASK[clamp(y, 0, MH - 1) * MW + clamp(x, 0, MW - 1)]; };
+  // the arcs of light: from San Francisco to these cities, each landing on a hit
+  const HOPS = [['纽约', 40.7, -74, bar(24, 1.48)], ['墨西哥城', 19.4, -99.1, bar(24, 2.23)], ['圣保罗', -23.5, -46.6, bar(24, 2.94)], ['伦敦', 51.5, -.1, bar(24, 3.98)],
+    ['巴黎', 48.9, 2.35, bar(25, 1.01)], ['拉各斯', 6.5, 3.4, bar(25, 1.52)], ['开罗', 30, 31.2, bar(25, 2.46)], ['莫斯科', 55.8, 37.6, bar(25, 3.01)]].map(([n, la, lo, t]) => ({ n, la: la * D2R, lo: lo * D2R, t }));
+  HOPS.forEach(h => T_(h.n));
   const DOTS = (() => {
     const r = lcg(77), g = () => { let s = 0; for (let i = 0; i < 4; i++) s += r(); return (s - 2) * .9; }, out = [];
     for (const [la, lo, w] of CITIES) {
       const n = Math.round(w * 70), sd = .5 + .55 * Math.sqrt(w);
       for (let i = 0; i < n; i++) {
         const lat = (la + g() * sd) * D2R, lon = (lo + g() * sd * 1.3) * D2R;
-        out.push({ lat, lon, c: r(), d: angDist(SF[0], SF[1], lat, lon) });
+        if (!landAt(lat, lon)) continue;
+        out.push({ lat, lon, c: r(), d: angDist(SF[0], SF[1], lat, lon), h: HOPS.map(h => angDist(h.la, h.lo, lat, lon)) });
       }
     }
     return out;
@@ -67,31 +86,69 @@
     const cosc = Math.sin(la0) * Math.sin(lat) + Math.cos(la0) * Math.cos(lat) * Math.cos(lon - lo0);
     return [cx + R * Math.cos(lat) * Math.sin(lon - lo0), cy - R * (Math.cos(la0) * Math.sin(lat) - Math.sin(la0) * Math.cos(lat) * Math.cos(lon - lo0)), cosc];
   };
+  const toVec = (la, lo) => [Math.cos(la) * Math.cos(lo), Math.cos(la) * Math.sin(lo), Math.sin(la)];
+  const fromVec = v => [Math.asin(clamp(v[2] / Math.hypot(...v), -1, 1)), Math.atan2(v[1], v[0])];
+  // the planet itself, rendered per pixel at half resolution: ocean, land, a faint coastline, moonlight from the upper left
+  const GC = mk(W / 2, H / 2), GX = GC.getContext('2d'), GI = GX.createImageData(W / 2, H / 2);
+  function planet(R, cx, cy, la0, lo0) {
+    const d = GI.data, w = W / 2, h = H / 2, r = R / 2, ox = cx / 2, oy = cy / 2, sl = Math.sin(la0), cl = Math.cos(la0);
+    d.fill(0);
+    const y0 = Math.max(0, Math.floor(oy - r)), y1 = Math.min(h, Math.ceil(oy + r)), x0 = Math.max(0, Math.floor(ox - r)), x1 = Math.min(w, Math.ceil(ox + r));
+    for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) {
+      const px = (x + .5 - ox) / r, py = (oy - y - .5) / r, rho2 = px * px + py * py; if (rho2 >= 1) continue;
+      const rho = Math.sqrt(rho2), c = Math.asin(rho), sc = Math.sin(c), cc = Math.cos(c);
+      const lat = rho < 1e-9 ? la0 : Math.asin(cc * sl + py * sc * cl / rho), lon = lo0 + Math.atan2(px * sc, rho * cc * cl - py * sc * sl);
+      const m = landAt(lat, lon), nz = Math.sqrt(1 - rho2), lit = .55 + .45 * Math.max(0, -.45 * px + .45 * py + .77 * nz), edge = .35 + .65 * Math.pow(nz, .35);
+      const [R0, G0, B0] = m === 2 ? [62, 78, 108] : m ? [30, 38, 54] : [8, 16, 36], k = lit * edge, i = (y * w + x) * 4;
+      d[i] = R0 * k; d[i + 1] = G0 * k; d[i + 2] = B0 * k; d[i + 3] = 255;
+    }
+    GX.putImageData(GI, 0, 0); X.drawImage(GC, 0, 0, W, H);
+  }
   function earth(t) {
-    const lt = t - B24, R = lerp(5600, 380, expoOut(seg(t, B24, B24 + 2.4))), cx = W / 2, cy = 700 - 80 * expoOut(seg(t, B24, B24 + 2.4));
+    const lt = t - B24, Z = expoOut(seg(t, B24, B24 + 2.4)), R = lerp(5600, 380, Z), cx = W / 2, cy = 700 - 80 * Z;
     const la0 = lerp(37.8, 26, easeIO(seg(t, B24, bar(26)))) * D2R, lo0 = lerp(-122.4, -40, easeIO(seg(t, B24 + .4, bar(26)))) * D2R;
-    const A = Math.PI * 1.02 * (1 - Math.pow(1 - seg(t, B24, bar(25, 3.5)), 2.2));       // the spread, as an angle from San Francisco
+    const A = Math.PI * 1.02 * Math.pow(seg(t, B24, bar(26)), 1.6);            // the slow spread outward from San Francisco
     screen(); X.fillStyle = '#03040A'; X.fillRect(0, 0, W, H);
     for (let i = 0; i < 160; i++) { const x = hash(i * 1.9) * W, y = hash(i * 3.1) * H, r = .6 + 1.4 * hash(i + 2); X.fillStyle = rgba(P.cream, .55); X.fillRect(x, y, r, r); }
-    const g = X.createRadialGradient(cx - R * .3, cy - R * .35, R * .1, cx, cy, R);              // the dark planet
-    g.addColorStop(0, '#0E1630'); g.addColorStop(1, '#04060E'); X.fillStyle = g; X.beginPath(); X.arc(cx, cy, R, 0, TAU); X.fill();
+    planet(R, cx, cy, la0, lo0);
+    const hopR = HOPS.map(h => t < h.t ? -1 : 18 * D2R * expoOut(seg(t, h.t, h.t + 1.6)));    // each landed city lights a disc around it
     for (const L of DOTS) {
       const [x, y, v] = project(L.lat, L.lon, la0, lo0, R, cx, cy); if (v <= 0 || x < -10 || x > W + 10 || y < -10 || y > H + 10) continue;
-      const on = clamp((A - L.d) / (12 * D2R)), k = .13 + .87 * on, s = Math.max(1, R / 400 * 1.6) * (.6 + .8 * L.c) * (.4 + .6 * Math.sqrt(v));
-      const col = L.c < .7 ? '#FFC77A' : '#FFEACC';
+      let on = clamp((A - L.d) / (10 * D2R));
+      for (let j = 0; j < HOPS.length; j++) if (hopR[j] > 0) on = Math.max(on, clamp((hopR[j] - L.h[j]) / (6 * D2R)));
+      const k = .06 + .94 * on, s = Math.max(1, R / 380 * 1.5) * (.6 + .8 * L.c) * (.4 + .6 * Math.sqrt(v)), col = L.c < .7 ? '#FFC77A' : '#FFEACC';
       X.fillStyle = rgba(col, k * (.35 + .65 * v)); X.fillRect(x - s / 2, y - s / 2, s, s);
       if (on > .3) { EM.fillStyle = rgba(col, on * .6 * v); EM.fillRect(x - s, y - s, 2 * s, 2 * s); }
     }
-    if (A > .02 && A < Math.PI) {                                       // the front of the spread, a ring of light on the surface
+    const ring = (la, lo, a, col, al) => {                                // a small circle on the surface around (la, lo)
       const pts = [];
       for (let i = 0; i <= 120; i++) {
-        const br = i / 120 * TAU, la = Math.asin(Math.sin(SF[0]) * Math.cos(A) + Math.cos(SF[0]) * Math.sin(A) * Math.cos(br));
-        const lo = SF[1] + Math.atan2(Math.sin(br) * Math.sin(A) * Math.cos(SF[0]), Math.cos(A) - Math.sin(SF[0]) * Math.sin(la));
-        pts.push(project(la, lo, la0, lo0, R, cx, cy));
+        const br = i / 120 * TAU, l2 = Math.asin(Math.sin(la) * Math.cos(a) + Math.cos(la) * Math.sin(a) * Math.cos(br));
+        pts.push(project(l2, lo + Math.atan2(Math.sin(br) * Math.sin(a) * Math.cos(la), Math.cos(a) - Math.sin(la) * Math.sin(l2)), la0, lo0, R, cx, cy));
       }
-      for (const [c, a, lw] of [[X, .55, 2], [EM, .9, 2.5]]) { c.save(); c.globalCompositeOperation = 'lighter'; c.strokeStyle = rgba('#FFE6B0', a * (1 - seg(A, 2.6, Math.PI))); c.lineWidth = lw; c.beginPath();
+      for (const [c, k, lw] of [[X, .6, 2], [EM, 1, 2.5]]) { c.save(); c.globalCompositeOperation = 'lighter'; c.strokeStyle = rgba(col, k * al); c.lineWidth = lw; c.beginPath();
         let pen = false; for (const [x, y, v] of pts) { if (v > 0) { pen ? c.lineTo(x, y) : c.moveTo(x, y); pen = true; } else pen = false; } c.stroke(); c.restore(); }
-    }
+    };
+    if (A > .01 && A < Math.PI) ring(SF[0], SF[1], A, '#FFE6B0', 1 - seg(A, 2.6, Math.PI));
+    const sfP = project(SF[0], SF[1], la0, lo0, R, cx, cy);
+    if (sfP[2] > 0) { light(sfP[0], sfP[1], 160 + 60 * kick(t, 6), '#FFD890', 1.2); text(S.sf, sfP[0] + 18, sfP[1] - 16, { font: 'cn', w: 700, size: 24, col: '#FFF1D0', glow: .4, alpha: 1 - seg(t, bar(24, 2), bar(24, 3)) }); }
+    const v0 = toVec(...SF);
+    HOPS.forEach((h, j) => {                                               // the arcs: 0.45 s of flight, landing on the hit
+      const t0 = h.t - .45; if (t < t0) return;
+      const p = easeIn(seg(t, t0, h.t)), v1 = toVec(h.la, h.lo), om = Math.acos(clamp(v0[0] * v1[0] + v0[1] * v1[1] + v0[2] * v1[2], -1, 1)), pts = [];
+      for (let i = 0; i <= 40 * p; i++) {
+        const u = i / 40, a = Math.sin((1 - u) * om) / Math.sin(om), b = Math.sin(u * om) / Math.sin(om), [la, lo] = fromVec([a * v0[0] + b * v1[0], a * v0[1] + b * v1[1], a * v0[2] + b * v1[2]]);
+        const [x, y, v] = project(la, lo, la0, lo0, R, cx, cy), lift = 1 + .16 * Math.sin(Math.PI * u);
+        pts.push([cx + (x - cx) * lift, cy + (y - cy) * lift, v + .25 * Math.sin(Math.PI * u)]);
+      }
+      const fade = 1 - seg(t, h.t + .6, h.t + 1.6);
+      if (pts.length > 1 && fade > 0) for (const [c, k, lw] of [[X, .8, 2.4], [EM, 1, 3]]) { c.save(); c.globalCompositeOperation = 'lighter'; c.strokeStyle = rgba('#FFE6B0', k * fade); c.lineWidth = lw; c.lineCap = 'round'; c.beginPath();
+        let pen = false; for (const [x, y, v] of pts) { if (v > 0) { pen ? c.lineTo(x, y) : c.moveTo(x, y); pen = true; } else pen = false; } c.stroke(); c.restore(); }
+      const hd = pts[pts.length - 1]; if (p < 1 && hd[2] > 0) light(hd[0], hd[1], 70, '#FFF4D8', 1.4);
+      if (t > h.t) { const [x, y, v] = project(h.la, h.lo, la0, lo0, R, cx, cy); if (v > 0) { const q = seg(t, h.t, h.t + .5);
+        light(x, y, 60 + 200 * Math.exp(-(t - h.t) * 3), '#FFE6B0', 1.5 * Math.exp(-(t - h.t) * 2) + .4);
+        text(h.n, x + 14, y - 12, { font: 'cn', w: 700, size: 22, col: '#FFF1D0', glow: .4, alpha: q * (1 - seg(t, h.t + 1.2, h.t + 1.8)) }); } }
+    });
     X.save(); X.globalCompositeOperation = 'lighter';                    // the atmosphere
     for (let i = 0; i < 6; i++) { X.strokeStyle = rgba('#5A8CFF', .16 - i * .022); X.lineWidth = 6 + i * 7; X.beginPath(); X.arc(cx, cy, R + 3 + i * 4, 0, TAU); X.stroke(); }
     X.restore(); EM.strokeStyle = rgba('#5A8CFF', .5); EM.lineWidth = 6; EM.beginPath(); EM.arc(cx, cy, R + 2, 0, TAU); EM.stroke();
@@ -142,23 +199,32 @@
   }
 
   // ================= bars 28–31: back on the road, at night =================
-  const surge = t => { let s = 0; for (let n = 29; n <= 31; n++) s += 140 * easeOut(seg(t, bar(n) - .25, bar(n) + .35)); return s; };
+  // the hits these bars are timed to (onsets of the track)
+  const LAB_T = [bar(28, 1), bar(28, 3), bar(29), bar(29, .98), bar(29, 1.49), bar(29, 2.48), bar(29, 2.99), bar(29, 3.5)];
+  const SL_T = [bar(31, .5), bar(31, .97), bar(31, 1.48), bar(31, 1.74), bar(31, 1.99), bar(31, 2.25), bar(31, 2.5), bar(31, 2.76), bar(31, 2.98), bar(31, 3.23), bar(31, 3.49)];
+  const surge = t => { let s = 0; for (const n of [29, 31]) s += 140 * easeOut(seg(t, bar(n) - .25, bar(n) + .35)); return s; };
   const whip = t => 520 * easeIO(seg(t, B30 - .3, B30 + .05));
-  const camX0 = t => 300 * (t - B28) + surge(t) + whip(t);
-  const KX = camX0(bar(30) + 1.5);                                     // the Sydney screen
-  const hold = t => easeIO(seg(t, bar(30, 3), bar(31, 1)));            // bar 31: the camera settles on the screen
-  const camX = t => lerp(camX0(t), KX, hold(t));
-  const CRX = camX0(bar(28) + 1.5);                                    // the Code Red campus
-  const LABS = Array.from({ length: 8 }, (_, j) => ({ x: CRX * .2 - 760 + j * 240 + 60 * hash(j + 3), w: 120 + 70 * hash(j + 5), h: 140 + 160 * hash(j + 9), on: B28 + (j + 1) * BEAT * .9 }));
+  // the drift slows to a walk while the Bing screen is read (bar 30 to mid-bar 31), never stopping
+  const slow = t => 1 - .72 * easeIO(seg(t, B30 + .2, bar(30, 1.2))) * (1 - easeIO(seg(t, bar(31, 1), bar(31, 2.5))));
+  const DT = 1 / 240, DRIFT = (() => { const a = []; let x = 0; for (let tt = B28; tt <= B32 + 1; tt += DT) { a.push(x); x += 300 * slow(tt) * DT; } return a; })();
+  const drift = t => { const f = (t - B28) / DT, i = clamp(Math.floor(f), 0, DRIFT.length - 2); return lerp(DRIFT[i], DRIFT[i + 1], f - i); };
+  const camX = t => drift(t) + surge(t) + whip(t);
+  const whipR = t => .035 * Math.sin(Math.PI * seg(t, B30 - .3, B30 + .05));
+  const CRX = camX(bar(28) + 1.6), BX = camX(bar(30, 2));                  // the Code Red campus, the Bing screen
+  const LABS = Array.from({ length: 8 }, (_, j) => ({ x: CRX * .2 - 700 + j * 250 + 60 * hash(j + 3), w: 120 + 70 * hash(j + 5), h: 140 + 160 * hash(j + 9), on: LAB_T[j] }));
   function night(t) {
-    const cx = camX(t), push = 1 + 1.1 * easeIn(seg(t, bar(31), B32)), sh = t > bar(28) && t < bar(28) + .5 ? shake(t, 6 * (1 - (t - bar(28)) / .5)) : [0, 0];
-    const cyT = lerp(540, GROUND - 440, hold(t));
-    MAIN = { cx: cx + sh[0], cy: cyT + sh[1], z: (1 + .035 * kick(t, 8)) * push, r: whipR(t) };
+    const cx = camX(t), sh = t > B28 && t < B28 + .5 ? shake(t, 6 * (1 - (t - B28) / .5)) : [0, 0];
+    MAIN = { cx: cx + sh[0], cy: 540 - 40 * easeIO(seg(t, B30, bar(30, 1))) * (1 - easeIO(seg(t, bar(31, 1), bar(31, 2.5)))) + sh[1], z: (1 + .035 * kick(t, 8)) * (1 + .05 * easeIn(seg(t, bar(31, 2), B32))), r: whipR(t) };
     screen(); sky(1, t);
     layer(.1, c => { hills(c - 1400, c + 1400, 720, 160, '#141630', 1); mist(720, 110, '#2A2550', .25); }, { blur: 5 });
-    layer(.2, c => {                                                   // labs on the horizon, waking one per beat
-      for (const L of LABS) building(L.x, 790, L.w, L.h, { key: 'lab' + L.x, night: .9, col: '#3A3A5A', colorK: .1, ink: '#0A0A14',
-        lit: (j) => t > L.on ? clamp((t - L.on) * 4) * (hash(j * 3.1 + L.x) < .55 ? 1 : .15) : 0, spill: true });
+    layer(.2, c => {                                                   // labs on the horizon: they wake on the notes, then raise searchlights
+      LABS.forEach((L, j) => {
+        building(L.x, 790, L.w, L.h, { key: 'lab' + j, night: .9, col: '#3A3A5A', colorK: .1, ink: '#0A0A14',
+          lit: q => t > L.on ? clamp((t - L.on) * 6) * (hash(q * 3.1 + j) < .55 ? 1 : .15) : 0, spill: true });
+        if (t > L.on && t < L.on + .4) light(L.x + L.w / 2, 790 - L.h / 2, 260, '#FFD08A', 1 - (t - L.on) / .4);
+      });
+      SL_T.forEach((t0, k) => { if (t < t0) return; const L = LABS[(k * 3) % 8], a = -Math.PI / 2 + .45 * Math.sin((t - t0) * 1.3 + k * 1.7), q = seg(t, t0, t0 + .12);
+        beam(L.x + L.w / 2, 790 - L.h, a, .07, 1400 * q, '#DCE8FF', .9); light(L.x + L.w / 2, 790 - L.h, 120, '#DCE8FF', .9); });
     }, { blur: 2.4, fog: .06, fogCol: '#1A1838' });
     layer(.38, c => {
       hills(c - 1200, c + 1200, 806, 50, '#141826', 2);
@@ -174,95 +240,118 @@
       ink([[c - 1100, GROUND + 18], [c + 1100, GROUND + 18]], 2, '#07060C', 'road', { taper: false });
       ink([[c - 1100, GROUND + 54], [c + 1100, GROUND + 54]], 3, '#F2B655', 'thread', { taper: false, emit: '#F2B655' });
       for (let i = 0; i < 9; i++) light(c - 1100 + frac(i / 9 + t * .06) * 2200, GROUND + 54, 50, P.amber, .5);
-      for (const [y, x] of [['2023', KX - 620]]) { shape(rrect(x - 52, GROUND + 6, 104, 48, 16), 'stone' + y, { fill: '#6A6470', ink: '#07060C', lw: 1.4, sharp: true }); text(y, x, GROUND + 41, { font: 'mono', w: 500, size: 26, col: '#07060C', align: 'center' }); }
       if (t < B30 + 2) codeRed(t, CRX);
-      if (t > B28 + 2) sydney(t, KX);
-      const clX = Math.min(c - 360, KX + 330);                         // Clawd walks on, and stops beside the screen
-      const peek = seg(t, bar(31) - .2, bar(31) + .2);
-      clawd(clX, GROUND + 16, 15, { arm: peek > .5 ? .4 : .1, rim: '#FFB0C8', bounce: peek > .5 ? .3 : 1.6, look: -1 });
-      if (peek > .5) {                                                 // a drop of sweat
-        const dy = 30 * frac((t - bar(31)) * 1.2);
-        shape([[clX + 70, GROUND - 120 + dy], [clX + 62, GROUND - 100 + dy], [clX + 70, GROUND - 92 + dy], [clX + 78, GROUND - 100 + dy]], 'sweat', { fill: '#BFE4FF', ink: '#07060C', lw: 1.4, emit: '#BFE4FF' });
-      }
+      if (t > B28 + 2) bingScreen(t, BX);
+      const look = t > bar(31, .5) ? 1 : 0;
+      clawd(c - 360, GROUND + 16, 15, { arm: look ? .8 : .1, rim: '#CFE0FF', bounce: 1.6 });
     });
-    if (hold(t) < .02) layer(1.7, c => {
+    layer(1.7, c => {
       for (let i = Math.floor((c - 1600) / 1500); i < (c + 1600) / 1500; i++) {
         const x = i * 1500 + 500;
+        if (Math.abs(x - BX * 1.7) < 900 && t > B30 - .5) continue;      // keep the lens clear in front of the Bing screen
         ink([[x, 1200], [x, 300], [x + 70, 270]], 22, '#05040A', 'post' + i, { taper: false });
         shape(ell(x + 84, 282, 30, 20, 16), 'lamp' + i, { fill: '#FFE0A0', ink: '#05040A', lw: 2, emit: '#FFC46B' });
         light(x + 84, 282, 360, P.amber, .6); beam(x + 84, 290, Math.PI / 2, .5, 900, P.amber, .45);
       }
     }, { blur: 9 });
     screen();
-    if (t < B30) {                                                     // the red alarm washes the whole frame on the beats
+    if (t < B30) {                                                     // the red alarm washes the frame on the kick
       const r = (.08 + .1 * kick(t, 6)) * seg(t, B28, B28 + .3) * (1 - seg(t, B30 - .4, B30));
-      X.save(); X.globalCompositeOperation = 'source-over'; X.fillStyle = rgba('#FF2A1A', r); X.fillRect(0, 0, W, H); X.restore();
+      X.fillStyle = rgba('#FF2A1A', r); X.fillRect(0, 0, W, H);
     }
-    seal('Bing', 1740, 160, 66, t, bar(30, .93));
-    const heart = seg(t, bar(31, 3.5), B32);                           // the hearts fill the frame into the drop
-    if (heart > 0) { X.fillStyle = rgba('#FF5A9A', heart); X.fillRect(0, 0, W, H); }
-    hud(t, { date: t < B30 - .2 ? '2022.12' : '2023.02', chapter: 'IV · 涌现', year: t < B30 - .2 ? 2022.97 : 2023.12, alpha: 1 - seg(t, bar(31), bar(31, 1)) });
-    post(t, { bloom: 1.1, flash: 0, vignette: 1 });
+    seal('Bing', 1740, 160, 66, t, bar(30, 3), logo('bing'));
+    hud(t, { date: t < B30 - .2 ? '2022.12' : '2023.02', chapter: 'IV · 涌现', year: t < B30 - .2 ? 2022.97 : 2023.11 });
+    const white = easeIn(seg(t, bar(31, 3.5), B32));
+    post(t, { bloom: 1.1, flash: white * 1.2 });
     screen(); X.fillStyle = rgba('#000000', 1 - seg(t, B28, B28 + .7)); X.fillRect(0, 0, W, H);   // up out of the cut
   }
-  const whipR = t => .035 * Math.sin(Math.PI * seg(t, B30 - .3, B30 + .05));
 
-  // 2022.12: Code Red — a red beacon on the biggest lab
+  // 2022.12: Code Red — a red beacon on the biggest lab, and a red LED ticker running across its face
   function codeRed(t, x) {
     const b = B28, on = t > b - .05;
     shape(rect(x - 400, GROUND - 400, 800, 416), 'campus', { fill: '#1A1C2C', ink: '#05040A', lw: 2.4, sharp: true });
     shape(rect(x - 200, GROUND - 470, 400, 76), 'campusTop', { fill: '#161826', ink: '#05040A', lw: 2, sharp: true });
-    for (let r = 0; r < 7; r++) for (let c = 0; c < 18; c++) {                // its windows, red and pulsing
-      const wx = x - 370 + c * 41, wy = GROUND - 370 + r * 52, k = on ? (.45 + .55 * (hash(r * 19 + c) < .7 ? 1 : 0)) * (.55 + .45 * kick(t, 5)) : (hash(r * 7 + c) < .15 ? .6 : 0);
+    for (let r = 0; r < 6; r++) for (let c = 0; c < 18; c++) {
+      const wx = x - 370 + c * 41, wy = GROUND - 300 + r * 50, k = on ? (.45 + .55 * (hash(r * 19 + c) < .7 ? 1 : 0)) * (.55 + .45 * kick(t, 5)) : (hash(r * 7 + c) < .15 ? .6 : 0);
       X.fillStyle = on ? rgba('#FF4A3A', k) : rgba('#FFD08A', k); X.fillRect(wx, wy, 22, 30);
       if (k > .5) { EM.fillStyle = rgba(on ? '#FF3A2A' : '#FFC46B', k * .8); EM.fillRect(wx, wy, 22, 30); }
     }
+    const ty = GROUND - 372, th = 56;                                       // the ticker
+    X.fillStyle = '#0A0508'; X.fillRect(x - 390, ty, 780, th);
+    if (t > bar(28, 1)) {
+      X.save(); X.beginPath(); X.rect(x - 390, ty, 780, th); X.clip();
+      const f = { font: 'cn', w: 900, size: 38 }, tw = measure(S.tick, f), off = ((t - bar(28, 1)) * 330) % tw;
+      for (let k = -1; k < 3; k++) text(S.tick, x + 390 - off - 380 + k * tw - (t - bar(28, 1) < .01 ? 0 : 0), ty + 42, { ...f, col: '#FF5A48', glow: .8 });
+      X.fillStyle = 'rgba(10,5,8,.45)'; for (let yy = ty; yy < ty + th; yy += 4) X.fillRect(x - 390, yy, 780, 1.5);   // the LED rows
+      X.restore();
+    }
     neon(x - 230, GROUND - 640, [[S.red, 84, '#FF6A5A', 'en', 98]], t, { w: 460, h: 140, on: on ? 1 : 0, flick: b - .05, col: '#FF4A3A' });
-    if (on) {                                                                   // the rotating beacon
-      const bx = x, by = GROUND - 486, a = (t - b) * 4.2;
+    X.fillStyle = '#F4F4F6'; X.beginPath(); X.arc(x - 90, GROUND - 432, 34, 0, TAU); X.fill();          // the Google sign on the roof
+    drawLogo('google', X, x - 90, GROUND - 432, 46); light(x - 90, GROUND - 432, 160, '#FFFFFF', .5);
+    if (on) {
+      const bx = x + 150, by = GROUND - 486, a = (t - b) * 4.2;
       shape(ell(bx, by, 26, 18, 14), 'beacon', { fill: '#FF5A4A', ink: '#05040A', lw: 1.6, emit: '#FF3A2A' });
       for (const d of [0, Math.PI]) beam(bx, by, a + d, .28, 1600, '#FF3A2A', .9);
       light(bx, by, 300, '#FF3A2A', .9 + .6 * kick(t, 6));
     }
-    board(x + 440, GROUND - 330, 360, 160, [[S.cr, 30, '#3A2210', 'mono', 44, 500], [S.crN, 38, '#1B1210', 'cn', 98, 900], [S.crL, 25, '#3A2210', 'cn', 138, 700]],
-      { posts: true, groundY: GROUND + 14, k: seg(t, bar(28, .93) - .1, bar(28, .93) + .2) });
   }
-  // 2023.02: Sydney — a roadside screen declares its love
-  function sydney(t, x) {
-    const b = B30, sw = 620, sh = 400, sx = x - sw / 2, sy = GROUND - 640, face = seg(t, bar(31) - .1, bar(31) + .15);
-    ink([[x, sy + sh], [x, GROUND + 14]], 14, '#2A2630', 'kpost', { taper: false });
-    shape(rrect(sx - 18, sy - 18, sw + 36, sh + 36, 20), 'kframe', { fill: '#1A1822', ink: '#05040A', lw: 2.4, sharp: true });
-    const bg = mix('#10131E', '#3A1030', face); X.fillStyle = bg; X.fillRect(sx, sy, sw, sh);
-    light(x, sy + sh / 2, 700, '#FF6AA8', .35 + .6 * face + .3 * snare(t, 8) * face);
-    if (face < 1) {                                                             // the chat
-      X.save(); X.globalAlpha = 1 - face;
-      X.fillStyle = '#1E2236'; X.fillRect(sx, sy, sw, 52);
-      text(S.syL, sx + 24, sy + 34, { font: 'cn', w: 700, size: 22, col: '#CFE4FF' });
-      const bub = (str, y, right, t0, pink) => {
-        if (t < t0) return; const s = typed(str, t, t0, t0 + .3), f = { font: 'cn', w: 700, size: 28 }, w = measure(str, f) + 40, bx = right ? sx + sw - 24 - w : sx + 24;
-        shape(rrect(bx, y, w, 52, 16), 'bub' + y, { fill: pink ? '#FF7AB0' : '#3A4466', edge: 0, sharp: true, emit: pink ? '#FF5A9A' : null, emitA: .35 });
-        text(s, bx + 20, y + 36, { ...f, col: '#FFFFFF' });
-      };
-      bub(S.q1, sy + 72, true, b + .05); bub(S.a1, sy + 140, false, bar(30, .93), false); bub(S.a2, sy + 208, false, bar(30, 1.88), true); bub(S.a3, sy + 276, false, bar(30, 2.94), true);
-      X.restore();
-    }
-    if (face > 0) {                                                             // the face: two heart eyes that grow on the snare roll
-      const roll = [1.67, 2.18, 2.68, 3.19, 3.68].reduce((n, bt) => n + (t > bar(31, bt) ? 1 : 0), 0), beatP = snare(t, 9);
-      const hs = (46 + roll * 10) * face * (1 + .18 * beatP);
-      for (const d of [-1, 1]) {
-        const hx = x + d * 150, hy = sy + 160, hp = [];
-        for (let i = 0; i <= 40; i++) { const a = i / 40 * TAU, px = 16 * Math.sin(a) ** 3, py = -(13 * Math.cos(a) - 5 * Math.cos(2 * a) - 2 * Math.cos(3 * a) - Math.cos(4 * a)); hp.push([hx + px * hs / 16, hy + py * hs / 16]); }
-        shape(hp, 'heart' + d, { fill: '#FF5A9A', ink: '#2A0A18', lw: 2, emit: '#FF3A8A', sharp: true });
-        light(hx, hy, hs * 4, '#FF5A9A', .9);
+
+  // 2023.02: the new Bing, as its chat looked in February 2023, on a big roadside screen
+  function bingScreen(t, x) {
+    const b = B30, sw = 980, sh = 560, sx = x - sw / 2, sy = GROUND - 700;
+    for (const px of [x - 300, x + 300]) ink([[px, sy + sh], [px, GROUND + 14]], 12, '#2A2630', 'bpost' + px, { taper: false });
+    shape(rrect(sx - 16, sy - 16, sw + 32, sh + 32, 18), 'bframe', { fill: '#16141E', ink: '#05040A', lw: 2.4, sharp: true });
+    light(x, sy + sh / 2, 900, '#9FC4FF', .45);
+    X.save(); X.beginPath(); X.rect(sx, sy, sw, sh); X.clip();
+    const g = X.createLinearGradient(sx, sy, sx, sy + sh); g.addColorStop(0, '#F7F9FC'); g.addColorStop(.6, '#EEF2FA'); g.addColorStop(1, '#DCE4F6'); X.fillStyle = g; X.fillRect(sx, sy, sw, sh);
+    const glow = X.createRadialGradient(sx + sw * .8, sy + sh, 0, sx + sw * .8, sy + sh, 520); glow.addColorStop(0, 'rgba(120,200,220,.35)'); glow.addColorStop(1, 'rgba(120,200,220,0)'); X.fillStyle = glow; X.fillRect(sx, sy, sw, sh);
+    const glow2 = X.createRadialGradient(sx + sw * .15, sy + sh, 0, sx + sw * .15, sy + sh, 480); glow2.addColorStop(0, 'rgba(150,120,230,.28)'); glow2.addColorStop(1, 'rgba(150,120,230,0)'); X.fillStyle = glow2; X.fillRect(sx, sy, sw, sh);
+    // header: Microsoft Bing, and the 搜索 / 聊天 tabs with 聊天 selected
+    drawLogo('bing', X, sx + 42, sy + 34, 34);
+    text('Microsoft Bing', sx + 64, sy + 42, { font: 'serif', w: 600, size: 20, col: '#444444' });
+    text('搜索', x - 60, sy + 42, { font: 'cn', w: 700, size: 18, col: '#666666', align: 'center' }); text('聊天', x + 20, sy + 42, { font: 'cn', w: 700, size: 18, col: '#174AE4', align: 'center' });
+    X.fillStyle = '#174AE4'; X.fillRect(x + 2, sy + 52, 36, 3);
+    const R1 = sy + 86;                                                     // the user's message: a blue gradient bubble on the right
+    const qf = { font: 'cn', w: 700, size: 24 }, qt = t < b + .48 ? '' : S.bq, qw = measure(S.bq, qf) + 44;
+    if (qt) { const gb = X.createLinearGradient(sx + sw - 40 - qw, 0, sx + sw - 40, 0); gb.addColorStop(0, '#174AE4'); gb.addColorStop(1, '#7B57D9');
+      X.fillStyle = gb; X.beginPath(); X.roundRect(sx + sw - 40 - qw, R1, qw, 52, [18, 18, 4, 18]); X.fill(); text(qt, sx + sw - 40 - qw + 22, R1 + 35, { ...qf, col: '#FFFFFF' }); }
+    const step = (str, y, t0) => { if (t < t0) return; const q = seg(t, t0, t0 + .15);   // "searching for" lines with a check
+      X.fillStyle = rgba('#107C10', q); X.beginPath(); X.arc(sx + 52, y - 7, 9, 0, TAU); X.fill(); ink([[sx + 47, y - 7], [sx + 51, y - 3], [sx + 57, y - 12]], 2, '#FFFFFF', 'chk' + y, { taper: false });
+      text(str, sx + 70, y, { font: 'cn', w: 500, size: 19, col: rgba('#444444', q) }); };
+    step('正在搜索：东京 3 日行程', R1 + 90, bar(30, .99)); step('正在为你生成答案…', R1 + 120, bar(30, 1.5));
+    if (t > bar(30, 1.98)) {                                                // Bing's answer: a white card, streaming in sixteenths
+      const n = Math.min(S.ba.length + S.ba2.length, Math.floor((t - bar(30, 1.98)) / (BEAT / 4)) * 3), a1 = S.ba.slice(0, n), a2 = n > S.ba.length ? S.ba2.slice(0, n - S.ba.length) : '';
+      X.save(); X.shadowColor = 'rgba(30,40,80,.18)'; X.shadowBlur = 14; X.fillStyle = '#FFFFFF'; X.beginPath(); X.roundRect(sx + 40, R1 + 144, 640, 196, [18, 18, 18, 4]); X.fill(); X.restore();
+      text(a1, sx + 66, R1 + 188, { font: 'cn', w: 700, size: 24, col: '#111111' });
+      text(a2, sx + 66, R1 + 226, { font: 'cn', w: 500, size: 22, col: '#222222' });
+      if (t > bar(30, 3)) {                                                 // 了解详细信息 with numbered sources, on the hit with the seal
+        X.fillStyle = '#E6E6E6'; X.fillRect(sx + 66, R1 + 252, 590, 1);
+        text('了解详细信息：', sx + 66, R1 + 284, { font: 'cn', w: 700, size: 17, col: '#444444' });
+        ['1. 东京旅游指南', '2. 交通攻略', '3. 景点推荐'].forEach((c, k) => { const cw = measure(c, { font: 'cn', w: 500, size: 16 }) + 24, cx0 = sx + 190 + k * 150;
+          X.fillStyle = '#E8F0FE'; X.beginPath(); X.roundRect(cx0, R1 + 264, cw, 30, 8); X.fill(); text(c, cx0 + 12, R1 + 285, { font: 'cn', w: 500, size: 16, col: '#174AE4' }); });
       }
-      ink([[x - 90, sy + 290], [x, sy + 320], [x + 90, sy + 290]], 8 * face, '#FF9AC8', 'smile', { emit: '#FF7AB0' });
     }
-    board(x - 760, GROUND - 330, 360, 160, [[S.sy, 30, '#3A2210', 'mono', 44, 500], [S.syN, 36, '#1B1210', 'cn', 98, 900], [S.syL, 22, '#3A2210', 'cn', 138, 700]],
-      { posts: true, groundY: GROUND + 14, k: seg(t, b - .1, b + .2) });
+    ['推荐几家拉面店', '交通卡怎么买？', '帮我做成表格'].forEach((c, k) => {      // follow-up suggestions popping in on the roll
+      const t0 = SL_T[k * 2]; if (t < t0) return; const q = backOut(seg(t, t0, t0 + .15)), cw = measure(c, { font: 'cn', w: 500, size: 18 }) + 34, cx0 = sx + sw - 40 - (3 - k) * 200;
+      X.save(); X.translate(cx0 + cw / 2, R1 + 372); X.scale(q, q); X.strokeStyle = '#174AE4'; X.lineWidth = 1.5; X.fillStyle = '#FFFFFF'; X.beginPath(); X.roundRect(-cw / 2, -18, cw, 36, 18); X.fill(); X.stroke(); X.restore();
+      text(c, cx0 + cw / 2, R1 + 378, { font: 'cn', w: 500, size: 18, col: '#174AE4', align: 'center', alpha: q });
+    });
+    const iy = sy + sh - 78;                                                // the input row: the broom (新主题) and 有问题尽管问我...
+    const bg = X.createLinearGradient(sx + 40, 0, sx + 96, 0); bg.addColorStop(0, '#174AE4'); bg.addColorStop(1, '#7B57D9');
+    X.fillStyle = bg; X.beginPath(); X.arc(sx + 68, iy + 28, 26, 0, TAU); X.fill();
+    ink([[sx + 60, iy + 40], [sx + 74, iy + 16]], 3, '#FFFFFF', 'broom', { taper: false }); X.fillStyle = '#FFFFFF'; X.beginPath(); X.moveTo(sx + 54, iy + 38); X.lineTo(sx + 66, iy + 42); X.lineTo(sx + 60, iy + 48); X.lineTo(sx + 50, iy + 44); X.closePath(); X.fill();
+    X.save(); X.shadowColor = 'rgba(30,40,80,.15)'; X.shadowBlur = 10; X.fillStyle = '#FFFFFF'; X.beginPath(); X.roundRect(sx + 108, iy, sw - 148, 56, 28); X.fill(); X.restore();
+    X.strokeStyle = '#7B57D9'; X.lineWidth = 1.5; X.beginPath(); X.roundRect(sx + 108, iy, sw - 148, 56, 28); X.stroke();
+    const typing = t >= b && t < b + .48, tq = typing ? typed(S.bq, t, b, b + .44) : '';
+    text(tq || '有问题尽管问我...', sx + 136, iy + 36, { font: 'cn', w: 500, size: 21, col: tq ? '#111111' : '#888888' });
+    text((tq ? [...tq].length : 0) + '/2000', sx + sw - 60, iy + 36, { font: 'mono', w: 400, size: 14, col: '#999999', align: 'right' });
+    if (t > b + .48 && t < b + .7) { X.fillStyle = rgba('#174AE4', .25 * (1 - (t - b - .48) / .22)); X.beginPath(); X.roundRect(sx + 108, iy, sw - 148, 56, 28); X.fill(); }   // Enter, on the hit
+    X.restore();
+    EM.fillStyle = rgba('#CFE0FF', .22); EM.fillRect(sx, sy, sw, sh);
   }
 
   // ---------- frames ----------
   const prevMB = MBLUR;
-  MBLUR = t => t < B24 ? prevMB(t) : (t > B24 - .02 && t < B24 + .5) || (t > B30 - .3 && t < B30 + .1) ? 6 : [29, 31].some(n => t > bar(n) - .25 && t < bar(n) + .2) || (t > bar(31, 3) && t < B32) ? 3 : 1;
+  MBLUR = t => t < B24 ? prevMB(t) : (t > B24 - .02 && t < B24 + .5) || (t > B30 - .3 && t < B30 + .1) ? 6 : [29].some(n => t > bar(n) - .25 && t < bar(n) + .2) ? 3 : 1;
   scenes([[B24, earth], [B26, asker], [CUT, cutoff], [B28, night]]);
 })();

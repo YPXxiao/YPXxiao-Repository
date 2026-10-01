@@ -98,7 +98,7 @@
     if (t < st.t0 - 3 || t > st.t0 + 6) return;
     const b = k => bar(16, k), acc = b(2.5);
     neon(st.x - 330, GROUND - 640, [[S.cop, 56, '#FFE2A6', 'en', 76], [S.copD, 28, '#FFC46B', 'cn', 126]], t, { w: 660, h: 156, on: t > b(0) - .05 ? 1 : 0, flick: b(0) - .05 });
-    seal('Copilot', st.x + 360, GROUND - 600, 58, t, b(1));
+    seal('Copilot', st.x + 360, GROUND - 600, 58, t, b(1), logo('copilot'));
     [-300, -40, 220].forEach((dx, i) => {
       const x = st.x + dx;
       desk(x + 46, GROUND + 14, 1.15, { screen: i === 1 && t > acc ? '#FFD890' : '#9FC4E8', glow: .55 });
