@@ -50,9 +50,12 @@
 
   // ---------- the camera: the usual drift, a surge into every downbeat, a whip into each new station ----------
   const WH = [34, 35, 36, 37, 40, 42, 44, 45, 46, 47, 48, 49, 50];
-  const surge = t => { let s = 0; for (let n = 33; n <= 51; n++) s += 140 * easeOut(seg(t, bar(n) - .25, bar(n) + .35)); return s; };
+  const surge = t => { let s = 0; for (let n = 33; n <= 50; n++) s += 140 * easeOut(seg(t, bar(n) - .25, bar(n) + .35)); return s; };
   const whip = t => WH.reduce((s, n) => s + 520 * easeIO(seg(t, bar(n) - .3, bar(n) + .05)), 0);
-  const camX = t => 300 * (t - B32) + surge(t) + whip(t);
+  const slowK = t => 1 - .68 * easeIO(seg(t, bar(50) + .1, bar(50, 1))) * (1 - easeIO(seg(t, bar(51, 3), B52)));   // the chalkboard is read slowly
+  const DT = 1 / 240, DRIFT = (() => { const a = []; let x = 0; for (let tt = B32; tt <= B52 + 2; tt += DT) { a.push(x); x += 300 * slowK(tt) * DT; } return a; })();
+  const drift = t => { const f = (t - B32) / DT, i = clamp(Math.floor(f), 0, DRIFT.length - 2); return lerp(DRIFT[i], DRIFT[i + 1], f - i); };
+  const camX = t => drift(t) + surge(t) + whip(t);
   const camR = t => WH.reduce((r, n) => r + .03 * Math.sin(Math.PI * seg(t, bar(n) - .3, bar(n) + .05)) * (n % 2 ? 1 : -1), 0);
   const crane = t => -330 * easeIO(seg(t, bar(38, 2), bar(39, 2))) * (1 - easeIO(seg(t, bar(39, 3.2), bar(40) + .05)));   // up to the lanterns
   const STX = (n, b = 1.3) => camX(bar(n) + b) - 120;
@@ -61,11 +64,10 @@
   // ================= the frame =================
   function road(t) {
     const cx = camX(t), y24 = t > bar(44) - .3, flash = t < B32 + .6 ? 1.2 * Math.exp(-(t - B32) * 6) : 0;
-    MAIN = { cx, cy: 540 + crane(t), z: 1 + .035 * kick(t, 8), r: camR(t) };
+    MAIN = { cx, cy: 540 + crane(t), z: 1 + .035 * kick(t, 8) * (1 - seg(t, bar(50) - .1, bar(50) + .3)), r: camR(t) };
     screen(); sky(1, t);
     if (t > bar(36, 3) && t < bar(42)) lanternsSky(t);
     layer(.1, c => { hills(c - 1400, c + 1400, 720, 160, '#141630', 1); mist(720, 110, y24 ? '#3A2058' : '#2A2550', .25); }, { blur: 5 });
-    if (t > bar(37) - .2 && t < bar(42)) layer(.35, c => lanterns(t, c), {});
     layer(.38, c => {
       hills(c - 1200, c + 1200, 806, 50, '#141826', 2);
       for (let i = Math.floor((c - 1200) / 250); i < (c + 1200) / 250; i++) {
@@ -73,9 +75,10 @@
         building(bx, 812, bw, bh, { key: 'm' + i, night: .95, col: '#5A4A5A', colorK: .1, ink: '#07060E', lit: j => hash(j * 7.1 + i) < (y24 ? .3 : .2) ? .85 : 0, spill: true });
         if (y24 && hash(i + 7) < .35) { const nc = ['#FF4FA0', '#4FD8FF', '#B07AFF'][i % 3]; X.fillStyle = rgba(nc, .85); X.fillRect(bx + 10, 812 - bh + 30, 8, Math.min(120, bh - 60)); EM.fillStyle = nc; EM.fillRect(bx + 10, 812 - bh + 30, 8, Math.min(120, bh - 60)); }
       }
-      if (t > bar(49) - 3 && t < bar(50) + 3) bigLlama(t, c);
       mist(800, 90, y24 ? '#3A2058' : '#2A2650', .2);
     }, { blur: 1.6, fog: .05, fogCol: '#141230' });
+    if (t > bar(37) - .2 && t < bar(42)) layer(.45, c => lanterns(t, c), {});         // in front of the town, so nothing hides them
+    if (t > bar(49) - 3 && t < bar(50) + 3) layer(.5, c => bigLlama(t, c), {});      // sharp, in its own layer
     layer(1, c => {
       hills(c - 1100, c + 1100, GROUND + 4, 14, '#20263A', 3);
       X.fillStyle = '#2A2A3A'; X.fillRect(c - 1100, GROUND + 18, 2200, 74);
@@ -142,7 +145,8 @@
     for (const k of [-.55, 0, .55]) { X.beginPath(); X.ellipse(0, 0, w / 2 * Math.abs(k) + .1, h / 2, 0, 0, TAU); X.stroke(); }
     X.restore();
     EM.save(); EM.globalAlpha = .6; EM.fillStyle = '#FFB050'; EM.beginPath(); EM.ellipse(x, y, w / 2, h / 2, 0, 0, TAU); EM.fill(); EM.restore();
-    X.fillStyle = 'rgba(255,248,230,.85)'; X.beginPath(); X.arc(x, y, 30 * s, 0, TAU); X.fill();
+    if (lg === 'kimi') { X.fillStyle = '#0B0B10'; X.beginPath(); X.roundRect(x - 27 * s, y - 27 * s, 54 * s, 54 * s, 12 * s); X.fill(); }
+    else { X.fillStyle = 'rgba(255,248,230,.85)'; X.beginPath(); X.arc(x, y, 30 * s, 0, TAU); X.fill(); }
     drawLogo(lg, X, x, y, 44 * s, lg === 'grok' ? '#111111' : null);
     if (name) {                                                       // the slip
       const ty = y + h / 2 + 18 * s; ink([[x, y + h / 2 + 8 * s], [x, ty]], 1.4, '#3A2618', 'slip' + x % 9, { taper: false });
@@ -156,14 +160,33 @@
   const SPARKS = Array.from({ length: 22 }, (_, i) => ({ dx: (hash(i * 3.1) - .5) * 1700 + (hash(i) < .5 ? -260 : 260), dy: (hash(i * 5.3) - .5) * 20, s: .8 + .6 * hash(i + 4),
     t: bar(32) + [.17, .68, 1.17, 1.69, 2.18, 2.69, 3.18, 3.67][i % 8] * BEAT + Math.floor(i / 8) * BEAT * 4 * (i < 16 ? 1 : 1) + (i >= 8 ? BEAT * 0 : 0) }));
   SPARKS.forEach((p, i) => { if (i >= 8) p.t = bar(33) + [.18, .68, 1.42, 1.94, 2.43, 2.94, 3.43][(i - 8) % 7] * BEAT; if (i >= 15) p.t = bar(33) + [.18, .68, 1.42, 1.94, 2.43, 2.94, 3.43][(i - 15) % 7] * BEAT + .05; });
-  function llamaShape(x, y, s, key, q) {                            // a little llama, feet at (x, y)
-    X.save(); X.translate(x, y); X.scale(s * q, s * q);
-    for (const lx of [-22, -10, 12, 22]) ink([[lx, -26], [lx + 1, 0]], 6, '#3A2E26', key + 'l' + lx, { taper: false });
-    shape(ell(0, -36, 34, 18, 18), key + 'b', { fill: '#F2E6D2', ink: '#2A2018', lw: 1.6 });
-    shape([[20, -44], [30, -86], [42, -86], [36, -40]], key + 'n', { fill: '#F2E6D2', ink: '#2A2018', lw: 1.6 });
-    shape(ell(40, -90, 13, 9, 12), key + 'h', { fill: '#F2E6D2', ink: '#2A2018', lw: 1.6 });
-    shape([[32, -96], [33, -112], [38, -98]], key + 'e', { fill: '#F2E6D2', ink: '#2A2018', lw: 1.2 });
-    X.fillStyle = '#1A1410'; X.beginPath(); X.arc(44, -92, 2, 0, TAU); X.fill();
+  // a llama, feet at (x, y): a woolly scalloped body, a long woolly neck, banana ears, a bright eye; col = fleece
+  const FLEECE = ['#F4EADA', '#E8D2B4', '#FFFFFF', '#D9B58C', '#F0E2CC'];
+  function llamaShape(x, y, s, key, q, k = 0) {
+    if (q <= 0) return;
+    const col = FLEECE[k % FLEECE.length], shade = mix(col, '#7A6048', .28), inkc = '#2A2018', blanket = [null, '#C0283A', '#1F8A8A', null, '#E0A030'][k % 5];
+    X.save(); X.translate(x, y); X.scale(s * q, s * q); X.lineJoin = 'round'; X.lineCap = 'round';
+    const lw = 1.7 * Math.max(1, Math.sqrt(s)) / s; X.lineWidth = lw; X.strokeStyle = inkc;
+    for (const [lx, far] of [[-25, 1], [-13, 0], [13, 1], [25, 0]]) {                  // legs, fluffy at the top, dark hooves
+      X.fillStyle = far ? shade : col; X.beginPath(); X.roundRect(lx - 4, -36, 8, 32, 3); X.fill(); X.stroke();
+      X.fillStyle = '#3A2E26'; X.beginPath(); X.roundRect(lx - 5, -6, 10, 6, 2); X.fill();
+    }
+    const bump = (cx, cy, r) => { X.beginPath(); X.arc(cx, cy, r, 0, TAU); X.fill(); X.stroke(); };
+    X.fillStyle = col;                                                // the body: a ring of wool bumps, then the fill over their inner edges
+    for (let i = 0; i < 18; i++) { const a = i / 18 * TAU; bump(Math.cos(a) * 34, -46 + Math.sin(a) * 17, 7.5); }
+    for (let i = 0; i < 4; i++) bump(-40 - i * 2, -52 + i * 5, 5);    // the tail
+    for (let i = 0; i < 7; i++) { const u = i / 6; bump(26 + 10 * u, -58 - 38 * u, 7.5 - u * 1.5); }   // the neck
+    X.beginPath(); X.ellipse(0, -46, 34, 17, 0, 0, TAU); X.fill();
+    X.beginPath(); X.moveTo(20, -50); X.lineTo(34, -98); X.lineTo(44, -94); X.lineTo(34, -48); X.closePath(); X.fill();
+    if (blanket) { X.fillStyle = blanket; X.beginPath(); X.roundRect(-16, -62, 30, 20, 4); X.fill(); X.stroke();
+      X.fillStyle = '#FFF4D8'; for (let i = 0; i < 4; i++) X.fillRect(-13 + i * 7, -50, 4, 4); }
+    X.fillStyle = col; X.beginPath(); X.ellipse(42, -102, 12, 10, -.2, 0, TAU); X.fill(); X.stroke();     // the head and snout
+    X.fillStyle = mix(col, '#B08A68', .35); X.beginPath(); X.ellipse(52, -98, 7.5, 6, -.1, 0, TAU); X.fill(); X.stroke();
+    for (const [ex, a] of [[35, -.35], [42, .05]]) { X.fillStyle = col; X.beginPath(); X.ellipse(ex, -118, 3.6, 9, a, 0, TAU); X.fill(); X.stroke();   // banana ears
+      X.fillStyle = '#E8A8A0'; X.beginPath(); X.ellipse(ex, -117, 1.6, 5.5, a, 0, TAU); X.fill(); }
+    X.fillStyle = '#1A1410'; X.beginPath(); X.arc(45, -104, 2.6, 0, TAU); X.fill(); X.fillStyle = '#FFFFFF'; X.beginPath(); X.arc(45.9, -105, .9, 0, TAU); X.fill();
+    X.fillStyle = '#1A1410'; X.beginPath(); X.arc(56.5, -99, 1.2, 0, TAU); X.fill();
+    X.strokeStyle = inkc; X.beginPath(); X.moveTo(53, -94); X.quadraticCurveTo(56, -92, 58, -95); X.stroke();
     X.restore();
   }
   function llama(t, x) {
@@ -174,7 +197,7 @@
       const t0 = b + .02, land = p.t; if (t < t0) return;
       const u = clamp((t - t0) / (land - t0)), px = x + p.dx * u, py = GROUND - 10 + p.dy * u - Math.sin(Math.PI * u) * (240 + 200 * hash(i + 9));
       if (u < 1) { light(px, py, 50, '#FFE6A0', 1); X.fillStyle = '#FFF6D8'; X.beginPath(); X.arc(px, py, 4, 0, TAU); X.fill(); }
-      else { const k = backOut(seg(t, land, land + .25)); llamaShape(x + p.dx, GROUND + 14 + p.dy, 1.25 * p.s, 'll' + i, k); if (t < land + .3) light(x + p.dx, GROUND - 30, 120, '#FFE6A0', 1 - (t - land) / .3); }
+      else { const k = backOut(seg(t, land, land + .25)); llamaShape(x + p.dx, GROUND + 14 + p.dy, 1.15 * p.s, 'll' + i, k, i); if (t < land + .3) light(x + p.dx, GROUND - 30, 120, '#FFE6A0', 1 - (t - land) / .3); }
     });
     const g = easeOut(seg(t, bar(32, .98), bar(32, 1.8)));            // the sprout and its two leaves, carrying the name
     if (g > 0) {
@@ -183,7 +206,7 @@
       const leaf = (sd, ly, lg, str, f) => { const L = 300 * lg, pts = []; for (let i = 0; i <= 20; i++) { const u = i / 20; pts.push([x + sd * L * u, ly - 90 * Math.sin(Math.PI * u) * .5 - 20 * u]); }
         for (let i = 20; i >= 0; i--) { const u = i / 20; pts.push([x + sd * L * u, ly + 60 * Math.sin(Math.PI * u) - 20 * u]); }
         shape(pts, 'leaf' + sd, { fill: '#7FD06A', ink: '#1E3A18', lw: 1.6, emit: '#3F8F2A', emitA: .25 });
-        if (lg > .8) text(str, x + sd * L * .5, ly + 14, { ...f, col: '#12300E', align: 'center', alpha: seg(lg, .8, 1) }); };
+        if (lg > .8) { const fs = Math.min(f.size, f.size * L * .7 / measure(str, f)); text(str, x + sd * L * .5, ly + fs * .36, { ...f, size: fs, col: '#12300E', align: 'center', alpha: seg(lg, .8, 1) }); } };
       leaf(-1, top + 90, easeOut(seg(t, bar(32, 1.43), bar(32, 2.07))), S.ll, { font: 'serif', w: 700, size: 52 });
       leaf(1, top + 170, easeOut(seg(t, bar(32, 2.07), bar(32, 2.47))), S.llL, { font: 'cn', w: 700, size: 30 });
     }
@@ -260,10 +283,10 @@
   }
 
   // ---------- 2023: 百模大战, sky lanterns ----------
-  function lanterns(t, c) {                                          // the named ones, rising from behind the town (layer 0.35)
+  function lanterns(t, c) {                                          // the named ones, rising in front of the town (layer 0.45)
     LANTERNS.forEach((L, i) => {
       if (t < L.t - .3) return;
-      const ax = camX(L.t) * .35 + (L.sx - 960), u = t - L.t + .3, y = 860 - 60 * u - 300 * easeOut(seg(u, 0, .7)), x = ax + Math.sin(u * 1.3 + i) * 14;
+      const ax = camX(L.t) * .45 + (L.sx - 960), u = t - L.t + .3, y = 820 - 60 * u - 300 * easeOut(seg(u, 0, .7)), x = ax + Math.sin(u * 1.3 + i) * 14;
       lantern(x, y, 1.25, L.lg, null, L.n, L.d);
       if (i === 6 && t > bar(38, 3)) {                                  // Kimi swallows a whole book
         const q = seg(t, bar(38, 3), bar(39, .5)), bx = lerp(c, x, easeIn(q)), by = lerp(900, y, easeIn(q)) - Math.sin(Math.PI * q) * 120;
@@ -403,12 +426,12 @@
 
   // ---------- 2024.07: Llama 3.1 405B, grown as tall as the buildings (in the buildings' layer) ----------
   function bigLlama(t, c) {
-    const x = camX(bar(49) + 1.4) * .38 + 120, q = easeOut(seg(t, bar(49) - .2, bar(49) + .4)), sway = Math.sin(t * 2) * 6;
-    llamaShape(x + sway, 812, 4.2, 'big', q);
-    for (const [dx, s] of [[-420, 1.6], [-300, 1.2], [360, 1.4], [480, 1.0]]) llamaShape(x + dx, 812, s, 'bl' + dx, q);
-    if (q > .9) { const tx = x + 150, ty = 812 - 330; X.fillStyle = '#C9A45C'; X.beginPath(); X.arc(tx, ty, 50, 0, TAU); X.fill(); X.strokeStyle = '#5A3A10'; X.lineWidth = 3; X.stroke();
-      drawLogo('meta', X, tx, ty, 54); text(S.l31, x + 150, 812 - 420, { font: 'serif', w: 700, size: 40, col: '#FFF1D0', align: 'center', glow: .5 });
-      text(S.l31L, x + 150, 812 - 380, { font: 'cn', w: 700, size: 24, col: '#FFE6B0', align: 'center', glow: .3 }); }
+    const x = camX(bar(49) + 1.4) * .5 + 120, q = easeOut(seg(t, bar(49) - .2, bar(49) + .4)), sway = Math.sin(t * 2) * 6;
+    llamaShape(x + sway, 830, 4.2, 'big', q, 0);
+    [[-420, 1.6], [-300, 1.2], [360, 1.4], [480, 1.0]].forEach(([dx, s], i) => llamaShape(x + dx, 830, s, 'bl' + dx, q, i + 1));
+    if (q > .9) { const tx = x + 128, ty = 830 - 238; X.fillStyle = '#C9A45C'; X.beginPath(); X.arc(tx, ty, 26, 0, TAU); X.fill(); X.strokeStyle = '#5A3A10'; X.lineWidth = 2; X.stroke();
+      drawLogo('meta', X, tx, ty, 30); text(S.l31, x + 380, 830 - 520, { font: 'serif', w: 700, size: 40, col: '#FFF1D0', align: 'center', glow: .5 });
+      text(S.l31L, x + 380, 830 - 478, { font: 'cn', w: 700, size: 24, col: '#FFE6B0', align: 'center', glow: .3 }); }
   }
 
   // ---------- 2024.07–08: 9.11 vs 9.9, and strawberry (bars 50–51), in chalk ----------
@@ -433,7 +456,6 @@
       if (t > bar(51, 2.69)) ink([[ox + 230, oy + 90], [ox + 245, oy + 108], [ox + 280, oy + 62]], 6, chalkC, 'chk2', { taper: false });
     }
     w(S.d24, bx + bw - 200, by + bh - 30, bar(51, 3.18), 22, 'mono');
-    shape(ell(bx + 700, by + 300, 36, 40, 18), 'berry', { fill: t > bar(51, .68) ? '#C0283A' : 'rgba(0,0,0,0)', ink: chalkC, lw: 2, edge: 0 });
   }
 
   // ---------- the chapter titles, in light ----------
