@@ -52,7 +52,7 @@
   const WH = [34, 35, 36, 37, 40, 42, 44, 45, 46, 47, 48, 49, 50];
   const surge = t => { let s = 0; for (let n = 33; n <= 50; n++) s += 140 * easeOut(seg(t, bar(n) - .25, bar(n) + .35)); return s; };
   const whip = t => WH.reduce((s, n) => s + 520 * easeIO(seg(t, bar(n) - .3, bar(n) + .05)), 0);
-  const slowK = t => 1 - .68 * easeIO(seg(t, bar(50) + .1, bar(50, 1))) * (1 - easeIO(seg(t, bar(51, 3), B52)));   // the chalkboard is read slowly
+  const slowK = t => 1 - .6 * easeIO(seg(t, bar(50) + .1, bar(50, 1))) * (1 - easeIO(seg(t, bar(51, 3), B52)));   // the chalkboard is read slowly
   const DT = 1 / 240, DRIFT = (() => { const a = []; let x = 0; for (let tt = B32; tt <= B52 + 2; tt += DT) { a.push(x); x += 300 * slowK(tt) * DT; } return a; })();
   const drift = t => { const f = (t - B32) / DT, i = clamp(Math.floor(f), 0, DRIFT.length - 2); return lerp(DRIFT[i], DRIFT[i + 1], f - i); };
   const camX = t => drift(t) + surge(t) + whip(t);
@@ -64,7 +64,10 @@
   // ================= the frame =================
   function road(t) {
     const cx = camX(t), y24 = t > bar(44) - .3, flash = t < B32 + .6 ? 1.2 * Math.exp(-(t - B32) * 6) : 0;
-    MAIN = { cx, cy: 540 + crane(t), z: 1 + .035 * kick(t, 8) * (1 - seg(t, bar(50) - .1, bar(50) + .3)), r: camR(t) };
+    // At the chalkboard the camera snaps to whole pixels and reads at exactly 120 px/s = 2 px a frame: a bitmap moved by a
+    // fraction of a pixel is resampled differently every frame, and thin strokes (the 1s of 9.11) flicker between crisp and smeared.
+    const snap = t > bar(50) + .35 && t < B52 + .5;
+    MAIN = snap ? { cx: Math.round(cx), cy: 540, z: 1, r: 0 } : { cx, cy: 540 + crane(t), z: 1 + .035 * kick(t, 8) * (1 - seg(t, bar(50) - .1, bar(50) + .3)), r: camR(t) };
     screen(); sky(1, t);
     if (t > bar(36, 3) && t < bar(42)) lanternsSky(t);
     layer(.1, c => { hills(c - 1400, c + 1400, 720, 160, '#141630', 1); mist(720, 110, y24 ? '#3A2058' : '#2A2550', .25); }, { blur: 5 });
