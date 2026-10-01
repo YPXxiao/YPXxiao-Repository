@@ -166,7 +166,7 @@
     text(S.users, W / 2, 104 + (1 - u) * 20, { font: 'cn', w: 900, size: 70, col: '#FFFFFF', align: 'center', alpha: u, glow: .5, blur: (1 - u) * 10 });
     text(S.users2, W / 2, 160, { font: 'cn', w: 500, size: 30, col: '#E9DFCC', align: 'center', alpha: seg(t, bar(24, 2.23), bar(24, 2.6)) });
     hud(t, { date: '2023.01', chapter: 'IV · 涌现', year: 2023.05, metricLabel: 'USERS', metric: '100M' });
-    post(t, { bloom: 1.1, paper: .18, flash: .45 * Math.exp(-lt * 9) });
+    post(t, { bloom: 1.1, paper: .18, flash: .9 * Math.exp(-lt * 7) });
   }
 
   // ================= bars 26–27: everyone is asking =================
@@ -299,8 +299,10 @@
     X.fillStyle = '#0A0508'; X.fillRect(x - 390, ty, 780, th);
     if (t > bar(28, 1)) {
       X.save(); X.beginPath(); X.rect(x - 390, ty, 780, th); X.clip();
-      const f = { font: 'cn', w: 900, size: 38 }, tw = measure(S.tick, f), off = ((t - bar(28, 1)) * 330) % tw;
-      for (let k = -1; k < 3; k++) text(S.tick, x + 390 - off - 380 + k * tw - (t - bar(28, 1) < .01 ? 0 : 0), ty + 42, { ...f, col: '#FF5A48', glow: .8 });
+      const f = { font: 'cn', w: 900, size: 38 }, tw = measure(S.tick, f);
+      let p = x + 390 - (t - bar(28, 1)) * 330;                             // switched on blank: the first line slides in from the right edge
+      while (p + tw < x - 390) p += tw;
+      for (; p < x + 390; p += tw) text(S.tick, p, ty + 42, { ...f, col: '#FF5A48', glow: .8 });
       X.fillStyle = 'rgba(10,5,8,.45)'; for (let yy = ty; yy < ty + th; yy += 4) X.fillRect(x - 390, yy, 780, 1.5);   // the LED rows
       X.restore();
     }
