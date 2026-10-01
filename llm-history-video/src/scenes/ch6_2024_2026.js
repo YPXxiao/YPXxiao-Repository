@@ -69,13 +69,13 @@
 
   // ================= the camera on the road at dawn (bars 56, 60–74) =================
   const WH = [60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70];
-  const surge = t => { let s = 0; for (let n = 57; n <= 71; n++) s += 140 * easeOut(seg(t, bar(n) - .25, bar(n) + .35)); return s; };
-  const whip = t => WH.reduce((s, n) => s + 520 * easeIO(seg(t, bar(n) - .3, bar(n) + .05)), 0);
+  const surge = t => { let s = 0; for (let n = 57; n <= 71; n++) s += 140 * easeIO(seg(t, bar(n) - .35, bar(n) + .45)); return s; };
+  const whip = t => WH.reduce((s, n) => s + 520 * easeIO(seg(t, bar(n) - .5, bar(n) + .15)), 0);
   const slowK = t => 1 - easeIO(seg(t, B72 - .3, bar(72, 2.2)));               // the road ends: the camera comes to rest
   const DT = 1 / 240, DRIFT = (() => { const a = []; let x = 0; for (let tt = B56; tt <= END + 1; tt += DT) { a.push(x); x += 300 * slowK(tt) * DT; } return a; })();
   const drift = t => { const f = (t - B56) / DT, i = clamp(Math.floor(f), 0, DRIFT.length - 2); return lerp(DRIFT[i], DRIFT[i + 1], f - i); };
   const camX = t => drift(t) + surge(t) + whip(t);
-  const camR = t => WH.reduce((r, n) => r + .03 * Math.sin(Math.PI * seg(t, bar(n) - .3, bar(n) + .05)) * (n % 2 ? 1 : -1), 0);
+  const camR = t => WH.reduce((r, n) => r + .03 * Math.sin(Math.PI * seg(t, bar(n) - .5, bar(n) + .15)) * (n % 2 ? 1 : -1), 0);
   const STX = (n, b = 1.3) => camX(bar(n) + b) - 120;
   const X56 = STX(56, 1.1), XS = {}; for (let n = 60; n <= 70; n++) XS[n] = STX(n);
   const XEND = camX(END) + 250;                                                 // where the gold thread stops
@@ -954,6 +954,6 @@
 
   const prevMB = MBLUR;
   MBLUR = t => t < B52 ? prevMB(t) : (t > bar(52, .6) && t < bar(52, .95) + .3) ? 4 : (t > bar(52, 3.1) && t < B53 + .1) ? 4 : (t > EXIT - .2 && t < EXIT + .3) ? 4
-    : WH.some(n => t > bar(n) - .3 && t < bar(n) + .1) ? 6 : (t > bar(70, 3.3) && t < B71 + .1) || (t > bar(71, 3.4) && t < bar(72, 1.4)) ? 4 : 1;
+    : WH.some(n => t > bar(n) - .5 && t < bar(n) + .2) ? 6 : (t > bar(70, 3.3) && t < B71 + .1) || (t > bar(71, 3.4) && t < bar(72, 1.4)) ? 4 : 1;
   scenes([[B52, o1], [B56, dawnRoad], [B57, r1], [B60, dawnRoad], [bar(70, 3.3), pano], [B72, outro]]);
 })();

@@ -27,12 +27,12 @@
   ['ENTER', 'III · 规模', 'IV · 涌现', 'PARAMS', '175B', '1.3B', '1', '2', '3', '2021', '2022', 'Copilot', '大模型编年史'].forEach(T_);
 
   // ---------- the camera: a steady drift with a surge into every downbeat ----------
-  const surge = t => { let s = 0; for (let n = 15; n <= 19; n++) s += 140 * easeOut(seg(t, bar(n) - .25, bar(n) + .35)); return s; };
-  const whip = t => [17, 18].reduce((s, n) => s + 520 * easeIO(seg(t, bar(n) - .3, bar(n) + .05)), 0);   // whip pans into bars 17, 18
+  const surge = t => { let s = 0; for (let n = 15; n <= 19; n++) s += 140 * easeIO(seg(t, bar(n) - .35, bar(n) + .45)); return s; };
+  const whip = t => [17, 18].reduce((s, n) => s + 520 * easeIO(seg(t, bar(n) - .5, bar(n) + .15)), 0);   // whip pans into bars 17, 18
   const camX0 = t => 900 + 300 * (t - 40) + surge(t) + whip(t);
   const OFF = window.CH1_END_X != null ? window.CH1_END_X - camX0(bar(16) - .3) : 0;   // carry on from where chapter 1's camera is
   const camX = t => camX0(t) + OFF;
-  const camR = t => [17, 18].reduce((r, n) => r + .035 * Math.sin(Math.PI * seg(t, bar(n) - .3, bar(n) + .05)) * (n % 2 ? 1 : -1), 0);
+  const camR = t => [17, 18].reduce((r, n) => r + .035 * Math.sin(Math.PI * seg(t, bar(n) - .5, bar(n) + .15)) * (n % 2 ? 1 : -1), 0);
   const STX = n => camX(bar(n) + 1.25) - 120;                  // each theatre sits a little left of centre mid-bar
   const ST = [16, 17, 18].map(n => ({ n, t0: bar(n), x: STX(n) }));
   const tries = [[bar(16), .42], [bar(17), .62], [bar(18), .84]];
@@ -294,7 +294,7 @@
   }
 
   MBLUR = t => (t > N0 + .05 && t < IN + .25) || (t > OUT - .05 && t < REV + .9) || (t > D0 - .02 && t < D0 + .2) ? 6
-    : [17, 18].some(n => t > bar(n) - .3 && t < bar(n) + .1) || (t > bar(23, 3) && t < bar(24) + .1) ? 6 : [16, 19].some(n => t > bar(n) - .25 && t < bar(n) + .2) ? 3 : 1;
+    : [17, 18].some(n => t > bar(n) - .5 && t < bar(n) + .2) || (t > bar(23, 3) && t < bar(24) + .1) ? 6 : [16, 19].some(n => t > bar(n) - .25 && t < bar(n) + .2) ? 3 : 1;
   // chapter 1 (ch1_dawn.js) runs until just before bar 16; this file takes over from there
   const ch1MB = window.CH1_MBLUR, ownMB = MBLUR;
   MBLUR = t => ch1MB && t < bar(16) - .3 ? ch1MB(t) : ownMB(t);

@@ -58,11 +58,11 @@
 
   // ---------- the camera ----------
   const speed = t => t < bar(4) ? 280 * t : 280 * bar(4) + 300 * (t - bar(4));
-  const surge = t => { let s = 0; for (let n = 1; n <= 16; n++) s += (n < 4 ? 80 : 140) * easeOut(seg(t, bar(n) - .25, bar(n) + .35)); return s; };
+  const surge = t => { let s = 0; for (let n = 1; n <= 16; n++) s += (n < 4 ? 80 : 140) * easeIO(seg(t, bar(n) - .35, bar(n) + .45)); return s; };
   const WHIPS = [9, 10, 11, 12, 16];
-  const whip = t => WHIPS.reduce((s, n) => s + 520 * easeIO(seg(t, bar(n) - .3, bar(n) + .05)), 0);
+  const whip = t => WHIPS.reduce((s, n) => s + 520 * easeIO(seg(t, bar(n) - .5, bar(n) + .15)), 0);
   const camX = t => 600 + speed(t) + surge(t) + whip(t);
-  const camR = t => WHIPS.reduce((r, n) => r + .035 * Math.sin(Math.PI * seg(t, bar(n) - .3, bar(n) + .05)) * (n % 2 ? 1 : -1), 0);
+  const camR = t => WHIPS.reduce((r, n) => r + .035 * Math.sin(Math.PI * seg(t, bar(n) - .5, bar(n) + .15)) * (n % 2 ? 1 : -1), 0);
   const crane = t => -420 * (1 - easeIO(seg(t, bar(0, 3), bar(1) + .4)));      // the opening: looking up into the sky
   const V = () => window.VALLEY, dusk = t => easeIO(seg(t, bar(15, .5), END));           // afternoon → the valley's dusk
   const camY = t => 540 + crane(t) - 30 * Math.sin((t - 40) * .3) * dusk(t) - 70 * ease(seg(t, bar(4) - .2, bar(4) + 1)) * (1 - ease(seg(t, bar(6, 2), bar(7)))) - 90 * ease(seg(t, bar(12) - .1, bar(12) + .9)) * (1 - ease(seg(t, bar(13, 3), bar(14, 1))));
@@ -574,7 +574,7 @@
     }
   }
 
-  MBLUR = t => WHIPS.some(n => t > bar(n) - .3 && t < bar(n) + .1) || (t > bar(4) - .02 && t < bar(4) + .4) || (t > bar(12) - .02 && t < bar(12) + .4) ? 6
+  MBLUR = t => WHIPS.some(n => t > bar(n) - .5 && t < bar(n) + .2) || (t > bar(4) - .02 && t < bar(4) + .4) || (t > bar(12) - .02 && t < bar(12) + .4) ? 6
     : [1, 2, 3, 5, 6, 7, 8, 13, 14, 15].some(n => t > bar(n) - .25 && t < bar(n) + .2) ? 3 : 1;
   const prevMB = MBLUR;
   scenes([[0, road]]);
