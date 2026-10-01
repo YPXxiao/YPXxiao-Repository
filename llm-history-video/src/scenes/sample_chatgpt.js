@@ -3,14 +3,14 @@
 //               (Copilot, chain of thought, InstructGPT), each titled in its own world (neon, chalk, a banner). The camera
 //               whips from one to the next on the downbeats and punches in on every kick. Overhead, the first stars try to
 //               fall into order on each downbeat and miss, a little closer each time.
-//   bar 19      2022.11.30: the bass drops out and the city goes dark, all but one window. Push in, through it: the
-//               ChatGPT page as it looked at launch. Clawd types 你好，你是谁？ and slams Enter; the reply row appears with
-//               only a blinking caret, and for the last half-beat everything holds.
-//   bar 20      on the downbeat the lead comes in and the answer streams out, a few characters per sixteenth note, the
-//               screen pulsing with each one.
-//   bar 21      the screen's light floods the room; the camera rockets back out of the window, and a wave of light rolls
-//               from it across a sea of city lights to the horizon; the name is written in light over the city.
-//   bar 22      5 days, a million users: the camera cranes up as the lights keep spreading.
+//   bar 19      2022.11.30: the bass drops out and the city goes dark, all but one window. The date holds; push in,
+//               through the window: the ChatGPT page as it looked at launch. Clawd types 你好，你是谁？, one character per
+//               sixteenth note.
+//   bar 20      Enter lands on the drop. The reply row waits a beat, then the answer streams, four characters per sixteenth.
+//   bar 21      the answer holds to be read.
+//   bar 22      the screen's light floods the room; the camera rockets back out of the window, and a wave of light rolls
+//               across a sea of city lights to the horizon; the name is written in light over the city.
+//   bar 23      5 days, a million users: the camera cranes up as the lights keep spreading.
 (() => {
   const GROUND = 905;
   const night = t => kf(t, [[40, .32], [46, .58], [48.4, .8]], x => x);
@@ -27,11 +27,19 @@
   ['ENTER', 'II · 规模', 'III · 涌现', 'PARAMS', '175B', '1.3B', '1', '2', '3', '2021', '2022', 'Copilot', '大模型编年史'].forEach(T_);
 
   // ---------- the camera: a steady drift with a surge into every downbeat ----------
-  const surge = t => { let s = 0; for (let n = 15; n <= 19; n++) s += 140 * easeOut(seg(t, bar(n) - .25, bar(n) + .35)); return s; };
-  const whip = t => [17, 18].reduce((s, n) => s + 520 * easeIO(seg(t, bar(n) - .3, bar(n) + .05)), 0);   // whip pans into bars 17, 18
-  const camX = t => 900 + 300 * (t - 40) + surge(t) + whip(t);
-  const camR = t => [17, 18].reduce((r, n) => r + .035 * Math.sin(Math.PI * seg(t, bar(n) - .3, bar(n) + .05)) * (n % 2 ? 1 : -1), 0);
-  const STX = n => camX(bar(n) + 1.25) - 120;                  // each theatre sits a little left of centre mid-bar
+  // the camera holds still on each station (a slow breath of drift) so its words can be read, and whips to the next one
+  // in the last few frames before the downbeat
+  const PX = { 15: 400, 16: 1700, 17: 2950, 18: 4200 };
+  const hold = (n, t) => PX[n] + 50 * seg(t, n === 15 ? 40 : bar(n) + .04, bar(n + 1) - .28);   // a slow drift while held
+  const camX = t => {
+    for (const n of [16, 17, 18]) {
+      if (t < bar(n) - .28) return hold(n - 1, t);
+      if (t < bar(n) + .04) return lerp(hold(n - 1, t), PX[n], easeIO(seg(t, bar(n) - .28, bar(n) + .04)));   // the whip
+    }
+    return hold(18, t);
+  };
+  const camR = t => [17, 18].reduce((r, n) => r + .03 * Math.sin(Math.PI * seg(t, bar(n) - .28, bar(n) + .04)) * (n % 2 ? 1 : -1), 0);
+  const STX = n => PX[n] - 120;                                // each theatre sits a little left of centre
   const ST = [16, 17, 18].map(n => ({ n, t0: bar(n), x: STX(n) }));
   const tries = [[bar(16), .42], [bar(17), .62], [bar(18), .84]];
   const tryAlign = t => tries.reduce((m, [t0, a]) => Math.max(m, t < t0 ? 0 : t < t0 + .2 ? a * easeOut(seg(t, t0, t0 + .2)) : a * (1 - ease(seg(t, t0 + .35, t0 + 1)))), 0);
@@ -40,7 +48,7 @@
   // ================= bars 16–18: the valley =================
   function valley(t) {
     const k = night(t), cx = camX(t);
-    MAIN = { cx, cy: 540 - 30 * Math.sin((t - 40) * .3) + 50 * ease(seg(t, bar(18) - .3, bar(18) + .4)), z: 1 + .035 * kick(t, 8), r: camR(t) };
+    MAIN = { cx, cy: 540 - 30 * Math.sin((t - 40) * .3) + 50 * ease(seg(t, bar(18) - .3, bar(18) + .4)), z: 1 + .012 * kick(t, 8), r: camR(t) };
     screen(); sky(k, t, { sun: 1450 - (cx - 900) * .04 }); orderStars(t, tryAlign(t), k);
     layer(.1, c => { hills(c - 1300, c + 1300, 700, 170, dk('#4B4A78', t, .75), 1); mist(700, 120, dk('#C98A7A', t, .9), .22); }, { blur: 5, fog: .05, fogCol: dk('#3A3060', t) });
     layer(.38, c => {
@@ -154,7 +162,7 @@
   // Clawd walks the road with the camera, hopping on the beat; it jumps at the Copilot accept and the chain-of-thought
   // star, and in bar 18 it steps into the crowd and raises the biggest ✓.
   function guide(t, cx) {
-    const atCrowd = ease(seg(t, bar(18) - .25, bar(18) + .1)), walkX = cx - 360, crowdX = ST[2].x + 470;
+    const atCrowd = ease(seg(t, bar(18) - .25, bar(18) + .1)), walkX = cx - 590, crowdX = ST[2].x + 470;
     const x = lerp(walkX, crowdX, atCrowd), hop = [bar(16, 2.5), bar(17, 3)].reduce((h, t0) => Math.max(h, t > t0 && t < t0 + .45 ? Math.sin(Math.PI * (t - t0) / .45) * 70 : 0), 0);
     const beat = Math.floor(clamp((t - bar(18)) / BEAT, -1, 3.99)), up = t > bar(18) && beat % 2 === 1;
     const prop = up ? u2 => { shape(rrect(-1.6 * u2, -3.6 * u2, 3.4 * u2, 3.4 * u2, .5 * u2), 'cbig', { fill: P.cream, ink: '#120F18', lw: 1.6, sharp: true }); ink([[-.8 * u2, -2 * u2], [0, -1.2 * u2], [1.2 * u2, -2.9 * u2]], .55 * u2, '#4E8A3E', 'cbck', { taper: false }); } : null;
@@ -170,7 +178,9 @@
   }
 
   // ================= bars 19–22: the city and the page =================
-  const N0 = bar(19), IN = bar(19, 1), ENTER = bar(19, 2), FREEZE = bar(19, 3.5), D0 = bar(20), OUT = bar(21), REV = bar(21) + .25, B22 = bar(22);
+  // bar 19: the date holds 1½ beats, a fast push through the window, then the page; the question is typed one character per
+  // sixteenth; Enter lands on the drop; the answer streams from beat 2 of bar 20 and then holds to be read; out on bar 22
+  const N0 = bar(19), PUSH = bar(19, 1.5), IN = bar(19, 2), ENTER = bar(20), D0 = bar(20, 1), OUT = bar(21, 3.5), REV = bar(22), B22 = bar(23);
   TOWERS.forEach(b => { b.h *= .62; }); TOWERS[13] = { x: 1080, w: 180, h: 400, top: 'flat' };
   const GY = 1010, WIN = [1170, GY - 300];
   const Q = T_('你好，你是谁？'), ANS = T_('你好！我是 ChatGPT，一个由 OpenAI 训练的大型语言模型。我可以回答问题、写文章、写代码、翻译，也可以陪你聊天。有什么可以帮你的吗？');
@@ -191,10 +201,10 @@
   }
 
   function blackout(t) {                                       // 48.42–49.06: dark, then the push into the window
-    const k = easeIn(seg(t, N0 + .08, IN)), m = ease(seg(t, N0, IN));
-    MAIN = { cx: lerp(960, WIN[0], m), cy: lerp(540, WIN[1], m), z: lerp(1, 18, k), r: 0 };
+    const slow = ease(seg(t, N0, PUSH)), k = easeIn(seg(t, PUSH, IN)), m = ease(seg(t, N0, IN));
+    MAIN = { cx: lerp(960, WIN[0], m), cy: lerp(540, WIN[1], m), z: lerp(1, 1.35, slow) * lerp(1, 14, k), r: 0 };
     cityLights(t, 0, 0);
-    screen(); text(S.date, W / 2, 230, { font: 'en', w: 700, size: 118, col: P.cream, align: 'center', track: 12, alpha: easeOut(seg(t, N0, N0 + .2)) * (1 - k), glow: .5, blur: (1 - seg(t, N0, N0 + .18)) * 14 });
+    screen(); text(S.date, W / 2, 230, { font: 'en', w: 700, size: 118, col: P.cream, align: 'center', track: 12, alpha: easeOut(seg(t, N0, N0 + .2)) * (1 - seg(t, PUSH, PUSH + .15)), glow: .5, blur: (1 - seg(t, N0, N0 + .18)) * 14 });
     hud(t, { date: '2022.11.30', chapter: 'III · 涌现', year: 2022.91, alpha: 1 - k });
     post(t, { bloom: 1.2 });
   }
@@ -203,17 +213,18 @@
   const CH = 4, STEP = BEAT / 4, NCH = Math.ceil([...ANS].length / CH);      // the answer: 4 characters per sixteenth
   const chunksAt = t => t < D0 ? 0 : Math.min(NCH, 1 + Math.floor((t - D0) / STEP));
   function uiState(t) {
-    if (t < ENTER) return { mode: 'welcome', input: typed(Q, t, IN + .1, ENTER - .12), caret: frac(bpOf(t) * 2) < .55 };
+    if (t < ENTER) return { mode: 'welcome', input: [...Q].slice(0, Math.max(0, Math.min([...Q].length, Math.floor((t - IN - BEAT / 4) / (BEAT / 4)) + 1))).join(''), caret: frac(bpOf(t) * 2) < .55 };
     const n = chunksAt(t), ans = [...ANS].slice(0, n * CH).join(''), lastT = D0 + (n - 1) * STEP;
-    return { mode: 'chat', q: Q, answer: ans, waiting: t < D0, streaming: t >= D0 && n < NCH, caret: t > FREEZE && t < D0 ? true : frac(bpOf(t) * 2) < .55,
+    return { mode: 'chat', q: Q, answer: ans, waiting: t < D0, streaming: t >= D0 && n < NCH, caret: frac(bpOf(t) * 2) < .55,
       fresh: n ? Math.exp(-(t - lastT) * 10) : 0, regen: seg(t, D0 + NCH * STEP, D0 + NCH * STEP + .3) };
   }
   function room(t) {                                           // 49.06–53.76
     const hitK = t > D0 ? kick(t, 7) : 0, enterK = t > ENTER ? Math.exp(-(t - ENTER) * 8) : 0;
     const flood = easeIn(seg(t, OUT - .05, REV));
     // wide on the welcome page and the Enter key; after Enter the camera glides in onto the conversation
-    const gl = easeIO(seg(t, ENTER + .05, D0 - .1)), [fx, fy] = [290 + 930 * .8375, 105 + 150 * .8375];
-    MAIN = { cx: lerp(960, fx, gl), cy: lerp(540, fy, gl), z: (lerp(1.02, 2.4, gl) + .12 * seg(t, D0, OUT) + .05 * hitK + .03 * enterK) * (1 + 1.5 * flood), r: lerp(0, -.012, gl) };
+    const gl = easeIO(seg(t, ENTER + .05, D0 - .02)), [fx, fy] = [290 + 930 * .8375, 105 + 150 * .8375];
+    const wi = easeIO(seg(t, IN + .15, ENTER - .15)), [ix, iy] = [290 + 930 * .8375, 105 + 860 * .8375];   // toward the input while typing
+    MAIN = { cx: lerp(lerp(960, ix, wi), fx, gl), cy: lerp(lerp(540, iy, wi), fy, gl), z: (lerp(lerp(1.02, 1.8, wi), 2.4, gl) + .12 * seg(t, D0, OUT) + .015 * hitK + .03 * enterK) * (1 + 1.5 * flood), r: lerp(0, -.012, gl) };
     camera(MAIN.cx, MAIN.cy, MAIN.z);
     X.fillStyle = '#0B0A13'; X.fillRect(-300, -300, W + 600, H + 600);
     const st = uiState(t), pulse16 = st.fresh || 0;
@@ -242,7 +253,7 @@
     screen();
     if (flood > 0) { X.fillStyle = `rgba(255,248,232,${flood})`; X.fillRect(0, 0, W, H); }
     hud(t, { date: '2022.11.30', chapter: 'III · 涌现', year: 2022.91, alpha: seg(t, IN + .2, IN + .6) * .8 * (1 - flood) });
-    post(t, { bloom: .55, vignette: lerp(1, .45, gl), flash: .35 * enterK + (t > D0 ? .35 * Math.exp(-(t - D0) * 6) : 0) + .12 * pulse16, ca: t > D0 && t < D0 + .25 ? 10 * (1 - (t - D0) / .25) : 0 });
+    post(t, { bloom: .55, vignette: lerp(1, .45, gl), flash: .45 * enterK + .12 * pulse16, ca: t > ENTER && t < ENTER + .25 ? 12 * (1 - (t - ENTER) / .25) : 0 });
   }
 
   // ---------- out over the city ----------
@@ -262,14 +273,14 @@
     if (swap > 0) {
       const u = expoOut(seg(t, B22, B22 + .4));
       text(USERS, W / 2, 440 + (1 - u) * 20, { font: 'cn', w: 900, size: 72, col: '#FFFFFF', align: 'center', alpha: u, glow: .5, blur: (1 - u) * 10 });
-      text(USERS2, W / 2, 500, { font: 'cn', w: 500, size: 30, col: '#E9DFCC', align: 'center', alpha: seg(t, bar(22, 1), bar(22, 1.4)) });
+      text(USERS2, W / 2, 500, { font: 'cn', w: 500, size: 30, col: '#E9DFCC', align: 'center', alpha: seg(t, B22 + BEAT, B22 + BEAT * 1.4) });
     }
-    seal('ChatGPT', 1720, 170, 80, t, REV + 1.4);
+    seal('ChatGPT', 1720, 170, 80, t, REV + 1.4, drawOpenAI);
     hud(t, { date: t < B22 ? '2022.11.30' : '2022.12.05', chapter: 'III · 涌现', year: kf(t, [[REV, 2022.91], [B22 + 2, 2022.93]]), alpha: seg(t, REV + .8, REV + 1.4) });
     post(t, { bloom: 1, flash: 1.2 * Math.exp(-lt * 6), ca: lt < .3 ? 14 * (1 - lt / .3) : 0 });
   }
 
-  MBLUR = t => (t > N0 + .05 && t < IN + .25) || (t > OUT - .05 && t < REV + .9) || (t > D0 - .02 && t < D0 + .2) ? 6
-    : [17, 18].some(n => t > bar(n) - .3 && t < bar(n) + .1) ? 6 : [16, 19].some(n => t > bar(n) - .25 && t < bar(n) + .2) ? 3 : 1;
+  // motion blur only where the camera really flies: the whips, the push through the window, the flight back out
+  MBLUR = t => (t > PUSH && t < IN + .2) || (t > OUT - .05 && t < REV + .6) ? 5 : [16, 17, 18].some(n => t > bar(n) - .28 && t < bar(n) + .04) ? 5 : 1;
   scenes([[0, valley], [N0, blackout], [IN, room], [REV, reveal]]);
 })();

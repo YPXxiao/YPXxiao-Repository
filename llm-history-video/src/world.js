@@ -144,14 +144,15 @@ function shock(x, y, t, t0, r1 = 700) {
   EM.save(); EM.strokeStyle = rgba('#FFD890', 1 - k); EM.lineWidth = 8; EM.beginPath(); EM.ellipse(x, y, r, r * .2, 0, 0, TAU); EM.stroke(); EM.restore();
 }
 // a logo seal: a gold ring stamped on a beat. The official logo goes inside, unaltered; until then, the family's name.
-function seal(name, x, y, r, t, t0) {
+function seal(name, x, y, r, t, t0, logo) {
   if (t < t0) return;
   const a = t - t0, k = backOut(clamp(a * 5));
   X.save(); X.translate(x, y); X.scale(k, k); X.rotate(-.06);
   X.fillStyle = 'rgba(14,12,24,.8)'; X.beginPath(); X.arc(0, 0, r, 0, TAU); X.fill();
   X.strokeStyle = P.gold; X.lineWidth = 2.4; X.beginPath(); X.arc(0, 0, r, 0, TAU); X.stroke(); X.lineWidth = 1; X.beginPath(); X.arc(0, 0, r - 9, 0, TAU); X.stroke();
   X.restore();
-  if (k > .7) text(name.toUpperCase(), x, y + r * .12, { font: 'en', w: 700, size: Math.min(r * .32, r * 2.4 / name.length), col: P.gold, align: 'center', glow: .5, track: 1 });
+  if (k > .7 && logo) { logo(X, x, y, r * 1.05, P.gold); logo(EM, x, y, r * 1.05, '#FFC860'); }
+  else if (k > .7) text(name.toUpperCase(), x, y + r * .12, { font: 'en', w: 700, size: Math.min(r * .32, r * 2.4 / name.length), col: P.gold, align: 'center', glow: .5, track: 1 });
   if (a < .35) light(x, y, r * 3, P.gold, 1 - a / .35);
 }
 

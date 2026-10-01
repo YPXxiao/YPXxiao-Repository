@@ -197,15 +197,19 @@ function chroma(dx) {
 }
 
 // ---------- the HUD: one hairline ruler and the date, kept quiet ----------
-const RULER = { y0: 1948, y1: 2026, x: 660, w: 600 };
+const RULER = { y0: 1948, y1: 2027, x: 600, w: 720 };
+// rulerX(year): position along the ruler. Logarithmic in years-before-now, so the recent past gets the room:
+// 1948–2010 share the left fifth, every year since 2017 gets its own wide step.
+const rulerK = y => 1 - Math.log(1 + (RULER.y1 - y)) / Math.log(1 + (RULER.y1 - RULER.y0));
+const rulerX = y => RULER.x + RULER.w * clamp(rulerK(y));
 function hud(t, h) {
   screen(); const a = h.alpha ?? 1, col = 'rgba(233,223,204,.72)', acc = P.amber;
-  const yy = H - 64, px = RULER.x + RULER.w * clamp((h.year - RULER.y0) / (RULER.y1 - RULER.y0));
+  const yy = H - 64, px = rulerX(h.year);
   X.save(); X.globalAlpha = a; X.strokeStyle = col; X.lineWidth = 1;
   X.beginPath(); X.moveTo(RULER.x, yy); X.lineTo(RULER.x + RULER.w, yy); X.stroke();
-  for (let y = 1950; y <= 2026; y += 2) { const x = RULER.x + RULER.w * (y - RULER.y0) / (RULER.y1 - RULER.y0), M = y % 20 === 10 || y === 2026; X.beginPath(); X.moveTo(x, yy); X.lineTo(x, yy - (M ? 8 : 3)); X.stroke(); }
+  for (let y = 1950; y <= 2026; y += y < 2010 ? 5 : 1) { const x = rulerX(y), M = [1950, 1990, 2010, 2017, 2020, 2022, 2024, 2026].includes(y); X.beginPath(); X.moveTo(x, yy); X.lineTo(x, yy - (M ? 8 : 3)); X.stroke(); }
   X.restore();
-  for (const y of [1950, 1970, 1990, 2010, 2026]) text(String(y), RULER.x + RULER.w * (y - RULER.y0) / (RULER.y1 - RULER.y0), yy + 22, { font: 'mono', w: 400, size: 12, col, align: 'center', alpha: a });
+  for (const y of [1950, 1990, 2010, 2017, 2020, 2022, 2024, 2026]) text(String(y), rulerX(y), yy + 22, { font: 'mono', w: 400, size: 12, col, align: 'center', alpha: a });
   X.save(); X.globalAlpha = a; X.strokeStyle = acc; X.lineWidth = 2.5; X.beginPath(); X.moveTo(RULER.x, yy); X.lineTo(px, yy); X.stroke(); X.restore();
   light(px, yy, 28, P.amber, a); light(px, yy, 8, '#FFF4D8', a);
   text(h.date || '', 96, H - 58, { font: 'mono', w: 500, size: 30, col: P.cream, alpha: a, track: 3 });
@@ -227,10 +231,10 @@ function drawOnce(t) {
   let i = 0; while (i + 1 < SCENES.length && t >= SCENES[i + 1][0]) i++;
   if (SCENES.length) SCENES[i][1](t, t - SCENES[i][0]);
 }
-function drawFrame(t, fps = 24) {
+function drawFrame(t, fps = window.FPS || 24) {
   const n = Math.max(1, Math.round(MBLUR(t)));
   if (n === 1) return drawOnce(t);
-  const shutter = .5 / fps;                                    // a 180° shutter
+  const shutter = .25 / fps;                                   // a 90° shutter: crisp, with a little streak on whips
   accX.setTransform(1, 0, 0, 1, 0, 0); accX.globalCompositeOperation = 'source-over';
   for (let k = 0; k < n; k++) {
     drawOnce(t + shutter * ((k + .5) / n - .5));
