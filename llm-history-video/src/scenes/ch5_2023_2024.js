@@ -44,7 +44,7 @@
   };
   ['V · 百模大战', 'VI · 感官', 'Haiku', 'Sonnet', 'Opus', 'Tab', '1', '2', '✓', '→'].forEach(T_);
   const LANTERNS = [['文心一言', '03.16', 'wenxin'], ['Bard', '03.21', 'google'], ['通义千问', '04.11', 'qwen'], ['讯飞星火', '05.06', 'spark'],
-    ['豆包', '08.17', 'doubao'], ['腾讯混元', '09.07', 'hunyuan'], ['Kimi', '10.09', 'kimi']].map(([n, d, lg], i) => ({ n: T_(n), d: T_(d), lg, t: bar(37 + Math.floor(i / 4), i % 4), sx: 330 + i * 215 }));
+    ['豆包', '08.17', 'doubaoGirl'], ['腾讯混元', '09.07', 'hunyuan'], ['Kimi', '10.09', 'kimi']].map(([n, d, lg], i) => ({ n: T_(n), d: T_(d), lg, t: bar(37 + Math.floor(i / 4), i % 4), sx: 330 + i * 215 }));
   const NEW = [['Grok', '11.04', 'grok', bar(42, .97), '#8A8F98'], ['DeepSeek', '11.29', 'deepseek', bar(42, 2.48), '#4D6BFE'], ['Gemini', '12.06', 'gemini', bar(43), '#8E75B2'],
     ['Mistral', '12.11', 'mistral', bar(43, 1.46), '#FA7A2A']].map(([n, d, lg, t, col]) => ({ n: T_(n), d: T_(d), lg, t, col }));
 
@@ -145,15 +145,37 @@
     for (const k of [-.55, 0, .55]) { X.beginPath(); X.ellipse(0, 0, w / 2 * Math.abs(k) + .1, h / 2, 0, 0, TAU); X.stroke(); }
     X.restore();
     EM.save(); EM.globalAlpha = .6; EM.fillStyle = '#FFB050'; EM.beginPath(); EM.ellipse(x, y, w / 2, h / 2, 0, 0, TAU); EM.fill(); EM.restore();
-    if (lg === 'kimi') { X.fillStyle = '#0B0B10'; X.beginPath(); X.roundRect(x - 27 * s, y - 27 * s, 54 * s, 54 * s, 12 * s); X.fill(); }
+    if (lg === 'doubaoGirl') { doubaoGirl(x, y, 56 * s); }
+    else if (lg === 'kimi') { X.fillStyle = '#0B0B10'; X.beginPath(); X.roundRect(x - 27 * s, y - 27 * s, 54 * s, 54 * s, 12 * s); X.fill(); }
     else { X.fillStyle = 'rgba(255,248,230,.85)'; X.beginPath(); X.arc(x, y, 30 * s, 0, TAU); X.fill(); }
-    drawLogo(lg, X, x, y, 44 * s, lg === 'grok' ? '#111111' : null);
+    if (lg !== 'doubaoGirl') drawLogo(lg, X, x, y, 44 * s, lg === 'grok' ? '#111111' : null);
     if (name) {                                                       // the slip
       const ty = y + h / 2 + 18 * s; ink([[x, y + h / 2 + 8 * s], [x, ty]], 1.4, '#3A2618', 'slip' + x % 9, { taper: false });
       X.fillStyle = '#F4E6C8'; X.fillRect(x - 46 * s, ty, 92 * s, 52 * s);
       text(name, x, ty + 22 * s, { font: /[一-鿿]/.test(name) ? 'cn' : 'serif', w: 700, size: 17 * s, col: '#3A1A08', align: 'center' });
       text(date + (mark ? ' ' + mark : ''), x, ty + 42 * s, { font: 'mono', w: 500, size: 14 * s, col: mark ? '#B0281F' : '#6A3A18', align: 'center' });
     }
+  }
+
+  // 豆包's app icon: a cartoon girl (black bob with a fringe, a smiling round face, pink cheeks) on a pale tile
+  function doubaoGirl(x, y, d) {
+    const r = d / 2, hair = '#15131A';
+    X.save(); X.translate(x, y);
+    X.fillStyle = '#F2F6FF'; X.beginPath(); X.roundRect(-r, -r, d, d, r * .45); X.fill();
+    X.beginPath(); X.roundRect(-r, -r, d, d, r * .45); X.clip();
+    X.fillStyle = hair;                                                                 // long hair falling past the chin, behind the face
+    X.beginPath(); X.moveTo(-r * .62, r * 1.1); X.lineTo(-r * .66, -r * .1); X.quadraticCurveTo(-r * .62, -r * .78, 0, -r * .8); X.quadraticCurveTo(r * .62, -r * .78, r * .66, -r * .1); X.lineTo(r * .62, r * 1.1); X.closePath(); X.fill();
+    X.fillStyle = '#FFE8D8'; X.beginPath(); X.ellipse(0, r * .14, r * .44, r * .5, 0, 0, TAU); X.fill();         // the face
+    X.fillStyle = '#FFE8D8'; X.fillRect(-r * .12, r * .55, r * .24, r * .3);                                      // neck
+    X.fillStyle = hair; X.beginPath(); X.moveTo(-r * .5, -r * .02); X.quadraticCurveTo(-r * .48, -r * .58, 0, -r * .6); X.quadraticCurveTo(r * .48, -r * .58, r * .5, -r * .02);   // a straight fringe
+    X.lineTo(r * .42, -r * .12); X.lineTo(-r * .42, -r * .12); X.closePath(); X.fill();
+    for (const sd of [-1, 1]) {                                                          // big dark eyes with a highlight
+      X.fillStyle = hair; X.beginPath(); X.ellipse(sd * r * .19, r * .14, r * .075, r * .1, 0, 0, TAU); X.fill();
+      X.fillStyle = '#FFFFFF'; X.beginPath(); X.arc(sd * r * .19 + r * .025, r * .1, r * .028, 0, TAU); X.fill();
+      X.fillStyle = 'rgba(255,120,140,.5)'; X.beginPath(); X.ellipse(sd * r * .3, r * .32, r * .08, r * .045, 0, 0, TAU); X.fill();
+    }
+    X.strokeStyle = '#C0505A'; X.lineWidth = Math.max(1, r * .05); X.lineCap = 'round'; X.beginPath(); X.arc(0, r * .32, r * .08, Math.PI * .2, Math.PI * .8); X.stroke();   // a small smile
+    X.restore();
   }
 
   // ---------- 2023.02: LLaMA, the seed ----------
