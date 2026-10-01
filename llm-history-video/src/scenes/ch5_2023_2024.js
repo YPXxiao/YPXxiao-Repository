@@ -435,22 +435,22 @@
     const main = X; X = CHALKX; X.setTransform(1, 0, 0, 1, -ox, -oy); X.clearRect(ox, oy, 940, 520);
     shape(rect(bx - 16, by - 16, bw + 32, bh + 32), 'cfr', { sharp: true, fill: '#6B4630', ink: '#120F18', lw: 2 });
     shape(rect(bx, by, bw, bh), 'cslate', { sharp: true, fill: '#1F3529', edge: 1.5, edgeW: 30 });
-    const w = (str, px, py, t0, size = 40, f = 'serif') => { if (t < t0) return; text(typed(str, t, t0, t0 + .25), px, py, { font: /[一-鿿]/.test(str) ? 'cn' : f, w: 700, size, col: chalkC }); };
+    const w = (str, px, py, t0, size = 40, f = 'chalk') => { if (t < t0) return; text(typed(str, t, t0, t0 + .25), px, py, { font: f, w: 700, size, col: chalkC }); };
     w(S.q911, bx + 40, by + 60, bar(50, .19), 30);
     w(S.a911, bx + 60, by + 140, bar(50, .94), 54);
     if (t > bar(50, 1.92)) ink([[bx + 330, by + 120], [bx + 345, by + 138], [bx + 380, by + 92]], 6, chalkC, 'chk', { taper: false });
     w(S.m911, bx + 60, by + 220, bar(50, 2.69), 46);
     w(S.qst, bx + 470, by + 60, bar(51, .19), 30);
     if (t > bar(51, .68)) {                                            // strawberry, counting the r's
-      const f = { font: 'serif', w: 700, size: 52 }, word = [...S.st], sx0 = bx + 480, sy0 = by + 160;
+      const f = { font: 'chalk', w: 700, size: 56 }, word = [...S.st], sx0 = bx + 480, sy0 = by + 160;
       let cx0 = sx0; word.forEach((ch, i) => { const cw = measure(ch, f); if (t > bar(51, .68) + i * .03) text(ch, cx0, sy0, { ...f, col: chalkC });
         const k = i === 2 ? bar(51, 1.39) : i === 7 ? bar(51, 2.18) : null;
-        if (k && t > k) { X.strokeStyle = chalkC; X.lineWidth = 3; X.beginPath(); X.ellipse(cx0 + cw / 2, sy0 - 16, cw * .8, 30, 0, 0, TAU); X.stroke(); text(i === 2 ? '1' : '2', cx0 + cw / 2, sy0 + 48, { font: 'serif', w: 700, size: 30, col: '#FFD890', align: 'center' }); }
+        if (k && t > k) { X.strokeStyle = chalkC; X.lineWidth = 3; X.beginPath(); X.ellipse(cx0 + cw / 2, sy0 - 16, cw * .8, 30, 0, 0, TAU); X.stroke(); text(i === 2 ? '1' : '2', cx0 + cw / 2, sy0 + 48, { font: 'chalk', w: 700, size: 32, col: '#FFD890', align: 'center' }); }
         cx0 += cw; });
       w(S.st2, sx0 + 120, sy0 + 110, bar(51, 2.69), 54);
       if (t > bar(51, 2.69)) ink([[sx0 + 230, sy0 + 90], [sx0 + 245, sy0 + 108], [sx0 + 280, sy0 + 62]], 6, chalkC, 'chk2', { taper: false });
     }
-    w(S.d24, bx + bw - 200, by + bh - 30, bar(51, 3.18), 22, 'mono');
+    w(S.d24, bx + bw - 200, by + bh - 30, bar(51, 3.18), 26);
     X = main; X.drawImage(CHALK, ox, oy);                             // blit whole: glyphs never re-snap through the moving camera
   }
 

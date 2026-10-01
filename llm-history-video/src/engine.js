@@ -41,7 +41,7 @@ const strKey = s => [...String(s)].reduce((h, c) => (h * 31 + c.charCodeAt(0)) %
 // ---------- palette and type ----------
 const P = { ink: '#1B1622', night: '#0E1022', indigo: '#1E2348', dusk: '#4A3F6B', ember: '#FF9A4A', amber: '#FFC46B', gold: '#F2C36B',
             cream: '#F6ECD8', bone: '#E9DFCC', clay: '#D97757', clayDk: '#A84D33', teal: '#3E8E8A', rose: '#D9708A', sap: '#6E9F58', sky: '#8EC3E6' };
-const FONT = { cn: '"Noto Serif SC"', en: '"Cinzel"', mono: '"JetBrains Mono"', serif: '"Source Serif 4"' };
+const FONT = { cn: '"Noto Serif SC"', en: '"Cinzel"', mono: '"JetBrains Mono"', serif: '"Source Serif 4"', chalk: '"Kalam", "ZCOOL KuaiLe"' };
 const TEXTS = [];
 const T_ = s => (TEXTS.push(s), s);
 
@@ -266,7 +266,7 @@ window.addEventListener('load', async () => {
   accC = mk(); accX = accC.getContext('2d'); bloomC = mk(W / 4, H / 4); bloomX = bloomC.getContext('2d');
   paperC = makePaper(); grainC = [1, 2, 3, 4].map(makeGrain); vignC = makeVignette();
   const all = [...new Set(TEXTS.join('') + '0123456789.,·—?？!！、，…%+−× ')].join('');
-  for (const [fam, ws] of [[FONT.cn, [500, 700, 900]], [FONT.en, [700, 900]], [FONT.mono, [400, 500]], [FONT.serif, [600, 700]], ['"Inter"', [400, 600]], ['"Noto Sans SC"', [400]]]) for (const w of ws) await document.fonts.load(`${w} 40px ${fam}`, all);
+  for (const [fam, ws] of [[FONT.cn, [500, 700, 900]], [FONT.en, [700, 900]], [FONT.mono, [400, 500]], [FONT.serif, [600, 700]], ['"Inter"', [400, 600]], ['"Noto Sans SC"', [400]], [FONT.chalk, [400, 700]]]) for (const w of ws) await document.fonts.load(`${w} 40px ${fam}`, all);
   await loadLogos(); await loadPhotos();
   window.ready = true;
   if (!location.search.includes('render')) devUI();
