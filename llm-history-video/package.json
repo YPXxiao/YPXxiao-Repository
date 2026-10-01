@@ -9,6 +9,8 @@
     "video": "node render.mjs --clip --out=out/video.mp4"
   },
   "dependencies": {
+    "@fontsource/cinzel": "^5.3.0",
+    "@fontsource/jetbrains-mono": "^5.3.0",
     "@fontsource/noto-serif-sc": "^5.3.0",
     "@fontsource/source-serif-4": "^5.3.0",
     "p5": "^2.3.3",
