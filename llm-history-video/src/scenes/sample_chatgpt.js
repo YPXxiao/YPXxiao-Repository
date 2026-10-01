@@ -271,5 +271,8 @@
 
   MBLUR = t => (t > N0 + .05 && t < IN + .25) || (t > OUT - .05 && t < REV + .9) || (t > D0 - .02 && t < D0 + .2) ? 6
     : [17, 18].some(n => t > bar(n) - .3 && t < bar(n) + .1) ? 6 : [16, 19].some(n => t > bar(n) - .25 && t < bar(n) + .2) ? 3 : 1;
-  scenes([[0, valley], [N0, blackout], [IN, room], [REV, reveal]]);
+  // chapter 1 (ch1_dawn.js) runs until just before bar 16; this file takes over from there
+  const ch1MB = window.CH1_MBLUR, ownMB = MBLUR;
+  MBLUR = t => ch1MB && t < bar(16) - .3 ? ch1MB(t) : ownMB(t);
+  scenes([[bar(16) - .3, valley], [N0, blackout], [IN, room], [REV, reveal]]);
 })();

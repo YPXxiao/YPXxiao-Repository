@@ -349,3 +349,18 @@ function skyline(groundY, t, winLit, o = {}) {
   }
   X.fillStyle = '#04040A'; X.fillRect(-2000, groundY - 2, 6000, 800);
 }
+
+// ---------- painted boards ----------
+// board(x, y, w, h, lines, o): a sign in the world (wood, paper, slate or brass), with lines of text
+//   lines: [[str, size, col, font, dy, w], ...]; o: { kind: 'wood'|'paper'|'slate'|'brass', posts (bool), groundY, k (0..1 pop-in), t0 }
+function board(x, y, w, h, lines, o = {}) {
+  const k = o.k ?? 1; if (k <= .01) return;
+  const kind = o.kind || 'wood', key = 'board' + Math.round(x);
+  const fill = { wood: '#B98A5C', paper: '#EADFC8', slate: '#22302A', brass: '#C9A45C' }[kind], ink = '#120F18';
+  if (o.posts) { ink && (() => { const gy = o.groundY ?? y + h + 200; [[x + w * .18], [x + w * .82]].forEach(([px], i) => { const pts = [[px, y + h], [px, gy]]; X.save(); X.fillStyle = '#3A2618'; X.fillRect(px - 5, y + h - 4, 10, gy - y - h + 4); X.restore(); }); })(); }
+  X.save(); X.translate(x + w / 2, y + h); X.scale(1, backOut(k)); X.translate(-(x + w / 2), -(y + h));
+  shape(rrect(x, y, w, h, kind === 'paper' ? 4 : 10), key, { fill, ink, lw: 2, sharp: true, edge: 1.2, edgeW: 14 });
+  if (kind === 'wood') for (let i = 1; i < 4; i++) { X.strokeStyle = 'rgba(70,40,20,.25)'; X.lineWidth = 1.2; X.beginPath(); X.moveTo(x + 10, y + h * i / 4 + Math.sin(i) * 3); X.lineTo(x + w - 10, y + h * i / 4 - Math.sin(i) * 3); X.stroke(); }
+  X.restore();
+  if (k > .8) lines.forEach(([s, size, col, font, dy, wgt]) => text(s, x + w / 2, y + dy, { font: font || 'cn', w: wgt || 900, size, col: col || ink, align: 'center', track: font === 'en' || font === 'mono' ? 2 : 1 }));
+}
