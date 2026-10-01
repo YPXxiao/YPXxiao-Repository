@@ -105,7 +105,8 @@ function clawd(x, y, u, o = {}) {
   const ax = x + 4.9 * u, ay = top + 3.5 * u, ang = -1.25 * arm, tip = [ax + Math.cos(ang) * 2.2 * u, ay + Math.sin(ang) * 2.2 * u];
   ink([[ax, ay], tip], u * .95, P.clay, key + 'aR', { taper: false, wob: .3 });
   shape(rect(x - 5 * u, top, 10 * u, 6 * u), key + 'body', { fill: P.clay, ink: '#120F18', lw: 1.8, wob: .5, sharp: true });
-  if (!o.back) for (const s of [-1, 1]) shape(rect(x + s * 2.5 * u - .5 * u + (o.look || 0) * .4 * u, top + 1.1 * u, u, 2 * u), key + 'eye' + s, { fill: '#120F18', edge: 0, wob: .2, sharp: true });
+  if (!o.back) for (const s of [-1, 1]) { const wk = s > 0 ? clamp(o.wink || 0) : 0, eh = 2 * u * (1 - .85 * wk);   // o.wink closes the right eye
+    shape(rect(x + s * 2.5 * u - .5 * u + (o.look || 0) * .4 * u, top + 1.1 * u + (2 * u - eh) * .6, u, eh), key + 'eye' + s, { fill: '#120F18', edge: 0, wob: .2, sharp: true }); }
   if (o.prop) { X.save(); X.translate(...tip); o.prop(u); X.restore(); }
   if (o.rim) ink([[x + 5 * u, top + .3 * u], [x + 5 * u, top + 5.8 * u]], u * .3, o.rim, key + 'rim', { emit: o.rim, taper: false });
 }

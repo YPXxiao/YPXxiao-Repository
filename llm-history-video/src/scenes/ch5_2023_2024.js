@@ -52,8 +52,8 @@
   const WH = [34, 35, 36, 37, 40, 42, 44, 45, 46, 47, 48, 49, 50];
   const surge = t => { let s = 0; for (let n = 33; n <= 50; n++) s += 140 * easeOut(seg(t, bar(n) - .25, bar(n) + .35)); return s; };
   const whip = t => WH.reduce((s, n) => s + 520 * easeIO(seg(t, bar(n) - .3, bar(n) + .05)), 0);
-  const slowK = t => 1 - .6 * easeIO(seg(t, bar(50) + .1, bar(50, 1))) * (1 - easeIO(seg(t, bar(51, 3), B52)));   // the chalkboard is read slowly
-  const DT = 1 / 240, DRIFT = (() => { const a = []; let x = 0; for (let tt = B32; tt <= B52 + 2; tt += DT) { a.push(x); x += 300 * slowK(tt) * DT; } return a; })();
+  const slowK = t => (1 - .6 * easeIO(seg(t, bar(50) + .1, bar(50, 1)))) * (1 - easeIO(seg(t, bar(51, 3), B52 + .4)));   // read slowly, then held: o1 starts from this board
+  const DT = 1 / 240, DRIFT = (() => { const a = []; let x = 0; for (let tt = B32; tt <= B52 + 12; tt += DT) { a.push(x); x += 300 * slowK(tt) * DT; } return a; })();
   const drift = t => { const f = (t - B32) / DT, i = clamp(Math.floor(f), 0, DRIFT.length - 2); return lerp(DRIFT[i], DRIFT[i + 1], f - i); };
   const camX = t => drift(t) + surge(t) + whip(t);
   const camR = t => WH.reduce((r, n) => r + .03 * Math.sin(Math.PI * seg(t, bar(n) - .3, bar(n) + .05)) * (n % 2 ? 1 : -1), 0);
@@ -62,12 +62,12 @@
   const X32 = STX(32, 1.6), X34 = STX(34), X35 = STX(35), X36 = STX(36), X40 = STX(40, 2.7), X44 = STX(44), X45 = STX(45), X46 = STX(46), X47 = STX(47), X48 = STX(48), X49 = STX(49), X50 = STX(50, 2.2);
 
   // ================= the frame =================
-  function road(t) {
+  function road(t, fx = {}) {
     const cx = camX(t), y24 = t > bar(44) - .3, flash = t < B32 + .6 ? 1.2 * Math.exp(-(t - B32) * 6) : 0;
     // At the chalkboard the camera snaps to whole pixels and reads at exactly 120 px/s = 2 px a frame: a bitmap moved by a
     // fraction of a pixel is resampled differently every frame, and thin strokes (the 1s of 9.11) flicker between crisp and smeared.
-    const snap = t > bar(50) + .35 && t < B52 + .5;
-    MAIN = snap ? { cx: Math.round(cx), cy: 540, z: 1, r: 0 } : { cx, cy: 540 + crane(t), z: 1 + .035 * kick(t, 8) * (1 - seg(t, bar(50) - .1, bar(50) + .3)), r: camR(t) };
+    const snap = t > bar(50) + .35;
+    MAIN = fx.cam ? fx.cam : snap ? { cx: Math.round(cx), cy: 540, z: 1, r: 0 } : { cx, cy: 540 + crane(t), z: 1 + .035 * kick(t, 8) * (1 - seg(t, bar(50) - .1, bar(50) + .3)), r: camR(t) };
     screen(); sky(1, t);
     if (t > bar(36, 3) && t < bar(42)) lanternsSky(t);
     layer(.1, c => { hills(c - 1400, c + 1400, 720, 160, '#141630', 1); mist(720, 110, y24 ? '#3A2058' : '#2A2550', .25); }, { blur: 5 });
@@ -112,8 +112,13 @@
       }
     }, { blur: 9 });
     titles(t);
-    hud(t, { date: dateAt(t), chapter: t < bar(44) - .2 ? 'V · 百模大战' : 'VI · 感官', year: yearAt(t) });
-    post(t, { bloom: 1.1, flash });
+    if (fx.dim) {                                                     // the lights go out, except a pool on the board
+      screen(); const [hx, hy, hr] = fx.hole || [W / 2, H / 2, 0], g = X.createRadialGradient(hx, hy, hr * .55, hx, hy, hr * 1.25 + 1);
+      g.addColorStop(0, rgba('#04040C', .25 * fx.dim)); g.addColorStop(1, rgba('#04040C', .9 * fx.dim)); X.fillStyle = g; X.fillRect(0, 0, W, H);
+    }
+    if (fx.over) fx.over(t);
+    if (fx.hud !== false) hud(t, { date: dateAt(t), chapter: t < bar(44) - .2 ? 'V · 百模大战' : 'VI · 感官', year: yearAt(t) });
+    if (fx.post !== false) post(t, { bloom: 1.1, flash });
   }
   const DATES = [[B32, '2023.02', 2023.15], [bar(34) - .2, '2023.03', 2023.2], [bar(37) - .2, '2023.03', 2023.21], [bar(37, 2), '2023.04', 2023.28], [bar(37, 3), '2023.05', 2023.35], [bar(38) - .1, '2023.08', 2023.62],
     [bar(38, 1), '2023.09', 2023.68], [bar(38, 2), '2023.10', 2023.77], [bar(40) - .2, '2023.11', 2023.88], [bar(43) - .1, '2023.12', 2023.93], [bar(44) - .2, '2024.02', 2024.12], [bar(46) - .2, '2024.03', 2024.2],
@@ -473,13 +478,16 @@
     const mono = (name, k) => (c, cx0, cy0, s, col) => drawLogo(name, c, cx0, cy0, s * k, col || '#FFFFFF');
     [['Meta', bar(32, 2.07), bar(34) - .3, logo('meta'), 1740], ['GPT-4', bar(34, .94), bar(36) - .3, drawOpenAI, 1740], ['Claude', bar(36, .99), bar(37) - .3, logo('claude'), 1600],
       ['ChatGLM', bar(36, 1.44), bar(37) - .3, logo('chatglm'), 1740], ['Gemini', bar(44, .94), bar(45) + .35, logo('gemini'), 1740], ['Sora', bar(45, .68), bar(46) + .35, logo('sora'), 1740],
-      ['Cursor', bar(48, 1.48), bar(49) + .35, mono('cursor', .82), 1740], ['Kling', bar(49, .67), bar(50) + .4, logo('kling'), 1600], ['Apple', bar(49, 1.18), bar(50) + .4, mono('apple', .7), 1740]]
-      .forEach(([n, t0, t1, lg, sx]) => { if (t < t1) seal(n, sx, sx === 1600 ? 170 : 160, 62, t, t0, lg); });
-    if (t > bar(49, .67) && t < bar(50) + .4) text(S.new24, 1670, 250, { font: 'cn', w: 700, size: 20, col: '#E9DFCC', align: 'center', alpha: seg(t, bar(49, .67), bar(49, 1)) });
+      ['Cursor', bar(48, 1.48), bar(49) + .35, mono('cursor', .82), 1740], ['Kling', bar(49, .67), bar(50) + .4, logo('kling'), 1460], ['Apple', bar(49, 1.18), bar(50) + .4, mono('apple', .7), 1600],
+      ['Hailuo', bar(49, 1.93), bar(50) + .4, logo('hailuo'), 1740]]                     // 海螺: MiniMax's Video-01, 2024.08.31
+      .forEach(([n, t0, t1, lg, sx]) => { if (t < t1) seal(n, sx, { 1600: 170, 1460: 166 }[sx] || 160, 62, t, t0, lg); });
+    if (t > bar(49, .67) && t < bar(50) + .4) text(S.new24, 1600, 250, { font: 'cn', w: 700, size: 20, col: '#E9DFCC', align: 'center', alpha: seg(t, bar(49, .67), bar(49, 1)) });
   }
 
   // ---------- frames ----------
   const prevMB = MBLUR;
   MBLUR = t => t < B32 ? prevMB(t) : WH.some(n => t > bar(n) - .3 && t < bar(n) + .1) ? 6 : (t > bar(39, 3.2) && t < bar(40) + .1) ? 4 : [33, 38, 39, 41, 43].some(n => t > bar(n) - .25 && t < bar(n) + .2) ? 3 : 1;
   scenes([[B32, road]]);
+  // for the o1 opening (bar 52): the road, the camera, and where the chalk strawberry is
+  window.ROAD5 = { road, camX, berry: () => [X50 - 420 + 792, GROUND - 560 + 162], board: () => [X50 - 420, GROUND - 560] };
 })();
