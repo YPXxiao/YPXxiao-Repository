@@ -29,9 +29,7 @@
   // ---------- the camera: a steady drift with a surge into every downbeat ----------
   const surge = t => { let s = 0; for (let n = 15; n <= 19; n++) s += 140 * easeOut(seg(t, bar(n) - .25, bar(n) + .35)); return s; };
   const whip = t => [17, 18].reduce((s, n) => s + 520 * easeIO(seg(t, bar(n) - .3, bar(n) + .05)), 0);   // whip pans into bars 17, 18
-  // a touch slower than before, and the drift steps forward on every beat: a quick push as the beat lands, then a glide
-  const beatStep = t => { const b = bpOf(t), n = Math.floor(b); return 46 * (n + expoOut(frac(b) * 2.2)); };
-  const camX = t => 900 + 190 * (t - 40) + beatStep(t) - beatStep(40) + surge(t) + whip(t);
+  const camX = t => 900 + 300 * (t - 40) + surge(t) + whip(t);
   const camR = t => [17, 18].reduce((r, n) => r + .035 * Math.sin(Math.PI * seg(t, bar(n) - .3, bar(n) + .05)) * (n % 2 ? 1 : -1), 0);
   const STX = n => camX(bar(n) + 1.25) - 120;                  // each theatre sits a little left of centre mid-bar
   const ST = [16, 17, 18].map(n => ({ n, t0: bar(n), x: STX(n) }));
