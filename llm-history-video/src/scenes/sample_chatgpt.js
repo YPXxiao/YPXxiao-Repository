@@ -29,7 +29,9 @@
   // ---------- the camera: a steady drift with a surge into every downbeat ----------
   const surge = t => { let s = 0; for (let n = 15; n <= 19; n++) s += 140 * easeOut(seg(t, bar(n) - .25, bar(n) + .35)); return s; };
   const whip = t => [17, 18].reduce((s, n) => s + 520 * easeIO(seg(t, bar(n) - .3, bar(n) + .05)), 0);   // whip pans into bars 17, 18
-  const camX = t => 900 + 300 * (t - 40) + surge(t) + whip(t);
+  // words stay readable, the world keeps moving: the camera's own drift is slow (the surges and whips keep the beat),
+  // and the speed is carried by things that aren't words: streaks, embers, pulses racing down the road, the lamp posts
+  const camX = t => 900 + 90 * (t - 40) + surge(t) + whip(t);
   const camR = t => [17, 18].reduce((r, n) => r + .035 * Math.sin(Math.PI * seg(t, bar(n) - .3, bar(n) + .05)) * (n % 2 ? 1 : -1), 0);
   const STX = n => camX(bar(n) + 1.25) - 120;                  // each theatre sits a little left of centre mid-bar
   const ST = [16, 17, 18].map(n => ({ n, t0: bar(n), x: STX(n) }));
@@ -58,6 +60,8 @@
       ink([[c - 1100, GROUND + 18], [c + 1100, GROUND + 18]], 2, '#120F18', 'road', { taper: false });
       ink([[c - 1100, GROUND + 54], [c + 1100, GROUND + 54]], 3, '#F2B655', 'thread', { taper: false, emit: '#F2B655' });  // the time-thread
       for (let i = 0; i < 9; i++) light(c - 1100 + frac(i / 9 + t * .06) * 2200, GROUND + 54, 50, P.amber, .5);
+      { const kt = lastHit(ONSETS.kick, t), a = t - kt; if (a < .6) {               // a pulse of light racing down the thread on each kick
+        const px = c - 900 + 3600 * easeOut(a / .6); ink([[px - 260, GROUND + 54], [px, GROUND + 54]], 7, rgba('#FFE6A0', 1 - a / .6), 'pulse', { taper: true, emit: '#FFD890' }); light(px, GROUND + 54, 140, '#FFD890', 1 - a / .6); } }
       for (const [y, x] of [['2021', ST[0].x - 520], ['2022', ST[1].x - 440]]) {
         shape(rrect(x - 52, GROUND + 6, 104, 48, 16), 'stone' + y, { sharp: true, fill: dk('#A79E92', t, .6), ink: '#120F18', lw: 1.4 });
         text(y, x, GROUND + 41, { font: 'mono', w: 500, size: 26, col: '#120F18', align: 'center' });
@@ -73,6 +77,20 @@
         if (k > .45) { light(x + 84, 282, 360, P.amber, .7 * seg(k, .45, .6)); beam(x + 84, 290, Math.PI / 2, .5, 900, P.amber, .5 * seg(k, .45, .6)); }
       }
     }, { blur: 9 });
+    screen();
+    for (let i = 0; i < 46; i++) {                               // embers on the wind, always on the move
+      const sp = 260 + 520 * hash(i + 3), x = W + 60 - frac(hash(i) + t * sp / (W + 120)) * (W + 120), y = 200 + 680 * hash(i + 7) + Math.sin(t * 2 + i) * 18;
+      const r = 1.2 + 2.2 * hash(i + 9); X.fillStyle = rgba('#FFD9A0', .55 + .4 * hash(i + 1)); X.fillRect(x, y, r * (3 + sp / 160), r);
+      if (r > 2.4) light(x, y, 18, '#FFC46B', .5);
+    }
+    for (const n of [16, 17, 18, 19]) {                          // speed streaks across the frame on each whip / surge
+      const q = seg(t, bar(n) - .3, bar(n) + .12), k = Math.sin(Math.PI * q) * (n === 17 || n === 18 ? 1 : .5); if (k <= .02) continue;
+      for (let i = 0; i < 38; i++) {
+        const y = 60 + (H - 120) * hash(i * 3.3 + n), len = 300 + 900 * hash(i + 5), x = lerp(W + 200, -len - 200, frac(q * (1.4 + hash(i)) + hash(i + 9)));
+        const g = X.createLinearGradient(x, 0, x + len, 0); g.addColorStop(0, rgba('#FFF1D0', 0)); g.addColorStop(.7, rgba('#FFF1D0', .55 * k)); g.addColorStop(1, rgba('#FFF1D0', 0));
+        X.fillStyle = g; X.fillRect(x, y, len, 1.5 + 2.5 * hash(i + 2));
+      }
+    }
     hud(t, { date: t < bar(17) - .2 ? '2021.06' : t < bar(18) - .2 ? '2022.01' : '2022.03', chapter: 'II · 规模', year: kf(t, [[bar(16), 2021.45], [bar(17), 2022.05], [bar(18), 2022.2], [bar(19), 2022.6]], easeIO),
       metricLabel: 'PARAMS', metric: t < bar(18, 2) ? '175B' : '1.3B' });
     post(t, { bloom: 1, ca: 0 });
