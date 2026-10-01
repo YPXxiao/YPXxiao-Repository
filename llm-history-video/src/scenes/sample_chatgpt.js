@@ -89,7 +89,7 @@
   }
   const sunX = t => 1450 - (camX0(t) - 900) * .04;
   // what chapter 1 needs to dissolve into this valley without a cut
-  window.VALLEY = { night, dk, ahead, sunX, sunY: t => lerp(420, 860, seg(night(t), .15, .72)),
+  window.VALLEY = { camX, night, dk, ahead, sunX, sunY: t => lerp(420, 860, seg(night(t), .15, .72)),
     sky: t => { sky(night(t), t, {}); orderStars(t, tryAlign(t), night(t)); } };
 
   // Copilot: three programmers under a neon sign, code drifting up from the screens like fireflies. A grey ghost line

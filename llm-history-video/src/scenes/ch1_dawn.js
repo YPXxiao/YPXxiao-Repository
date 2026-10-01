@@ -452,8 +452,13 @@
   const TIERS = [[0, 330, 330, 300], [330, 560, 230, 205], [560, 720, 150, 130]];   // [from, to] above the foot, half-widths
   // after its moment the tower moves at the town's pace (parallax .38, not .22) and leaves the frame like the buildings do;
   // the valley (sample_chatgpt.js) keeps drawing it until it is gone. nightK darkens only the tower's own pixels.
-  const GT1 = bar(15, 1.5), GC1 = camX(GT1);
-  const giantDx = t => .16 * Math.max(0, MAIN.cx - GC1) * easeIn(seg(t, GT1, GT1 + 2.5));
+  // the extra pace is accumulated step by step (∫ .16·ramp·dcam), so the tower speeds up smoothly instead of being shoved
+  const GT1 = bar(15, 1.5), GDT = 1 / 240; let GDX = null;
+  const camAt = t => t < END || !V() ? camX(t) : V().camX(t);
+  const giantDx = t => {
+    if (!GDX) { GDX = [0]; let p = camAt(GT1); for (let u = GT1 + GDT; u <= bar(20); u += GDT) { const c = camAt(u); GDX.push(GDX[GDX.length - 1] + .16 * easeIO(seg(u, GT1, GT1 + 2.5)) * (c - p)); p = c; } }
+    if (t <= GT1) return 0; const f = (t - GT1) / GDT, i = Math.min(GDX.length - 2, Math.floor(f)); return lerp(GDX[i], GDX[i + 1], f - i);
+  };
   function giantLayer(t, nightK) {
     const dx = giantDx(t); if (W / 2 + GX - (MAIN.cx * .22 + dx) < -700) return;
     layer(.22, c => { giant(t, c); if (nightK > 0) { X.save(); X.setTransform(1, 0, 0, 1, 0, 0); X.globalCompositeOperation = 'source-atop'; X.fillStyle = rgba('#0C0E22', nightK); X.fillRect(0, 0, W, H); X.restore(); } }, { blur: 2.2, dx });
