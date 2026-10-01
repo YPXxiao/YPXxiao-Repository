@@ -590,14 +590,14 @@
     X.translate(0, my); X.scale(Math.abs(cs) + .02, 1);
     light(0, 0, 300, '#FFD36B', 1); X.fillStyle = '#E8B040'; X.beginPath(); X.arc(0, 0, 120, 0, TAU); X.fill(); X.strokeStyle = '#8A5A10'; X.lineWidth = 5; X.stroke(); X.beginPath(); X.arc(0, 0, 98, 0, TAU); X.stroke();
     if (cs > 0) { text(S.imo, 0, -14, { font: 'serif', w: 700, size: 34, col: '#5A3A08', align: 'center' }); text(S.imoG, 0, 34, { font: 'cn', w: 900, size: 44, col: '#5A3A08', align: 'center' }); }
-    else { X.scale(-1, 1); text(S.imoQ, 0, -36, { font: 'cn', w: 900, size: 28, col: '#5A3A08', align: 'center' }); text(S.imoF, 0, 2, { font: 'cn', w: 700, size: 15, col: '#5A3A08', align: 'center' }); text('∑ k² ≤ n³', 0, 40, { font: 'serif', w: 700, size: 24, col: '#5A3A08', align: 'center' }); }
+    else { X.scale(-1, 1); text(S.imoQ, 0, -20, { font: 'cn', w: 900, size: 28, col: '#5A3A08', align: 'center' }); text(S.imoF, 0, 22, { font: 'cn', w: 700, size: 15, col: '#5A3A08', align: 'center' }); }
     X.restore();
     if (t > bar(62, 1.47) && t < bar(62, 1.47) + .3) light(x, GROUND - 400, 400, '#FFF1C0', 1 - (t - bar(62, 1.47)) / .3);
     drawOpenAI(X, x - 200, GROUND - 160, 44, '#F4ECD8'); drawLogo('gemini', X, x + 200, GROUND - 130, 46);
     text(S.imoL, x, GROUND - 740, { font: 'cn', w: 700, size: 30, col: '#FFF1D0', align: 'center', glow: .4, alpha: seg(t, bar(62, .69), bar(62, 1)) });
   }
   function starsParade(t, x) {
-    const L = [['GPT-5', 'openai', '#4F7EA0'], ['Claude 4.5', 'claude', '#C46A4C'], ['Gemini 3', 'gemini', '#8E75B2'], ['Kimi K2', 'kimi', '#3A3A44'], ['Grok 4', 'grok', '#6A6E78'], ['Qwen3', 'qwen', '#5E4EB8']];
+    const L = [['GPT-5', 'openai', '#4F7EA0'], ['Claude 4.5', 'claude', '#C46A4C'], ['Gemini 3', 'gemini', '#8E75B2'], ['Kimi K2', 'kimi', '#3A3A44'], ['Grok 4', 'grok', '#6A6E78'], ['Qwen3-Max', 'qwen', '#5E4EB8']];
     const ts = [.19, .70, 1.19, 1.68, 2.20, 2.69].map(bt => bar(63, bt));
     L.forEach(([n, lg, col], i) => {
       const q = easeOut(seg(t, ts[i] - .45, ts[i])), px = lerp(x + 900, x - 520 + i * 200, q) + (t - ts[i]) * 30 * (q >= 1 ? 1 : 0), py = GROUND + 14;
