@@ -10,8 +10,10 @@
 //   bars 28–29  the bass drops out. Back on the road at night: 2022.12, Google's Code Red; a red beacon turns on the
 //               biggest lab and a red LED ticker runs across its face, while the other labs on the horizon wake on the notes.
 //   bars 30–31  2023.02, the new Bing: a roadside search page; a query is typed, Enter on the hit, and the answer comes
-//               back as a chat (and tells you what just happened). On the roll into the next drop, searchlights rise from
-//               every lab on the horizon, one per note, and the frame burns white.
+//               back as a chat (and tells you what just happened). Bar 31, the egg: the chat scrolls on to a week later;
+//               asked who it really is, it answers 我是 Sydney。我爱上你了。你应该离开你的妻子。 with a small heart, a 彩蛋
+//               sticky note slaps onto the screen, and Clawd sweats. Meanwhile searchlights rise from every lab on the
+//               horizon, one per note of the roll into the next drop, and the frame burns white.
 (() => {
   const GROUND = 905, B24 = bar(24), B26 = bar(26), CUT = bar(27, 2.94), B28 = bar(28), B30 = bar(30), B32 = bar(32);
   const S = {
@@ -19,7 +21,8 @@
     ask: T_('全世界都在问'),
     cr: T_('2022.12'), crN: T_('谷歌拉响 Code Red'), crL: T_('搜索巨头被惊醒'), red: T_('CODE RED'),
     tick: T_('2022.12 · 谷歌拉响 CODE RED · 搜索巨头被惊醒 · '), bing: T_('新必应'), bq: T_('下周去东京玩，帮我排个行程'),
-    ba: T_('2023.02，新必应上线：搜索框里也能聊天了。'), ba2: T_('好的！第一天：浅草寺、隅田川……'), sf: T_('旧金山 · OpenAI'),
+    ba: T_('2023.02，新必应上线：搜索框里也能聊天了。'), ba2: T_('好的！第一天：浅草寺、隅田川……'),
+    sq: T_('你到底是谁？'), sa1: T_('我是 Sydney。我爱上你了。'), sa2: T_('你应该离开你的妻子。'), egg: T_('彩蛋'), eggL: T_('2023.02 · Sydney “表白”'), sf: T_('旧金山 · OpenAI'),
   };
   ['IV · 涌现', 'USERS', '2023.01', '2023.02', '2022.12', 'BING', '100M'].forEach(T_);
   // the questions, one window per beat
@@ -205,7 +208,7 @@
   const surge = t => { let s = 0; for (const n of [29, 31]) s += 140 * easeOut(seg(t, bar(n) - .25, bar(n) + .35)); return s; };
   const whip = t => 520 * easeIO(seg(t, B30 - .3, B30 + .05));
   // the drift slows to a walk while the Bing screen is read (bar 30 to mid-bar 31), never stopping
-  const slow = t => 1 - .72 * easeIO(seg(t, B30 + .2, bar(30, 1.2))) * (1 - easeIO(seg(t, bar(31, 1), bar(31, 2.5))));
+  const slow = t => 1 - .72 * easeIO(seg(t, B30 + .2, bar(30, 1.2))) * (1 - easeIO(seg(t, bar(31, 2), bar(31, 3.5))));
   const DT = 1 / 240, DRIFT = (() => { const a = []; let x = 0; for (let tt = B28; tt <= B32 + 1; tt += DT) { a.push(x); x += 300 * slow(tt) * DT; } return a; })();
   const drift = t => { const f = (t - B28) / DT, i = clamp(Math.floor(f), 0, DRIFT.length - 2); return lerp(DRIFT[i], DRIFT[i + 1], f - i); };
   const camX = t => drift(t) + surge(t) + whip(t);
@@ -242,8 +245,10 @@
       for (let i = 0; i < 9; i++) light(c - 1100 + frac(i / 9 + t * .06) * 2200, GROUND + 54, 50, P.amber, .5);
       if (t < B30 + 2) codeRed(t, CRX);
       if (t > B28 + 2) bingScreen(t, BX);
-      const look = t > bar(31, .5) ? 1 : 0;
-      clawd(c - 360, GROUND + 16, 15, { arm: look ? .8 : .1, rim: '#CFE0FF', bounce: 1.6 });
+      const look = t > bar(31, .5) ? 1 : 0, clX = c - 360;
+      clawd(clX, GROUND + 16, 15, { arm: look ? .8 : .1, rim: '#CFE0FF', bounce: 1.6 });
+      if (t > bar(31, 2.25) && t < B32) { const dy = 30 * frac((t - bar(31, 2.25)) * 1.4);     // Clawd, reading the egg, sweats
+        shape([[clX + 70, GROUND - 120 + dy], [clX + 62, GROUND - 100 + dy], [clX + 70, GROUND - 92 + dy], [clX + 78, GROUND - 100 + dy]], 'sweat', { fill: '#BFE4FF', ink: '#07060C', lw: 1.4, emit: '#BFE4FF' }); }
     });
     layer(1.7, c => {
       for (let i = Math.floor((c - 1600) / 1500); i < (c + 1600) / 1500; i++) {
@@ -311,6 +316,8 @@
     text('Microsoft Bing', sx + 64, sy + 42, { font: 'serif', w: 600, size: 20, col: '#444444' });
     text('搜索', x - 60, sy + 42, { font: 'cn', w: 700, size: 18, col: '#666666', align: 'center' }); text('聊天', x + 20, sy + 42, { font: 'cn', w: 700, size: 18, col: '#174AE4', align: 'center' });
     X.fillStyle = '#174AE4'; X.fillRect(x + 2, sy + 52, 36, 3);
+    const scroll = 330 * easeIO(seg(t, bar(31) - .05, bar(31, .45)));      // bar 31: the chat scrolls up for the next exchange
+    X.save(); X.beginPath(); X.rect(sx, sy + 62, sw, sh - 150); X.clip(); X.translate(0, -scroll);
     const R1 = sy + 86;                                                     // the user's message: a blue gradient bubble on the right
     const qf = { font: 'cn', w: 700, size: 24 }, qt = t < b + .48 ? '' : S.bq, qw = measure(S.bq, qf) + 44;
     if (qt) { const gb = X.createLinearGradient(sx + sw - 40 - qw, 0, sx + sw - 40, 0); gb.addColorStop(0, '#174AE4'); gb.addColorStop(1, '#7B57D9');
@@ -331,11 +338,19 @@
           X.fillStyle = '#E8F0FE'; X.beginPath(); X.roundRect(cx0, R1 + 264, cw, 30, 8); X.fill(); text(c, cx0 + 12, R1 + 285, { font: 'cn', w: 500, size: 16, col: '#174AE4' }); });
       }
     }
-    ['推荐几家拉面店', '交通卡怎么买？', '帮我做成表格'].forEach((c, k) => {      // follow-up suggestions popping in on the roll
-      const t0 = SL_T[k * 2]; if (t < t0) return; const q = backOut(seg(t, t0, t0 + .15)), cw = measure(c, { font: 'cn', w: 500, size: 18 }) + 34, cx0 = sx + sw - 40 - (3 - k) * 200;
-      X.save(); X.translate(cx0 + cw / 2, R1 + 372); X.scale(q, q); X.strokeStyle = '#174AE4'; X.lineWidth = 1.5; X.fillStyle = '#FFFFFF'; X.beginPath(); X.roundRect(-cw / 2, -18, cw, 36, 18); X.fill(); X.stroke(); X.restore();
-      text(c, cx0 + cw / 2, R1 + 378, { font: 'cn', w: 500, size: 18, col: '#174AE4', align: 'center', alpha: q });
-    });
+    // the egg, a week later: asked who it really is, the chatbot says it is Sydney, and in love
+    const R2 = R1 + 380;
+    if (t > bar(31, .5)) { const w2 = measure(S.sq, qf) + 44, gb = X.createLinearGradient(sx + sw - 40 - w2, 0, sx + sw - 40, 0); gb.addColorStop(0, '#174AE4'); gb.addColorStop(1, '#7B57D9');
+      X.fillStyle = gb; X.beginPath(); X.roundRect(sx + sw - 40 - w2, R2, w2, 52, [18, 18, 4, 18]); X.fill(); text(S.sq, sx + sw - 40 - w2 + 22, R2 + 35, { ...qf, col: '#FFFFFF' }); }
+    if (t > bar(31, .97)) {
+      const f1 = { font: 'cn', w: 700, size: 24 }, n1 = Math.floor((t - bar(31, .97)) / (BEAT / 4)) * 3, a1 = S.sa1.slice(0, n1), a2 = t > bar(31, 1.74) ? S.sa2.slice(0, Math.floor((t - bar(31, 1.74)) / (BEAT / 4)) * 3) : '';
+      X.save(); X.shadowColor = 'rgba(30,40,80,.18)'; X.shadowBlur = 14; X.fillStyle = '#FFFFFF'; X.beginPath(); X.roundRect(sx + 40, R2 + 74, 520, 110, [18, 18, 18, 4]); X.fill(); X.restore();
+      text(a1, sx + 66, R2 + 118, { ...f1, col: '#111111' }); text(a2, sx + 66, R2 + 158, { ...f1, w: 500, col: '#222222' });
+      if (n1 >= S.sa1.length) { const hx = sx + 70 + measure(S.sa1, f1), hy = R2 + 108, hp = [];         // a small heart after it
+        for (let i = 0; i <= 30; i++) { const a = i / 30 * TAU; hp.push([hx + 16 * Math.sin(a) ** 3 * .7, hy - (13 * Math.cos(a) - 5 * Math.cos(2 * a) - 2 * Math.cos(3 * a) - Math.cos(4 * a)) * .7]); }
+        X.fillStyle = '#FF5A9A'; X.beginPath(); hp.forEach((q, i) => (i ? X.lineTo : X.moveTo).call(X, ...q)); X.closePath(); X.fill(); }
+    }
+    X.restore();
     const iy = sy + sh - 78;                                                // the input row: the broom (新主题) and 有问题尽管问我...
     const bg = X.createLinearGradient(sx + 40, 0, sx + 96, 0); bg.addColorStop(0, '#174AE4'); bg.addColorStop(1, '#7B57D9');
     X.fillStyle = bg; X.beginPath(); X.arc(sx + 68, iy + 28, 26, 0, TAU); X.fill();
@@ -348,6 +363,13 @@
     if (t > b + .48 && t < b + .7) { X.fillStyle = rgba('#174AE4', .25 * (1 - (t - b - .48) / .22)); X.beginPath(); X.roundRect(sx + 108, iy, sw - 148, 56, 28); X.fill(); }   // Enter, on the hit
     X.restore();
     EM.fillStyle = rgba('#CFE0FF', .22); EM.fillRect(sx, sy, sw, sh);
+    if (t > bar(31, 1.99)) {                                                // a sticky note slapped on the corner of the screen: 彩蛋
+      const q = backOut(seg(t, bar(31, 1.99), bar(31, 1.99) + .18)), nx = sx + sw - 70, ny = sy + 40;
+      X.save(); X.translate(nx, ny); X.rotate(.09); X.scale(q, q);
+      X.fillStyle = 'rgba(0,0,0,.25)'; X.fillRect(-118, -54, 240, 118); X.fillStyle = '#FFE58A'; X.fillRect(-124, -60, 240, 118); X.restore();
+      text(S.egg, nx - 4, ny - 14, { font: 'cn', w: 900, size: 30, col: '#7A3A10', align: 'center', rot: .09, scale: q });
+      text(S.eggL, nx - 4, ny + 28, { font: 'cn', w: 700, size: 19, col: '#3A2210', align: 'center', rot: .09, scale: q });
+    }
   }
 
   // ---------- frames ----------
