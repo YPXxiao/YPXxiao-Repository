@@ -67,8 +67,9 @@ const toScreen = (x, y) => { const { cx, cy, z, r } = CAM, c = Math.cos(r) * z, 
 
 // ---------- painterly primitives ----------
 // smooth closed path through points (quadratic midpoints), with boil
-function pathClosed(ctx, pts, key, wob = 1.5) {
+function pathClosed(ctx, pts, key, wob = 1.5, sharp = false) {
   const q = pts.map((p, i) => [p[0] + jit(key, i, wob), p[1] + jit(key, i + 99, wob)]), n = q.length;
+  if (sharp) { ctx.beginPath(); ctx.moveTo(...q[0]); for (let i = 1; i < n; i++) ctx.lineTo(...q[i]); ctx.closePath(); return; }
   ctx.beginPath(); ctx.moveTo((q[n - 1][0] + q[0][0]) / 2, (q[n - 1][1] + q[0][1]) / 2);
   for (let i = 0; i < n; i++) { const a = q[i], b = q[(i + 1) % n]; ctx.quadraticCurveTo(a[0], a[1], (a[0] + b[0]) / 2, (a[1] + b[1]) / 2); }
   ctx.closePath();
@@ -77,12 +78,12 @@ function pathClosed(ctx, pts, key, wob = 1.5) {
 // o: { fill, edge (0..1 darkening of the rim), ink (colour|null), lw, wob, alpha, emit (colour: also lights the bloom) }
 function shape(pts, key, o = {}) {
   X.save(); X.globalAlpha = o.alpha ?? 1;
-  pathClosed(X, pts, key, o.wob ?? 1.5);
+  pathClosed(X, pts, key, o.wob ?? 1.5, o.sharp);
   X.fillStyle = o.fill || P.bone; X.fill();
   if (o.edge !== 0) { X.lineWidth = o.edgeW || 6; X.strokeStyle = rgba(mix(o.fill || P.bone, '#000000', .35), .28 * (o.edge ?? 1)); X.stroke(); }
-  if (o.ink) { pathClosed(X, pts, key + 'i', (o.wob ?? 1.5) * 1.2); X.lineWidth = o.lw || 2; X.strokeStyle = o.ink; X.lineJoin = 'round'; X.stroke(); }
+  if (o.ink) { pathClosed(X, pts, key + 'i', (o.wob ?? 1.5) * 1.2, o.sharp); X.lineWidth = o.lw || 2; X.strokeStyle = o.ink; X.lineJoin = 'round'; X.stroke(); }
   X.restore();
-  if (o.emit) { EM.save(); EM.globalAlpha = o.emitA ?? 1; pathClosed(EM, pts, key, o.wob ?? 1.5); EM.fillStyle = o.emit; EM.fill(); EM.restore(); }
+  if (o.emit) { EM.save(); EM.globalAlpha = o.emitA ?? 1; pathClosed(EM, pts, key, o.wob ?? 1.5, o.sharp); EM.fillStyle = o.emit; EM.fill(); EM.restore(); }
 }
 // An ink line: tapered, boiling, drawn as a filled ribbon so the width breathes like a brush.
 function ink(pts, w, col = P.ink, key = 'l', o = {}) {
@@ -115,9 +116,9 @@ function light(x, y, r, col = P.amber, a = 1) {
   if (a <= .002 || r < 1) return;
   const [R, G, B] = hexRGB(col);
   const g = X.createRadialGradient(x, y, 0, x, y, r);
-  [[0, 1], [.2, .62], [.5, .2], [1, 0]].forEach(([s, k]) => g.addColorStop(s, `rgba(${R},${G},${B},${.55 * clamp(a) * k})`));
+  [[0, 1], [.2, .62], [.5, .2], [1, 0]].forEach(([s, k]) => g.addColorStop(s, `rgba(${R},${G},${B},${.45 * clamp(a) * k})`));
   X.save(); X.globalCompositeOperation = 'lighter'; X.fillStyle = g; X.fillRect(x - r, y - r, 2 * r, 2 * r); X.restore();
-  EM.save(); EM.globalCompositeOperation = 'lighter'; EM.fillStyle = g; EM.fillRect(x - r, y - r, 2 * r, 2 * r); EM.restore();
+  EM.save(); EM.globalCompositeOperation = 'lighter'; EM.globalAlpha = .5; EM.fillStyle = g; EM.fillRect(x - r, y - r, 2 * r, 2 * r); EM.restore();
 }
 // a cone of light (a lamp's beam, a window's spill), from (x, y) pointing at angle a, spread s, length L
 function beam(x, y, a, s, L, col = P.amber, k = .5) {
@@ -175,12 +176,12 @@ function makeVignette() { const c = mk(), g = c.getContext('2d'), gr = g.createR
 // post: o = { bloom (0..2), paper (0..1), grain, vignette, ca (px), flash (0..1), exposure }
 function post(t, o = {}) {
   X.setTransform(1, 0, 0, 1, 0, 0); X.filter = 'none'; X.globalAlpha = 1;
-  X.globalCompositeOperation = 'overlay'; X.globalAlpha = o.paper ?? .55; X.drawImage(paperC, 0, 0);       // paper tooth
+  X.globalCompositeOperation = 'overlay'; X.globalAlpha = o.paper ?? .32; X.drawImage(paperC, 0, 0);       // paper tooth
   // bloom: the emissive pass, blurred twice at quarter resolution, added on top
   if ((o.bloom ?? 1) > 0) {
     bloomX.setTransform(1, 0, 0, 1, 0, 0); bloomX.globalCompositeOperation = 'source-over'; bloomX.clearRect(0, 0, W / 4, H / 4);
     bloomX.filter = 'blur(6px)'; bloomX.drawImage(EMC, 0, 0, W / 4, H / 4); bloomX.filter = 'blur(18px)'; bloomX.globalCompositeOperation = 'lighter'; bloomX.drawImage(EMC, 0, 0, W / 4, H / 4); bloomX.filter = 'none';
-    X.globalCompositeOperation = 'lighter'; X.globalAlpha = .55 * (o.bloom ?? 1); X.drawImage(bloomC, 0, 0, W, H);
+    X.globalCompositeOperation = 'lighter'; X.globalAlpha = .4 * (o.bloom ?? 1); X.drawImage(bloomC, 0, 0, W, H);
   }
   X.globalCompositeOperation = 'source-over'; X.globalAlpha = o.vignette ?? 1; X.drawImage(vignC, 0, 0);
   X.globalCompositeOperation = 'overlay'; X.globalAlpha = o.grain ?? .2; X.drawImage(grainC[Math.floor(t * 24) % grainC.length], 0, 0, W, H);
@@ -258,7 +259,7 @@ window.addEventListener('load', async () => {
   accC = mk(); accX = accC.getContext('2d'); bloomC = mk(W / 4, H / 4); bloomX = bloomC.getContext('2d');
   paperC = makePaper(); grainC = [1, 2, 3, 4].map(makeGrain); vignC = makeVignette();
   const all = [...new Set(TEXTS.join('') + '0123456789.,·—?？!！、，…%+−× ')].join('');
-  for (const [fam, ws] of [[FONT.cn, [500, 700, 900]], [FONT.en, [700, 900]], [FONT.mono, [400, 500]], [FONT.serif, [600, 700]]]) for (const w of ws) await document.fonts.load(`${w} 40px ${fam}`, all);
+  for (const [fam, ws] of [[FONT.cn, [500, 700, 900]], [FONT.en, [700, 900]], [FONT.mono, [400, 500]], [FONT.serif, [600, 700]], ['"Inter"', [400, 600]], ['"Noto Sans SC"', [400]]]) for (const w of ws) await document.fonts.load(`${w} 40px ${fam}`, all);
   window.ready = true;
   if (!location.search.includes('render')) devUI();
 });

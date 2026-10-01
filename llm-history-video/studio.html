@@ -8,12 +8,16 @@
 <link rel="stylesheet" href="node_modules/@fontsource/noto-serif-sc/900.css">
 <link rel="stylesheet" href="node_modules/@fontsource/cinzel/700.css">
 <link rel="stylesheet" href="node_modules/@fontsource/cinzel/900.css">
+<link rel="stylesheet" href="node_modules/@fontsource/source-serif-4/700.css">
+<link rel="stylesheet" href="node_modules/@fontsource/inter/400.css">
+<link rel="stylesheet" href="node_modules/@fontsource/inter/600.css">
+<link rel="stylesheet" href="node_modules/@fontsource/noto-sans-sc/400.css">
 <link rel="stylesheet" href="node_modules/@fontsource/jetbrains-mono/400.css">
 <link rel="stylesheet" href="node_modules/@fontsource/jetbrains-mono/500.css">
 <style>
   html, body { margin: 0; background: #111; color: #eee; font: 13px system-ui, sans-serif; }
   main { padding: 12px; display: grid; gap: 8px; }
-  #out { width: min(100%, 1280px); aspect-ratio: 16 / 9; height: auto; background: #D9C9A6; }
+  #out { width: min(100%, 1280px); aspect-ratio: 16 / 9; height: auto; background: #0E1022; }
   .bar { display: flex; gap: 10px; align-items: center; max-width: 1280px; }
   #scrub { flex: 1; }
 </style>
@@ -24,7 +28,10 @@
   <div class="bar"><input id="scrub" type="range" min="0" max="190" step="0.0417" value="0"><span id="tt">loading…</span></div>
 </main>
 <script src="src/config.js"></script>
+<script src="data/onsets.js"></script>
 <script src="src/engine.js"></script>
+<script src="src/world.js"></script>
+<script src="src/chatui.js"></script>
 <script src="src/scenes/sample_chatgpt.js"></script>
 </body>
 </html>

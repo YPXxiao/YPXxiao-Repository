@@ -1,224 +1,275 @@
-// sample_chatgpt.js: the first sample, bars 16–21 (0:40.8–0:56.1).
-//   bar 16  2021.06 GitHub Copilot   an engraved code editor; a grey ghost line writes itself and turns red when accepted
-//   bar 17  2022.01 chain of thought  a wireframe staircase builds one step per beat up to the answer
-//   bar 18  2022.03 InstructGPT       a balance: the small model the humans preferred outweighs the 175B one
-//   bar 19  2022.11.30                the lights go out; a chat box, a question mark, one spark, a held half-beat
-//   bar 20  ChatGPT                   on the beat the lead comes in: the spark bursts into a field of lights that falls
-//                                     into perfect rings, gold on black. It answers.
-//   bar 21                            5 days, 1 million people
+// sample_chatgpt.js: the first sample, bars 16–21 (0:40.8–0:56.1), one continuous take with hard cuts on the beat.
+//   bars 16–18  dusk over a valley of labs. Clawd walks the road, hopping on the beat, past three little theatres
+//               (Copilot, chain of thought, InstructGPT), each titled in its own world (neon, chalk, a banner). The camera
+//               whips from one to the next on the downbeats and punches in on every kick. Overhead, the first stars try to
+//               fall into order on each downbeat and miss, a little closer each time.
+//   bar 19      2022.11.30: the bass drops out and the city goes dark, all but one window. Push in, through it: the
+//               ChatGPT page as it looked at launch. Clawd types 你好，你是谁？ and slams Enter; the reply row appears with
+//               only a blinking caret, and for the last half-beat everything holds.
+//   bar 20      on the downbeat the lead comes in and the answer streams out, a few characters per sixteenth note, the
+//               screen pulsing with each one.
+//   bar 21      the screen's light floods the room; the camera rockets back out of the window, and a wave of light rolls
+//               from it across a sea of city lights to the horizon; the name is written in light over the city.
+//   bar 22      5 days, a million users: the camera cranes up as the lights keep spreading.
 (() => {
+  const GROUND = 905;
+  const night = t => kf(t, [[40, .32], [46, .58], [48.4, .8]], x => x);
+  const dk = (c, t, k = .6) => mix(c, '#0C0E22', night(t) * k);
+
   // ---------- strings ----------
   const S = {
-    a1: T_('它开始'), a2: T_('替我们'), a3: T_('写代码。'), aSub: T_('GITHUB COPILOT · 2021.06'),
-    b1: T_('我们教它'), b2: T_('一步一步'), b3: T_('地想。'), bSub: T_('CHAIN-OF-THOUGHT · 2022.01'),
-    c1: T_('人类的偏好，'), c2: T_('胜过了'), c3: T_('规模。'), cSub: T_('INSTRUCTGPT · RLHF · 2022.03'), cNote: T_('13 亿参数的回答，比 1750 亿的更受人喜欢'),
-    d0: T_('2022.11.30'), q: T_('？'),
-    e1: T_('它，'), e2: T_('开口了。'), eName: T_('CHATGPT'), eSub: T_('GPT-3.5 · 2022.11.30'), ans: T_('你好！有什么可以帮你的吗？'),
-    f1: T_('5 天，'), f2: T_('100 万人。'), fSub: T_('当时史上增长最快的消费级应用'),
+    cop: T_('GITHUB COPILOT'), copD: T_('2021.06 · AI 开始帮人写代码'),
+    cot: T_('思维链'), cotEn: T_('CHAIN-OF-THOUGHT'), cotD: T_('2022.01 · 让模型一步一步想'),
+    ins: T_('InstructGPT'), insD: T_('2022.03 · RLHF：用人类反馈教它听话'), insN: T_('13 亿参数的回答，比 1750 亿的更受人喜欢'),
+    date: T_('2022.11.30'), q: T_('？'), a1: T_('你好！有什么可以帮你的吗？'), q2: T_('你能做什么？'), a2: T_('写文章、写代码、翻译、解题……'),
+    name: T_('ChatGPT'), sub: T_('GPT-3.5 · 2022.11.30'), tag: T_('第一次，人人都能和 AI 对话'),
   };
-  ['II · 规模', 'III · 涌现', '175B', '1.3B', 'PARAMS', 'USERS', 'TAB', '1', '2', '3', '大模型编年史'].forEach(T_);
+  ['ENTER', 'II · 规模', 'III · 涌现', 'PARAMS', '175B', '1.3B', '1', '2', '3', '2021', '2022', 'Copilot', '大模型编年史'].forEach(T_);
 
-  // ---------- the camera glides one page to the right at each station, landing on the downbeat ----------
-  const pageX = n => (n - 16) * W;
-  const camKeys = [[0, 0]]; for (const n of [17, 18]) camKeys.push([bar(n) - .45, pageX(n - 1)], [bar(n), pageX(n)]);
-  const camX = t => kf(t, camKeys, easeIO);
-  const headline = (lines, t, x = 150, y = 380, o = {}) => lines.forEach((parts, i) => kline(parts, x, y + i * 122, t, { font: 'cn', w: 900, size: 104, ...o }));
-  const subline = (s, t, t0, x = 154, y = 560, o = {}) => text(s, x, y, { font: 'en', w: 700, size: 26, track: 5, col: P.inkSoft, alpha: easeOut(seg(t, t0, t0 + .3)), ...o });
-  const rule = (t, t0, x = 154, y = 590, w = 520, col = P.red) => new Art([[[x, y], [x + w, y]]]).draw(seg(t, t0, t0 + .4), { col, lw: 2 });
+  // ---------- the camera: a steady drift with a surge into every downbeat ----------
+  const surge = t => { let s = 0; for (let n = 15; n <= 19; n++) s += 140 * easeOut(seg(t, bar(n) - .25, bar(n) + .35)); return s; };
+  const whip = t => [17, 18].reduce((s, n) => s + 520 * easeIO(seg(t, bar(n) - .3, bar(n) + .05)), 0);   // whip pans into bars 17, 18
+  const camX = t => 900 + 300 * (t - 40) + surge(t) + whip(t);
+  const camR = t => [17, 18].reduce((r, n) => r + .035 * Math.sin(Math.PI * seg(t, bar(n) - .3, bar(n) + .05)) * (n % 2 ? 1 : -1), 0);
+  const STX = n => camX(bar(n) + 1.25) - 120;                  // each theatre sits a little left of centre mid-bar
+  const ST = [16, 17, 18].map(n => ({ n, t0: bar(n), x: STX(n) }));
+  const tries = [[bar(16), .42], [bar(17), .62], [bar(18), .84]];
+  const tryAlign = t => tries.reduce((m, [t0, a]) => Math.max(m, t < t0 ? 0 : t < t0 + .2 ? a * easeOut(seg(t, t0, t0 + .2)) : a * (1 - ease(seg(t, t0 + .35, t0 + 1)))), 0);
+  const shrink = t => 1 - .1375 * [0, 1, 2, 3].reduce((n, b) => n + backOut(clamp((t - bar(18, b)) * 5)), 0);
 
-  // ================= bar 16: Copilot =================
-  const A = (() => {
-    const x = 1010, y = 220, w = 720, h = 500, polys = [G.rect(x, y, w, h), [[x, y + 46], [x + w, y + 46]], [[x + 66, y + 46], [x + 66, y + h]]];
-    for (let i = 0; i < 3; i++) polys.push(G.circle(x + 26 + i * 22, y + 23, 6, 16));
-    const code = [];
-    for (let i = 0; i < 11; i++) { const ind = [0, 1, 2, 2, 1, 2, 3, 3, 2, 1, 0][i] * 34, len = 120 + 300 * hash(i + 3); code.push([[x + 96 + ind, y + 84 + i * 36], [x + 96 + ind + len, y + 84 + i * 36]]); }
-    const ghost = code.splice(8, 1)[0];
-    ghost[1][0] = ghost[0][0] + 380;
-    return { frame: new Art(polys), code: new Art(code), ghost, x, y, w, h };
-  })();
-  function copilot(t) {
-    const b = k => bar(16, k), acc = b(2.5);
-    headline([[[S.a1, P.ink, b(0)]], [[S.a2, P.ink, b(1)], [S.a3, P.red, b(1.5)]]], t);
-    subline(S.aSub, t, b(.5)); rule(t, b(.5));
-    A.frame.draw(seg(t, b(-.5), b(.6)), { col: P.ink, lw: 2.2 });
-    A.code.draw(seg(t, b(.2), b(1.4)), { col: P.inkSoft, lw: 5 });
-    // the ghost suggestion: dashed and faint while it writes itself, solid red once accepted
-    const g = seg(t, b(1.5), b(2.4));
-    if (g > 0) {
-      X.save(); X.lineCap = 'round'; X.lineWidth = 5;
-      if (t < acc) { X.setLineDash([10, 10]); X.strokeStyle = 'rgba(92,81,69,.45)'; } else X.strokeStyle = P.red;
-      X.beginPath(); X.moveTo(...A.ghost[0]); X.lineTo(lerp(A.ghost[0][0], A.ghost[1][0], g), A.ghost[1][1]); X.stroke(); X.restore();
-      if (t > acc) glowAt(lerp(A.ghost[0][0], A.ghost[1][0], .5), A.ghost[0][1], 260, '#FFF1D0', .6 * Math.exp(-(t - acc) * 4));
-    }
-    // the Tab key, pressed on the accept beat
-    const press = t > acc - .05 ? Math.exp(-(t - acc) * 8) : 0, kx = A.x + A.w - 200, ky = A.y + A.h + 50;
-    new Art([G.rect(kx, ky + press * 8, 150, 70)]).draw(seg(t, b(1), b(1.5)), { col: P.ink, lw: 2 });
-    text('TAB', kx + 75, ky + 46 + press * 8, { font: 'mono', w: 500, size: 26, col: t > acc ? P.red : P.inkSoft, align: 'center', alpha: seg(t, b(1.2), b(1.5)), track: 4 });
-    seal('Copilot', A.x + A.w - 10, A.y - 10, 62, t, b(3));
-  }
-
-  // ================= bar 17: chain of thought =================
-  const stairs = (yaw) => {
-    // the staircase turns slowly about its own centre; the camera stays put
-    const cam0 = { x: .2, y: -2.1, z: -12, pitch: .32, f: 1150, cx: 1390, cy: 960 }, steps = [];
-    const turnP = ([x, y, z]) => { x -= .2; return [x * Math.cos(yaw) - z * Math.sin(yaw) + .2, y, x * Math.sin(yaw) + z * Math.cos(yaw)]; };
-    const cam = { ...cam0 }, P3 = (polys) => proj3(polys.map(p => p.map(turnP)), cam);
-    for (let i = 0; i < 4; i++) {
-      const x0 = -3 + i * 1.6, x1 = x0 + 1.6, y0 = -i * 1.05, y1 = y0 - 1.05, z0 = -1.4, z1 = 1.4;
-      const box = [[[x0, y0, z0], [x1, y0, z0], [x1, y0, z1], [x0, y0, z1], [x0, y0, z0]], [[x0, y1, z0], [x1, y1, z0], [x1, y1, z1], [x0, y1, z1], [x0, y1, z0]],
-        [[x0, y0, z0], [x0, y1, z0]], [[x1, y0, z0], [x1, y1, z0]], [[x1, y0, z1], [x1, y1, z1]], [[x0, y0, z1], [x0, y1, z1]]];
-      steps.push({ art: new Art(P3(box)), top: proj(turnP([lerp(x0, x1, .5), y1, 0]), cam) });
-    }
-    return steps;
-  };
-  function cot(t) {
-    const b = k => bar(17, k), steps = stairs(lerp(-.5, -.3, seg(t, b(-.5), b(4))));
-    headline([[[S.b1, P.ink, b(0)]], [[S.b2, P.red, b(1)], [S.b3, P.ink, b(1.6)]]], t);
-    subline(S.bSub, t, b(.5)); rule(t, b(.5));
-    steps.forEach((s, i) => {
-      s.art.draw(seg(t, b(i - .05), b(i + .45)), { col: P.ink, lw: 2 });
-      if (i < 3 && t > b(i + .2)) text(String(i + 1), s.top[0], s.top[1] - 22, { font: 'en', w: 700, size: 44, col: P.inkSoft, align: 'center', alpha: easeOut(seg(t, b(i + .2), b(i + .45))) });
+  // ================= bars 16–18: the valley =================
+  function valley(t) {
+    const k = night(t), cx = camX(t);
+    MAIN = { cx, cy: 540 - 30 * Math.sin((t - 40) * .3) + 50 * ease(seg(t, bar(18) - .3, bar(18) + .4)), z: 1 + .035 * kick(t, 8), r: camR(t) };
+    screen(); sky(k, t, { sun: 1450 - (cx - 900) * .04 }); orderStars(t, tryAlign(t), k);
+    layer(.1, c => { hills(c - 1300, c + 1300, 700, 170, dk('#4B4A78', t, .75), 1); mist(700, 120, dk('#C98A7A', t, .9), .22); }, { blur: 5, fog: .05, fogCol: dk('#3A3060', t) });
+    layer(.38, c => {
+      hills(c - 1200, c + 1200, 806, 50, dk('#3A4A4A', t, .8), 2);
+      for (let i = Math.floor((c - 1200) / 250); i < (c + 1200) / 250; i++) {
+        const bx = i * 250 + 60 * hash(i), bh = 170 + 200 * hash(i + 11), bw = 120 + 60 * hash(i + 21);
+        building(bx, 812, bw, bh, { key: 'v' + i, night: .45 + .5 * k, col: '#8A6A5A', colorK: .2, roof: hash(i + 5) > .6 ? 44 : 0, ink: '#0E0C16',
+          lit: j => hash(j * 7.1 + i) < (k - .2) * 1.2 ? 1 : 0, spill: true });
+      }
+      mist(800, 90, dk('#9A7A90', t, .9), .16);
+    }, { blur: 1.6, fog: .04, fogCol: dk('#2A2650', t) });
+    layer(1, c => {
+      hills(c - 1100, c + 1100, GROUND + 4, 14, dk('#6E7A48', t, .7), 3, { rim: rgba('#FFD9A0', .35 * (1 - k)) });
+      X.fillStyle = dk('#C9B088', t, .65); X.fillRect(c - 1100, GROUND + 18, 2200, 74);                        // the road
+      ink([[c - 1100, GROUND + 18], [c + 1100, GROUND + 18]], 2, '#120F18', 'road', { taper: false });
+      ink([[c - 1100, GROUND + 54], [c + 1100, GROUND + 54]], 3, '#F2B655', 'thread', { taper: false, emit: '#F2B655' });  // the time-thread
+      for (let i = 0; i < 9; i++) light(c - 1100 + frac(i / 9 + t * .06) * 2200, GROUND + 54, 50, P.amber, .5);
+      for (const [y, x] of [['2021', ST[0].x - 520], ['2022', ST[1].x - 440]]) {
+        shape(rrect(x - 52, GROUND + 6, 104, 48, 16), 'stone' + y, { sharp: true, fill: dk('#A79E92', t, .6), ink: '#120F18', lw: 1.4 });
+        text(y, x, GROUND + 41, { font: 'mono', w: 500, size: 26, col: '#120F18', align: 'center' });
+      }
+      copilot(t, ST[0]); cot(t, ST[1]); rlhf(t, ST[2]);
+      guide(t, cx);
     });
-    // the reasoning trace, dashed, step to step, and the answer on top
-    const trace = steps.map(s => s.top), k = seg(t, b(.3), b(3));
-    X.save(); X.setLineDash([6, 10]); X.strokeStyle = P.red; X.lineWidth = 2; X.beginPath(); X.moveTo(...trace[0]);
-    for (let i = 1; i < trace.length; i++) { const q = clamp(k * 3 - (i - 1)); if (q <= 0) break; X.lineTo(lerp(trace[i - 1][0], trace[i][0], q), lerp(trace[i - 1][1], trace[i][1], q)); }
-    X.stroke(); X.restore();
-    if (t > b(3)) {
-      const q = backOut(seg(t, b(3), b(3.3))), [sx, sy] = [trace[3][0], trace[3][1] - 70];
-      const rays = []; for (let i = 0; i < 8; i++) { const a = i / 8 * TAU; rays.push([[sx + Math.cos(a) * 30 * q, sy + Math.sin(a) * 30 * q], [sx + Math.cos(a) * 62 * q, sy + Math.sin(a) * 62 * q]]); }
-      new Art([G.circle(sx, sy, 22 * q, 32), ...rays]).draw(1, { col: P.red, lw: 2.6 });
-      glowAt(sx, sy, 180, '#FFF1D0', .5 * Math.exp(-(t - b(3)) * 3));
-    }
+    layer(1.7, c => {                                          // lamp posts sweeping past close to the lens
+      for (let i = Math.floor((c - 1600) / 1500); i < (c + 1600) / 1500; i++) {
+        const x = i * 1500 + 500;
+        ink([[x, 1200], [x, 300], [x + 70, 270]], 22, '#07060C', 'post' + i, { taper: false });
+        shape(ell(x + 84, 282, 30, 20, 16), 'lamp' + i, { fill: k > .45 ? '#FFE0A0' : '#4A4640', ink: '#07060C', lw: 2, emit: k > .45 ? '#FFC46B' : null });
+        if (k > .45) { light(x + 84, 282, 360, P.amber, .7 * seg(k, .45, .6)); beam(x + 84, 290, Math.PI / 2, .5, 900, P.amber, .5 * seg(k, .45, .6)); }
+      }
+    }, { blur: 9 });
+    hud(t, { date: t < bar(17) - .2 ? '2021.06' : t < bar(18) - .2 ? '2022.01' : '2022.03', chapter: 'II · 规模', year: kf(t, [[bar(16), 2021.45], [bar(17), 2022.05], [bar(18), 2022.2], [bar(19), 2022.6]], easeIO),
+      metricLabel: 'PARAMS', metric: t < bar(18, 2) ? '175B' : '1.3B' });
+    post(t, { bloom: 1, ca: 0 });
   }
 
-  // ================= bar 18: InstructGPT =================
-  function rlhf(t) {
-    const b = k => bar(18, k);
-    headline([[[S.c1, P.ink, b(0)]], [[S.c2, P.ink, b(1)], [S.c3, P.red, b(1.5)]]], t);
-    subline(S.cSub, t, b(.5)); rule(t, b(.5));
-    text(S.cNote, 154, 650, { font: 'cn', w: 500, size: 32, col: P.inkSoft, alpha: easeOut(seg(t, b(2.2), b(2.6))) });
-    // the balance: tipped toward the giant, then over to the small one, with an overshoot
-    const px = 1370, py = 300, L = 300;
-    const ang = t < b(2) ? lerp(0, .2, easeOut(seg(t, b(0), b(.8)))) : lerp(.2, -.24, backOut(seg(t, b(2), b(2.5))));
-    const draw0 = seg(t, b(-.4), b(.6));
-    new Art([[[px, py - 30], [px, 820]], [[px - 160, 820], [px + 160, 820]], G.circle(px, py - 44, 14, 24)]).draw(draw0, { col: P.ink, lw: 2.4 });
-    const ends = [-1, 1].map(s => [px + s * L * Math.cos(ang), py + s * L * Math.sin(ang)]);
-    new Art([[ends[0], ends[1]]]).draw(draw0, { col: P.ink, lw: 3 });
-    ends.forEach(([ex, ey], i) => {
-      const panY = ey + 230, panW = 130, big = i === 0;
-      new Art([[[ex, ey], [ex - panW, panY]], [[ex, ey], [ex + panW, panY]], G.circle(ex, panY, panW, 40, 0, Math.PI, 26)]).draw(draw0, { col: P.ink, lw: 2 });
-      const s = big ? 150 : 56, cx = ex, top = panY - s;                     // a wireframe cube sitting in each pan
-      const d = s * .35, cube = [G.rect(cx - s / 2, top, s, s), G.rect(cx - s / 2 + d, top - d, s, s), [[cx - s / 2, top], [cx - s / 2 + d, top - d]],
-        [[cx + s / 2, top], [cx + s / 2 + d, top - d]], [[cx + s / 2, top + s], [cx + s / 2 + d, top + s - d]]];
-      new Art(cube).draw(seg(t, b(.2), b(1)), { col: big ? P.inkSoft : P.ink, lw: 2 });
-      text(big ? '175B' : '1.3B', cx + d / 2, top + s / 2 - d / 2 + 14, { font: 'en', w: 700, size: big ? 46 : 26, col: big ? P.inkSoft : P.red, align: 'center', alpha: seg(t, b(.6), b(1)) });
-      if (!big) for (let j = 0; j < 3; j++) {                                // the humans' ✓, dropping into the small model's pan
-        const t0 = b(1 + j * .3), q = easeIn(seg(t, t0, t0 + .3)); if (t < t0) continue;
-        const mx = cx - 40 + j * 40, my = lerp(140, panY - 20, q);
-        new Art([[[mx - 10, my], [mx - 2, my + 10], [mx + 14, my - 10]]]).draw(1, { col: P.red, lw: 3 });
+  // Copilot: three programmers under a neon sign, code drifting up from the screens like fireflies. A grey ghost line
+  // writes itself in the panel above the middle desk; on beat 3 it turns gold (accepted) and its programmer throws both
+  // arms up. The neon flickers on with the station's downbeat; the logo seal stamps on beat 2.
+  function copilot(t, st) {
+    if (t < st.t0 - 3 || t > st.t0 + 6) return;
+    const b = k => bar(16, k), acc = b(2.5);
+    neon(st.x - 330, GROUND - 640, [[S.cop, 56, '#FFE2A6', 'en', 76], [S.copD, 28, '#FFC46B', 'cn', 126]], t, { w: 660, h: 156, on: t > b(0) - .05 ? 1 : 0, flick: b(0) - .05 });
+    seal('Copilot', st.x + 360, GROUND - 600, 58, t, b(1));
+    [-300, -40, 220].forEach((dx, i) => {
+      const x = st.x + dx;
+      desk(x + 46, GROUND + 14, 1.15, { screen: i === 1 && t > acc ? '#FFD890' : '#9FC4E8', glow: .55 });
+      person(x - 20, GROUND + 14, 124, { pose: i === 1 && t > acc ? 'cheer' : 'type', col: ['#4F7EA0', '#C9674A', '#6E8C52'][i], key: 'dev' + i, rim: '#9FC4E8' });
+      for (let j = 0; j < 6; j++) {
+        const q = frac(t * .5 + hash(j + i * 5)), fx = x + 40 + (hash(j + i * 9) - .5) * 80 + Math.sin(q * 6 + j) * 14, fy = GROUND - 130 - q * 300;
+        const col = [P.amber, '#8FD6C8', '#F2A0B4', '#9FC4E8'][(i + j) % 4];
+        ink([[fx, fy], [fx + 22 + 16 * hash(j), fy]], 3 * (1 - q * .6), col, 'ff' + i + j, { taper: false, emit: col });
       }
     });
-    if (t > b(3)) {                                                          // a red ✓ stamped beside the winner
-      const k = backOut(seg(t, b(3), b(3.25))), [sx, sy] = [ends[1][0] + 40, ends[1][1] + 110];
-      X.save(); X.translate(sx, sy); X.scale(k, k); new Art([[[-40, 0], [-12, 30], [44, -36]]]).draw(1, { col: P.red, lw: 7 }); X.restore();
-    }
+    const px = st.x - 150, py = GROUND - 430, g = seg(t, b(.5), b(1.8));
+    shape(rrect(px, py, 400, 150, 14), 'panel', { sharp: true, fill: '#141826', ink: '#05040A', lw: 2, emit: '#2A3550', emitA: .5 });
+    ink([[px + 28, py + 38], [px + 240, py + 38]], 4, '#8FD6C8', 'cl1', { taper: false, emit: '#8FD6C8' });
+    ink([[px + 56, py + 74], [px + 290, py + 74]], 4, '#9FC4E8', 'cl2', { taper: false, emit: '#9FC4E8' });
+    if (g > 0) ink([[px + 56, py + 110], [px + 56 + 300 * g, py + 110]], 4, t > acc ? '#FFD890' : '#5E5A70', 'ghost', { taper: false, emit: t > acc ? '#FFD890' : null });
+    if (t > acc) light(px + 210, py + 110, 320, '#FFC46B', 1.2 * Math.exp(-(t - acc) * 3));
   }
 
-  // ================= bars 16–18: the parchment pages, the camera, the HUD =================
-  const paramsAt = t => t < bar(18, 2) ? '175B' : '1.3B';
-  function pages(t) {
-    background(0);
-    const cx = camX(t);
-    for (const [n, fn] of [[16, copilot], [17, cot], [18, rlhf]]) {
-      const ox = pageX(n) - cx; if (Math.abs(ox) > W) continue;
-      X.save(); X.translate(ox, 0); X.beginPath(); X.rect(0, 0, W, H); X.clip(); fn(t); X.restore();
+  // Chain of thought: a teacher at a big chalkboard titled in chalk; one chalk step per beat climbing to a star.
+  function cot(t, st) {
+    if (t < st.t0 - 3 || t > st.t0 + 6) return;
+    const b = k => bar(17, k), bx = st.x - 300, by = GROUND - 520, bw = 640, bh = 380;
+    ink([[bx + 70, by + bh], [bx + 30, GROUND + 14]], 9, '#3A2618', 'easL'); ink([[bx + bw - 70, by + bh], [bx + bw - 30, GROUND + 14]], 9, '#3A2618', 'easR');
+    shape(rect(bx - 16, by - 16, bw + 32, bh + 32), 'frame', { sharp: true, fill: '#6B4630', ink: '#120F18', lw: 2 });
+    shape(rect(bx, by, bw, bh), 'slate', { sharp: true, fill: '#1F3529', edge: 1.5, edgeW: 30 });
+    light(bx + bw / 2, by - 60, 520, '#FFE6B0', .35);                                             // a lamp over the board
+    const chalk = '#E9E6D6', ca = easeOut(seg(t, b(0) - .1, b(.3)));
+    text(S.cot, bx + 40, by + 70, { font: 'cn', w: 900, size: 54, col: chalk, alpha: ca });
+    text(S.cotEn, bx + 220, by + 66, { font: 'en', w: 700, size: 24, col: chalk, alpha: ca * .8, track: 3 });
+    text(S.cotD, bx + 42, by + 112, { font: 'cn', w: 500, size: 26, col: chalk, alpha: easeOut(seg(t, b(.3), b(.6))) * .85 });
+    for (let i = 0; i < 4; i++) {
+      if (t < b(i)) continue;
+      const sx = bx + 70 + i * 130, sy = by + bh - 50 - i * 52;
+      if (i < 3) { ink([[sx, sy], [sx + 112, sy], [sx + 112, sy - 52]], 4, chalk, 'step' + i, { taper: false }); text(String(i + 1), sx + 46, sy - 16, { font: 'en', w: 700, size: 36, col: chalk, align: 'center', alpha: seg(t, b(i), b(i) + .15) }); }
+      else { const k = backOut(seg(t, b(3), b(3.3))); shape(star(sx + 40, sy - 20, 40 * k), 'star', { fill: '#FFE07A', ink: '#120F18', lw: 1.5, emit: '#FFD060' }); light(sx + 40, sy - 20, 240 * k, P.amber, .8); }
     }
-    const yr = kf(t, [[bar(16), 2021.45], [bar(17), 2022.05], [bar(18), 2022.2], [bar(19), 2022.6]], easeIO);
-    const date = t < bar(17) - .2 ? '2021.06' : t < bar(18) - .2 ? '2022.01' : '2022.03';
-    hud(t, { chapter: 'II · 规模', date, dateLabel: 'DATE', metricLabel: 'PARAMS', metric: paramsAt(t), metricK: t < bar(18, 2) ? .92 : lerp(.92, .45, backOut(seg(t, bar(18, 2), bar(18, 2.4)))), year: yr });
-    finish(t, 0);
+    person(bx - 80, GROUND + 14, 136, { pose: 'point', col: '#5E4E8A', key: 'teacher', rim: '#FFE6B0' });
+    person(bx + bw + 50, GROUND + 14, 92, { pose: t > b(3) ? 'cheer' : 'stand', col: '#D8994A', key: 'kid', flip: true });
   }
 
-  // ================= bar 19: the lights go out =================
-  const N0 = bar(19), FREEZE = bar(19, 3.5), D0 = bar(20);
-  const BOX = { x: 560, y: 520, w: 800, h: 120 };
-  function boxArt(y = BOX.y) { const r = 24, { x, w, h } = BOX, p = []; for (const [cx, cy, a0] of [[x + w - r, y + r, -Math.PI / 2], [x + w - r, y + h - r, 0], [x + r, y + h - r, Math.PI / 2], [x + r, y + r, Math.PI]]) for (let i = 0; i <= 8; i++) { const a = a0 + i / 8 * Math.PI / 2; p.push([cx + Math.cos(a) * r, cy + Math.sin(a) * r]); } p.push(p[0]); return new Art([p]); }
-  function night(t) {
-    const tm = Math.min(t, FREEZE), lt = t - N0;
-    const flick = lt < .2 ? [1, .3, 1, .6, 1][Math.floor(lt * 25) % 5] : 1;   // the light stutters out
-    background(flick);
-    text(S.d0, W / 2, 330, { font: 'en', w: 700, size: 128, col: P.cream, align: 'center', track: 10, alpha: easeOut(seg(t, N0, N0 + .2)), glow: .25, blur: (1 - seg(t, N0, N0 + .2)) * 12 });
-    boxArt().draw(seg(t, bar(19, 1), bar(19, 1.3)), { col: P.gold, lw: 2, glow: .4 });
-    const typedQ = tm > bar(19, 2);
-    if (typedQ) text(S.q, BOX.x + 40, BOX.y + 84, { font: 'cn', w: 700, size: 64, col: P.cream });
-    if (t > bar(19, 1.2) && frac(bpOf(tm) * 2) < .55) { X.fillStyle = P.gold; X.fillRect(BOX.x + (typedQ ? 112 : 42), BOX.y + 30, 5, 60); }
-    if (tm > bar(19, 3)) { const k = easeOut(seg(tm, bar(19, 3), FREEZE)), [jx, jy] = tm < FREEZE ? shake(tm, 3) : [0, 0]; spark(W / 2 + jx, 455 + jy, tm, .6 + .7 * k); }
-    hud(t, { chapter: 'III · 涌现', date: '2022.11.30', metricLabel: 'USERS', metric: '0', metricK: 0, year: 2022.91, dark: 1, spark: false });
-    finish(t, 1);
-  }
-
-  // ================= bars 20–21: ChatGPT =================
-  // 150 lights burst out of the spark and settle into rings, every one in place in the same frame
-  const RINGS = [8, 16, 26, 40, 60], CEN = [960, 560];
-  const ringPos = i => { let r = 0, n = i; while (n >= RINGS[r]) { n -= RINGS[r]; r++; } const a = n / RINGS[r] * TAU + r * .35; return [CEN[0] + Math.cos(a) * (64 + r * 66), CEN[1] + Math.sin(a) * (64 + r * 66) * .62, r]; };
-  const NL = RINGS.reduce((a, b) => a + b, 0);
-  function field(t, alpha = 1) {
-    const lt = t - D0, burst = easeOut(seg(lt, 0, .35)), settle = easeIO(seg(lt, .25, .9));
-    const pts = [];
-    for (let i = 0; i < NL; i++) {
-      const a = hash(i) * TAU, rr = 200 + 700 * hash(i + 9), loose = [W / 2 + Math.cos(a) * rr * burst, 455 + Math.sin(a) * rr * .6 * burst];
-      const [tx, ty, r] = ringPos(i), rot = (r % 2 ? -1 : 1) * lt * .08 * (5 - r);
-      const ox = tx - CEN[0], oy = (ty - CEN[1]) / .62, rx = CEN[0] + (ox * Math.cos(rot) - oy * Math.sin(rot)), ry = CEN[1] + (ox * Math.sin(rot) + oy * Math.cos(rot)) * .62;
-      pts.push([lerp(loose[0], rx, settle), lerp(loose[1], ry, settle), r]);
+  // InstructGPT: a crowd under a banner raising ✓ / ✗ cards, one round per beat; Clawd holds the biggest ✓.
+  function rlhf(t, st) {
+    if (t < st.t0 - 3 || t > st.t0 + 6) return;
+    const b = k => bar(18, k), beat = Math.floor(clamp((t - b(0)) / BEAT, -1, 3.99));
+    // the banner unfurls between two poles on the downbeat
+    const u = easeOut(seg(t, b(0) - .15, b(0) + .3)), bl = st.x - 380, br = st.x + 380, by = GROUND - 560;
+    ink([[bl, GROUND + 14], [bl, by - 30]], 7, '#3A2618', 'poleL'); ink([[br, GROUND + 14], [br, by - 30]], 7, '#3A2618', 'poleR');
+    if (u > .02) {
+      const w = (br - bl) * u, sag = Math.sin(t * 2) * 6;
+      shape([[bl, by], [bl + w * .5, by + 10 + sag], [bl + w, by], [bl + w, by + 150], [bl + w * .5, by + 160 + sag], [bl, by + 150]], 'banner', { sharp: true, fill: '#E9DCC0', ink: '#120F18', lw: 2, edge: 1.2, edgeW: 16 });
+      if (u > .95) { text(S.ins, st.x, by + 70, { font: 'serif', w: 700, size: 62, col: '#1B1622', align: 'center' }); text(S.insD, st.x, by + 120, { font: 'cn', w: 700, size: 28, col: P.clayDk, align: 'center' }); }
     }
-    // ring lines, drawn on as the lights settle
-    if (settle > .6) {
-      let i0 = 0;
-      for (const n of RINGS) { const ring = pts.slice(i0, i0 + n).map(p => [p[0], p[1]]); ring.push(ring[0]); new Art([ring]).draw(seg(lt, .7, 1.3), { col: P.gold, lw: 1.2, glow: .5, alpha: .55 * alpha }); i0 += n; }
-    }
-    for (const [x, y, r] of pts) glowAt(x, y, 16 + 8 * pulse(t, 5), r % 2 ? P.goldHi : P.gold, alpha);
-  }
-  function chatgpt(t) {
-    const lt = t - D0, [sx, sy] = lt < .5 ? shake(t, 14 * (1 - lt / .5)) : [0, 0];
-    background(1);
-    X.save(); X.translate(sx, sy);
-    field(t, 1 - seg(t, bar(21) - .2, bar(21) + .3) * .7);
-    // "it spoke." then the name
-    const out1 = bar(20, 2) - .1;
-    kline([[S.e1, P.gold, D0], [S.e2, P.cream, bar(20, 1)]], W / 2, 250, t, { font: 'cn', w: 900, size: 120, align: 'center', glow: .5, out: out1 });
-    const nk = seg(t, bar(20, 2), bar(20, 2.3));
-    if (nk > 0 && t < bar(21) + .3) {
-      const a = (1 - seg(t, bar(21) - .1, bar(21) + .2));
-      text(S.eName, W / 2, 255, { font: 'en', w: 900, size: 190, col: P.gold, align: 'center', track: lerp(60, 18, easeOut(nk)), glow: .9 * a, alpha: easeOut(nk) * a, blur: (1 - nk) * 16 });
-      text(S.eSub, W / 2, 318, { font: 'mono', w: 500, size: 24, col: P.cream, align: 'center', track: 8, alpha: seg(t, bar(20, 2.4), bar(20, 2.8)) * a });
-    }
-    seal('ChatGPT', 1640, 250, 74, t, bar(20, 3), { dark: true });
-    // the chat box drops to the bottom and the answer types itself
-    const by = lerp(BOX.y, 790, easeOut(seg(lt, 0, .4))), ba = 1 - seg(t, bar(21) - .25, bar(21) + .1);
-    boxArt(by).draw(1, { col: P.gold, lw: 2, glow: .5, alpha: ba });
-    text(S.q, BOX.x + 40, by + 84, { font: 'cn', w: 700, size: 64, col: P.cream, alpha: (1 - seg(t, D0 + .25, D0 + .4)) * ba });
-    text(typed(S.ans, t, D0 + .35, D0 + 1.8), BOX.x + 40, by + 78, { font: 'cn', w: 700, size: 52, col: P.cream, alpha: seg(t, D0 + .3, D0 + .4) * ba });
-    // bar 21: five days, a million people
-    if (t > bar(21) - .1) usersBar(t);
-    X.restore();
-    if (lt < .4) glowAt(W / 2, 455, 1600, '#FFF4D8', 1.6 * Math.exp(-lt * 9));      // the flash
-    const users = t < bar(21) ? 0 : Math.round(1e6 * easeIn(seg(t, bar(21, .5), bar(21, 3.6))) / 1000) * 1000;
-    hud(t, { chapter: 'III · 涌现', date: '2022.11.30', metricLabel: 'USERS', metric: users.toLocaleString('en-US'), metricK: users / 1e6, year: 2022.91, dark: 1, spark: true });
-    finish(t, 1);
-    if (lt < .32) chroma(22 * (1 - lt / .32) * (Math.floor(lt * 30) % 2 ? 1 : -1));
-  }
-  // 100 little people, one lighting up per sixteenth, while the counter runs to a million
-  const PEOPLE = (() => { const out = []; for (let r = 0; r < 7; r++) for (let c = 0; c < 14; c++) out.push([1060 + c * 52, 520 + r * 62]); return out; })();
-  function usersBar(t) {
-    const b = k => bar(21, k);
-    kline([[S.f1, P.cream, b(0)], [S.f2, P.gold, b(.5)]], 150, 600, t, { font: 'cn', w: 900, size: 110, glow: .5 });
-    text(S.fSub, 154, 680, { font: 'cn', w: 500, size: 32, col: '#CFC2A8', alpha: seg(t, b(1), b(1.4)) });
-    PEOPLE.forEach(([x, y], i) => {
-      const lit = t > lerp(b(.5), b(3.6), i / PEOPLE.length), col = lit ? P.gold : '#5A5246';
-      new Art([G.circle(x, y - 22, 8, 16), G.circle(x, y + 8, 15, 20, Math.PI, TAU, 14)]).draw(seg(t, b(0) + i * .004, b(.3) + i * .004), { col, lw: 1.6, glow: lit ? .6 : 0 });
+    text(S.insN, st.x, by - 60, { font: 'cn', w: 500, size: 30, col: P.cream, align: 'center', alpha: easeOut(seg(t, b(2), b(2.4))), glow: .3 });
+    light(st.x, by + 60, 600, '#FFD9A0', .35);
+    const card = good => s => {
+      shape(rrect(-24 * s, -64 * s, 48 * s, 48 * s, 6 * s), 'card' + good + s, { fill: P.cream, ink: '#120F18', lw: 1.4 });
+      if (good) ink([[-13 * s, -40 * s], [-3 * s, -29 * s], [14 * s, -53 * s]], 5 * s, '#4E8A3E', 'ck' + s, { taper: false });
+      else { ink([[-12 * s, -52 * s], [12 * s, -28 * s]], 5 * s, '#B0382E', 'x1' + s, { taper: false }); ink([[12 * s, -52 * s], [-12 * s, -28 * s]], 5 * s, '#B0382E', 'x2' + s, { taper: false }); }
+    };
+    ['#4F7EA0', '#D8994A', '#6E8C52', '#B8607A', '#5E4E8A', '#3E8E8A'].forEach((c, i) => {
+      const up = t > b(0) - .2 && (i + beat) % 2 === 0, good = i !== 3 || beat < 2;
+      person(st.x - 300 + i * 115 + (i % 2) * 20, GROUND + 14 + (i % 2) * 12, 112 - (i % 3) * 8, { pose: up ? 'hold' : 'stand', col: c, key: 'crowd' + i, prop: up ? card(good) : null, flip: i > 2, rim: '#FFD9A0' });
     });
   }
 
-  scenes([[0, pages], [N0, night], [D0, chatgpt]]);
+  // Clawd walks the road with the camera, hopping on the beat; it jumps at the Copilot accept and the chain-of-thought
+  // star, and in bar 18 it steps into the crowd and raises the biggest ✓.
+  function guide(t, cx) {
+    const atCrowd = ease(seg(t, bar(18) - .25, bar(18) + .1)), walkX = cx - 360, crowdX = ST[2].x + 470;
+    const x = lerp(walkX, crowdX, atCrowd), hop = [bar(16, 2.5), bar(17, 3)].reduce((h, t0) => Math.max(h, t > t0 && t < t0 + .45 ? Math.sin(Math.PI * (t - t0) / .45) * 70 : 0), 0);
+    const beat = Math.floor(clamp((t - bar(18)) / BEAT, -1, 3.99)), up = t > bar(18) && beat % 2 === 1;
+    const prop = up ? u2 => { shape(rrect(-1.6 * u2, -3.6 * u2, 3.4 * u2, 3.4 * u2, .5 * u2), 'cbig', { fill: P.cream, ink: '#120F18', lw: 1.6, sharp: true }); ink([[-.8 * u2, -2 * u2], [0, -1.2 * u2], [1.2 * u2, -2.9 * u2]], .55 * u2, '#4E8A3E', 'cbck', { taper: false }); } : null;
+    clawd(x, GROUND + 16 - hop, 15, { arm: up ? 1 : hop > 0 ? .8 : .1, rim: '#FFD9A0', prop, bounce: 1.6 });
+  }
+  // the first stars: scattered, but on each downbeat they reach for a perfect grid and fall back
+  const SG = Array.from({ length: 66 }, (_, i) => ({ p: [hash(i * 1.7) * W, 40 + hash(i * 2.9 + 1) * 420], q: [300 + (i % 11) * 132, 90 + Math.floor(i / 11) * 62] }));
+  function orderStars(t, al, k) {
+    const pts = SG.map((s, i) => { const kk = clamp(al * (1.1 - .25 * hash(i + 4))); return [lerp(s.p[0], s.q[0], kk) + Math.sin(t * .4 + i) * 4, lerp(s.p[1], s.q[1], kk)]; });
+    if (al > .5) { X.save(); X.globalCompositeOperation = 'lighter'; X.strokeStyle = rgba('#FFE6B0', .35 * seg(al, .5, 1)); X.lineWidth = 1; X.beginPath();
+      pts.forEach((p, i) => { if (i % 11 < 10) { X.moveTo(...p); X.lineTo(...pts[i + 1]); } if (i + 11 < pts.length) { X.moveTo(...p); X.lineTo(...pts[i + 11]); } }); X.stroke(); X.restore(); }
+    pts.forEach(([x, y], i) => { const r = 1.6 + 1.8 * hash(i + 8) + 2.5 * al; light(x, y, r * 7, '#FFE6B0', (.25 + .5 * al) * seg(k, .2, .6)); X.fillStyle = rgba('#FFF6E2', .5 + .5 * al); X.beginPath(); X.arc(x, y, r, 0, TAU); X.fill(); });
+  }
+
+  // ================= bars 19–22: the city and the page =================
+  const N0 = bar(19), IN = bar(19, 1), ENTER = bar(19, 2), FREEZE = bar(19, 3.5), D0 = bar(20), OUT = bar(21), REV = bar(21) + .25, B22 = bar(22);
+  TOWERS.forEach(b => { b.h *= .62; }); TOWERS[13] = { x: 1080, w: 180, h: 400, top: 'flat' };
+  const GY = 1010, WIN = [1170, GY - 300];
+  const Q = T_('你好，你是谁？'), ANS = T_('你好！我是 ChatGPT，一个由 OpenAI 训练的大型语言模型。我可以回答问题、写文章、写代码、翻译，也可以陪你聊天。有什么可以帮你的吗？');
+  const USERS = T_('5 天 · 100 万用户'), USERS2 = T_('当时史上增长最快的消费级应用');
+  ['New chat', 'ChatGPT', 'Examples', 'Capabilities', 'Limitations', 'Regenerate response', 'Free Research Preview.'].forEach(T_);
+  const FIELD_CAM = t => ({ x: 0, h: lerp(160, 700, easeIO(seg(t, B22 - .2, B22 + 2.4))), z: -300 + 400 * seg(t, REV, B22 + 2.5), f: 1000, hy: lerp(600, 380, easeIO(seg(t, B22 - .2, B22 + 2.4))) });
+
+  // the city: a sea of lights to the horizon and the near skyline. R / Rs: how far the wave has rolled (ground / skyline)
+  function cityLights(t, R, Rs) {
+    screen(); sky(1, t);
+    camera(MAIN.cx, MAIN.cy, MAIN.z, MAIN.r);
+    const asleep = (x, z) => hash(x * .013 + z * .007) < .03 ? .18 : 0;
+    lightField(t, FIELD_CAM(t), (x, z) => Math.max(asleep(x, z), clamp((R - Math.hypot(x - 300, z - 200)) / 700)));
+    skyline(GY, t, (x, y) => clamp((Rs - Math.hypot(x - WIN[0], y - WIN[1])) / 140));
+    X.fillStyle = '#FFE9B0'; X.fillRect(WIN[0] - 22, WIN[1] - 16, 44, 32); EM.fillStyle = '#FFC46B'; EM.fillRect(WIN[0] - 22, WIN[1] - 16, 44, 32);
+    X.fillStyle = '#070812'; X.fillRect(WIN[0] - 1.5, WIN[1] - 16, 3, 32); X.fillRect(WIN[0] - 22, WIN[1] - 1.5, 44, 3);
+    light(WIN[0], WIN[1], 160, P.amber, 1); beam(WIN[0], WIN[1] + 16, Math.PI / 2, .6, 300, P.amber, .45);
+  }
+
+  function blackout(t) {                                       // 48.42–49.06: dark, then the push into the window
+    const k = easeIn(seg(t, N0 + .08, IN)), m = ease(seg(t, N0, IN));
+    MAIN = { cx: lerp(960, WIN[0], m), cy: lerp(540, WIN[1], m), z: lerp(1, 18, k), r: 0 };
+    cityLights(t, 0, 0);
+    screen(); text(S.date, W / 2, 230, { font: 'en', w: 700, size: 118, col: P.cream, align: 'center', track: 12, alpha: easeOut(seg(t, N0, N0 + .2)) * (1 - k), glow: .5, blur: (1 - seg(t, N0, N0 + .18)) * 14 });
+    hud(t, { date: '2022.11.30', chapter: 'III · 涌现', year: 2022.91, alpha: 1 - k });
+    post(t, { bloom: 1.2 });
+  }
+
+  // ---------- the page ----------
+  const CH = 4, STEP = BEAT / 4, NCH = Math.ceil([...ANS].length / CH);      // the answer: 4 characters per sixteenth
+  const chunksAt = t => t < D0 ? 0 : Math.min(NCH, 1 + Math.floor((t - D0) / STEP));
+  function uiState(t) {
+    if (t < ENTER) return { mode: 'welcome', input: typed(Q, t, IN + .1, ENTER - .12), caret: frac(bpOf(t) * 2) < .55 };
+    const n = chunksAt(t), ans = [...ANS].slice(0, n * CH).join(''), lastT = D0 + (n - 1) * STEP;
+    return { mode: 'chat', q: Q, answer: ans, waiting: t < D0, streaming: t >= D0 && n < NCH, caret: t > FREEZE && t < D0 ? true : frac(bpOf(t) * 2) < .55,
+      fresh: n ? Math.exp(-(t - lastT) * 10) : 0, regen: seg(t, D0 + NCH * STEP, D0 + NCH * STEP + .3) };
+  }
+  function room(t) {                                           // 49.06–53.76
+    const hitK = t > D0 ? kick(t, 7) : 0, enterK = t > ENTER ? Math.exp(-(t - ENTER) * 8) : 0;
+    const flood = easeIn(seg(t, OUT - .05, REV));
+    // wide on the welcome page and the Enter key; after Enter the camera glides in onto the conversation
+    const gl = easeIO(seg(t, ENTER + .05, D0 - .1)), [fx, fy] = [290 + 930 * .8375, 105 + 150 * .8375];
+    MAIN = { cx: lerp(960, fx, gl), cy: lerp(540, fy, gl), z: (lerp(1.02, 2.4, gl) + .12 * seg(t, D0, OUT) + .05 * hitK + .03 * enterK) * (1 + 1.5 * flood), r: lerp(0, -.012, gl) };
+    camera(MAIN.cx, MAIN.cy, MAIN.z);
+    X.fillStyle = '#0B0A13'; X.fillRect(-300, -300, W + 600, H + 600);
+    const st = uiState(t), pulse16 = st.fresh || 0;
+    light(960, 1150, 1300, '#DDE6FF', .25 + .2 * pulse16 + .4 * enterK);
+    // the monitor and the page on it
+    shape(rrect(250, 70, 1420, 905, 22), 'mon', { fill: '#121320', ink: '#2A2A3E', lw: 3, sharp: true });
+    const ui = chatUI(st), sx = 290, sy = 105, sw = 1340, sh = 838;
+    X.save(); X.globalAlpha = 1; X.drawImage(ui, sx, sy, sw, sh); X.restore();
+    EM.save(); EM.globalAlpha = .025 + .05 * pulse16; EM.drawImage(ui, sx, sy, sw, sh); EM.restore();
+    // the screen's own sheen and the light coming off the new words
+    const g = X.createLinearGradient(sx, sy, sx + sw, sy + sh); g.addColorStop(0, 'rgba(255,255,255,.07)'); g.addColorStop(.5, 'rgba(255,255,255,0)'); g.addColorStop(1, 'rgba(120,140,255,.05)');
+    X.fillStyle = g; X.fillRect(sx, sy, sw, sh);
+    if (t > D0) for (let i = 0; i < 26; i++) {                 // sparks leaping off the text on the kicks
+      const q = frac((t - D0) * .9 + hash(i)), px = sx + sw * (.42 + .4 * hash(i + 3)), py = sy + sh * (.17 + .12 * hash(i + 5)) - q * 260 * (1 + hash(i + 8));
+      light(px + Math.sin(q * 7 + i) * 30, py, 10 + 14 * (1 - q), '#9FFFE0', (1 - q) * (.4 + .6 * hitK));
+    }
+    ink([[960, 975], [960, 1080]], 40, '#141320', 'stand', { taper: false });
+    // Clawd on the desk, lit by the screen, slamming Enter
+    shape([[0, 1010], [W, 1010], [W + 200, 1300], [-200, 1300]], 'desk', { fill: '#141221', ink: null, edge: 0, sharp: true });
+    const press = t > ENTER - .03 ? Math.exp(-(t - ENTER) * 9) : 0;
+    shape(rrect(1450, 1020 + 8 * press, 170, 56, 8), 'enter', { fill: t > ENTER && t < ENTER + .4 ? '#FFE3A0' : '#2E2C40', ink: '#05040A', lw: 2, sharp: true, emit: t > ENTER && t < ENTER + .4 ? '#FFC46B' : null });
+    clawd(1640, 1062, 20, { look: -1, rim: '#C8D6FF', bounce: t > D0 ? 1.4 : 0, arm: t < ENTER - .22 ? 1 : t < ENTER + .3 ? lerp(1, -.25, easeIn(seg(t, ENTER - .22, ENTER))) : .2 + .8 * hitK });
+    light(1640, 980, 300, '#C8D6FF', .35);
+    const kf2 = seg(t, IN, IN + .2);                           // the window frame rushing past the lens
+    if (kf2 < 1) { const s2 = lerp(1, 7, easeIn(kf2)); X.fillStyle = '#05050A'; for (const d of [-1, 1]) { X.fillRect(W / 2 + d * 560 * s2 - 70 * s2, -200, 140 * s2, H + 400); X.fillRect(-200, H / 2 + d * 360 * s2 - 60 * s2, W + 400, 120 * s2); } }
+    screen();
+    if (flood > 0) { X.fillStyle = `rgba(255,248,232,${flood})`; X.fillRect(0, 0, W, H); }
+    hud(t, { date: '2022.11.30', chapter: 'III · 涌现', year: 2022.91, alpha: seg(t, IN + .2, IN + .6) * .8 * (1 - flood) });
+    post(t, { bloom: .55, vignette: lerp(1, .45, gl), flash: .35 * enterK + (t > D0 ? .35 * Math.exp(-(t - D0) * 6) : 0) + .12 * pulse16, ca: t > D0 && t < D0 + .25 ? 10 * (1 - (t - D0) / .25) : 0 });
+  }
+
+  // ---------- out over the city ----------
+  function reveal(t) {                                         // 53.76–
+    const lt = t - REV, k = expoOut(seg(t, REV, REV + 1.5));
+    const [sx, sy] = lt < .4 ? shake(t, 12 * (1 - lt / .4)) : [0, 0];
+    MAIN = { cx: lerp(WIN[0], 960, k) + sx, cy: lerp(WIN[1], 540, k) + sy - 330 * easeIO(seg(t, B22 - .2, B22 + 2.4)), z: lerp(16, .95, k) * (1 + .02 * kick(t)), r: 0 };
+    const R = 13000 * expoOut(seg(t, REV, REV + 4.2)), Rs = 2600 * expoOut(seg(t, REV, REV + 1.6));
+    cityLights(t, R, Rs);
+    camera(MAIN.cx, MAIN.cy, MAIN.z); burst(WIN[0], WIN[1], t, REV, { life: 2.6 });
+    screen();
+    const from = (() => { camera(MAIN.cx, MAIN.cy, MAIN.z); const p = toScreen(...WIN); screen(); return p; })();
+    lightType(S.name, W / 2, 250, t, REV, { from, size: 200, land: 1.2 });
+    text(S.sub, W / 2, 352, { font: 'mono', w: 500, size: 26, col: P.cream, align: 'center', track: 8, alpha: seg(t, REV + 1.2, REV + 1.5) });
+    const swap = seg(t, B22 - .15, B22 + .15);
+    text(S.tag, W / 2, 420, { font: 'cn', w: 700, size: 40, col: '#FFE6B0', align: 'center', alpha: seg(t, REV + 1.5, REV + 1.8) * (1 - swap), glow: .3 });
+    if (swap > 0) {
+      const u = expoOut(seg(t, B22, B22 + .4));
+      text(USERS, W / 2, 440 + (1 - u) * 20, { font: 'cn', w: 900, size: 72, col: '#FFFFFF', align: 'center', alpha: u, glow: .5, blur: (1 - u) * 10 });
+      text(USERS2, W / 2, 500, { font: 'cn', w: 500, size: 30, col: '#E9DFCC', align: 'center', alpha: seg(t, bar(22, 1), bar(22, 1.4)) });
+    }
+    seal('ChatGPT', 1720, 170, 80, t, REV + 1.4);
+    hud(t, { date: t < B22 ? '2022.11.30' : '2022.12.05', chapter: 'III · 涌现', year: kf(t, [[REV, 2022.91], [B22 + 2, 2022.93]]), alpha: seg(t, REV + .8, REV + 1.4) });
+    post(t, { bloom: 1, flash: 1.2 * Math.exp(-lt * 6), ca: lt < .3 ? 14 * (1 - lt / .3) : 0 });
+  }
+
+  MBLUR = t => (t > N0 + .05 && t < IN + .25) || (t > OUT - .05 && t < REV + .9) || (t > D0 - .02 && t < D0 + .2) ? 6
+    : [17, 18].some(n => t > bar(n) - .3 && t < bar(n) + .1) ? 6 : [16, 19].some(n => t > bar(n) - .25 && t < bar(n) + .2) ? 3 : 1;
+  scenes([[0, valley], [N0, blackout], [IN, room], [REV, reveal]]);
 })();
