@@ -28,8 +28,8 @@
 
   // ---------- the camera: a steady drift with a surge into every downbeat ----------
   const surge = t => { let s = 0; for (let n = 15; n <= 19; n++) s += 140 * easeOut(seg(t, bar(n) - .25, bar(n) + .35)); return s; };
-  const whip = t => [17, 18].reduce((s, n) => s + 520 * easeIO(seg(t, bar(n) - .3, bar(n) + .05)), 0);   // whip pans into bars 17, 18
-  const camX0 = t => 900 + 300 * (pace(t) - 40) + surge(t) + whip(t);
+  const whip = t => [17, 18].reduce((s, n) => s + (520 + whipX(tt => 300 * tt, n)) * easeIO(seg(t, bar(n) - .3, bar(n) + .05)), 0);   // whip pans into bars 17, 18
+  const DV = paced(tt => 300 * tt, bar(14), bar(24)), camX0 = t => 900 + DV(t) - DV(40) + RK() * surge(t) + whip(t);
   const OFF = window.CH1_END_X != null ? window.CH1_END_X - camX0(bar(16) - .3) : 0;   // carry on from where chapter 1's camera is
   const camX = t => camX0(t) + OFF;
   const camR = t => [17, 18].reduce((r, n) => r + .035 * Math.sin(Math.PI * seg(t, bar(n) - .3, bar(n) + .05)) * (n % 2 ? 1 : -1), 0);

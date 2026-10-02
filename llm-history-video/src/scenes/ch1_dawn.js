@@ -60,8 +60,9 @@
   const speed = t => t < bar(4) ? 280 * t : 280 * bar(4) + 300 * (t - bar(4));
   const surge = t => { let s = 0; for (let n = 1; n <= 16; n++) s += (n < 4 ? 80 : 140) * easeOut(seg(t, bar(n) - .25, bar(n) + .35)); return s; };
   const WHIPS = [9, 10, 11, 12, 16];
-  const whip = t => WHIPS.reduce((s, n) => s + 520 * easeIO(seg(t, bar(n) - .3, bar(n) + .05)), 0);
-  const camX = t => 600 + speed(pace(t)) + surge(t) + whip(t);
+  const whip = t => WHIPS.reduce((s, n) => s + (520 + whipX(speed, n)) * easeIO(seg(t, bar(n) - .3, bar(n) + .05)), 0);
+  const SP = paced(speed, 0, bar(17) + 2, [0, 1, 2, 3, 14, 15]);   // Shannon, Turing, ELIZA, word2vec; the easel and the API sign
+  const camX = t => 600 + SP(t) + RK() * surge(t) + whip(t);
   const camR = t => WHIPS.reduce((r, n) => r + .035 * Math.sin(Math.PI * seg(t, bar(n) - .3, bar(n) + .05)) * (n % 2 ? 1 : -1), 0);
   const crane = t => -420 * (1 - easeIO(seg(t, bar(0, 3), bar(1) + .4)));      // the opening: looking up into the sky
   const V = () => window.VALLEY, dusk = t => easeIO(seg(t, bar(15, .5), END));           // afternoon → the valley's dusk
@@ -351,7 +352,7 @@
     for (let i = 0; i < 14; i++) { const gx = RX - 377 + i * 58, gy = 770;
       shape(rrect(gx - 21, gy - 15, 42, 30, 4), 'gpu' + i, { fill: g > 0 ? mix('#2A2A3A', '#3A5A2A', g) : '#22222E', ink: '#0B0A12', lw: 1.2, sharp: true, alpha: A * seg(t, bar(8, 1.6), bar(8, 1.9)) });
       if (g > 0) { X.fillStyle = rgba('#9CFF7A', A * g * (.6 + .4 * kick(t, 4))); X.fillRect(gx - 13, gy - 4, 26, 8); EM.fillStyle = rgba('#7CFF5A', g * A); EM.fillRect(gx - 13, gy - 4, 26, 8); } }
-    caption(S.gpuL2, RX, 838, { size: 26, alpha: seg(t, bar(8, 2.19), bar(8, 2.5)) * A });
+    caption(S.gpuL2, RX, 838, { size: 26, alpha: seg(t, bar(8, 1.6), bar(8, 1.9)) * A });   // with the rack, so it is read before the whip
   }
 
   // ---------- 2020.06: the OpenAI API — threads of light from the tower to the windows of the town ----------

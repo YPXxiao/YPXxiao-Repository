@@ -220,12 +220,12 @@
   const hitP = (t, list, k = 5) => list.reduce((m, ti) => Math.max(m, t >= ti ? Math.exp(-(t - ti) * k) : 0), 0);
   const SL_T = [bar(31, .5), bar(31, .97), bar(31, 1.48), bar(31, 1.74), bar(31, 1.99), bar(31, 2.25), bar(31, 2.5), bar(31, 2.76), bar(31, 2.98), bar(31, 3.23), bar(31, 3.49)];
   const surge = t => { let s = 0; for (const n of [29, 31]) s += 140 * easeOut(seg(t, bar(n) - .25, bar(n) + .35)); return s; };
-  const whip = t => 520 * easeIO(seg(t, B30 - .3, B30 + .05));
+  const whip = t => (520 + whipX(drift, 30)) * easeIO(seg(t, B30 - .3, B30 + .05));
   // the drift slows to a walk while the Bing screen is read (bar 30 to mid-bar 31), never stopping
   const slow = t => 1 - .72 * easeIO(seg(t, B30 + .2, bar(30, 1.2))) * (1 - easeIO(seg(t, bar(31, 2), bar(31, 3.5))));
   const DT = 1 / 240, DRIFT = (() => { const a = []; let x = 0; for (let tt = B28; tt <= B32 + 1; tt += DT) { a.push(x); x += 300 * slow(tt) * DT; } return a; })();
   const drift = t => { const f = (t - B28) / DT, i = clamp(Math.floor(f), 0, DRIFT.length - 2); return lerp(DRIFT[i], DRIFT[i + 1], f - i); };
-  const camX = t => drift(pace(t)) + surge(t) + whip(t);
+  const DR = paced(drift, B28, B32 + 1), camX = t => DR(t) + RK() * surge(t) + whip(t);
   const whipR = t => .035 * Math.sin(Math.PI * seg(t, B30 - .3, B30 + .05));
   const CRX = camX(bar(28) + 1.6), BX = camX(bar(30, 2));                  // the Code Red campus, the Bing screen
   const LABS = Array.from({ length: 8 }, (_, j) => ({ x: CRX * .2 - 700 + j * 250 + 60 * hash(j + 3), w: 120 + 70 * hash(j + 5), h: 140 + 160 * hash(j + 9), on: LAB_T[j] }));

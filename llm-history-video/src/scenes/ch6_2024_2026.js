@@ -70,11 +70,11 @@
   // ================= the camera on the road at dawn (bars 56, 60–74) =================
   const WH = [60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70];
   const surge = t => { let s = 0; for (let n = 57; n <= 71; n++) s += 140 * easeOut(seg(t, bar(n) - .25, bar(n) + .35)); return s; };
-  const whip = t => WH.reduce((s, n) => s + 520 * easeIO(seg(t, bar(n) - .3, bar(n) + .05)), 0);
+  const whip = t => WH.reduce((s, n) => s + (520 + whipX(drift, n)) * easeIO(seg(t, bar(n) - .3, bar(n) + .05)), 0);
   const slowK = t => 1 - easeIO(seg(t, B72 - .3, bar(72, 2.2)));               // the road ends: the camera comes to rest
   const DT = 1 / 240, DRIFT = (() => { const a = []; let x = 0; for (let tt = B56; tt <= END + 1; tt += DT) { a.push(x); x += 300 * slowK(tt) * DT; } return a; })();
   const drift = t => { const f = (t - B56) / DT, i = clamp(Math.floor(f), 0, DRIFT.length - 2); return lerp(DRIFT[i], DRIFT[i + 1], f - i); };
-  const camX = t => drift(pace(t)) + surge(t) + whip(t);
+  const DR = paced(drift, B56, END + 1), camX = t => DR(t) + RK() * surge(t) + whip(t);
   const camR = t => WH.reduce((r, n) => r + .03 * Math.sin(Math.PI * seg(t, bar(n) - .3, bar(n) + .05)) * (n % 2 ? 1 : -1), 0);
   const STX = (n, b = 1.3) => camX(bar(n) + b) - 120;
   const X56 = STX(56, 1.1), XS = {}; for (let n = 60; n <= 70; n++) XS[n] = STX(n);
@@ -696,18 +696,18 @@
     X.save(); X.translate(lx, GROUND + 4); X.scale(pop, pop); X.translate(-lx, -(GROUND + 4)); lobsterShape(lx, GROUND + 4, 1.45, 'lob', false); X.restore();
     X.fillStyle = '#F4E6C8'; X.beginPath(); X.roundRect(lx - 80, GROUND - 200, 160, 44, 10); X.fill(); text(S.claw[m], lx, GROUND - 169, { font: 'serif', w: 700, size: 26, col: '#8A1A10', align: 'center' });
     if (m && t < molts[m - 1] + .3) light(lx, GROUND - 60, 300, '#FFB090', 1 - (t - molts[m - 1]) / .3);
-    // the Moltbook tank: lobsters chatting, people pressed to the glass
-    const ta = seg(t, bar(64, 2.9), bar(64, 3.3)), gx = x + 160, gw = 560, gh = 340;
+    // the Moltbook tank: lobsters chatting, people pressed to the glass (up after the first molt, so its label is read before the whip)
+    const ta = seg(t, bar(64, 1.6), bar(64, 2)), gx = x + 160, gw = 560, gh = 340;
     if (ta > 0) {
       X.save(); X.globalAlpha = ta;
       X.fillStyle = 'rgba(120,190,220,.28)'; X.fillRect(gx, GROUND - gh + 14, gw, gh); X.strokeStyle = 'rgba(220,240,255,.9)'; X.lineWidth = 4; X.strokeRect(gx, GROUND - gh + 14, gw, gh);
       X.restore();
       for (let k = 0; k < 7; k++) { const px = gx + 70 + (k % 4) * 130 + (k > 3 ? 60 : 0), py = GROUND - 30 - (k > 3 ? 120 : 0); X.save(); X.globalAlpha = ta; lobsterShape(px, py, .38, 'tk' + k, false); X.restore();
-        const bt = bar(64, 3) + k * .06; if (t > bt) { X.fillStyle = rgba('#FFFFFF', ta); X.beginPath(); X.roundRect(px + 10, py - 96, 70, 32, 10); X.fill(); for (let d = 0; d < 3; d++) { X.fillStyle = rgba('#888888', ta); X.beginPath(); X.arc(px + 28 + d * 17, py - 80, 3.5, 0, TAU); X.fill(); } } }
+        const bt = bar(64, 2.3) + k * .1; if (t > bt) { X.fillStyle = rgba('#FFFFFF', ta); X.beginPath(); X.roundRect(px + 10, py - 96, 70, 32, 10); X.fill(); for (let d = 0; d < 3; d++) { X.fillStyle = rgba('#888888', ta); X.beginPath(); X.arc(px + 28 + d * 17, py - 80, 3.5, 0, TAU); X.fill(); } } }
       text(S.molt, gx + gw / 2, GROUND - gh - 14, { font: 'cn', w: 700, size: 28, col: '#FFF1D0', align: 'center', glow: .35, alpha: ta });
       for (const [dx, c] of [[-50, '#4F7EA0'], [gw + 50, '#B8607A']]) person(gx + dx, GROUND + 14, 120, { pose: 'point', col: c, key: 'mb' + dx, flip: dx > 0 });
     }
-    text(S.clawL, x - 260, GROUND - 520, { font: 'cn', w: 700, size: 30, col: '#FFF1D0', align: 'center', glow: .4, alpha: seg(t, bar(64, 2.22), bar(64, 2.5)) * (1 - seg(t, bar(65) - .4, bar(65) - .1)) });
+    text(S.clawL, x - 260, GROUND - 520, { font: 'cn', w: 700, size: 30, col: '#FFF1D0', align: 'center', glow: .4, alpha: seg(t, bar(64, 1), bar(64, 1.3)) * (1 - seg(t, bar(65) - .4, bar(65) - .1)) });   // up early enough to be read
   }
   function cowork(t, x) {
     const b = bar(65), falls = [.69, 1.67, 2.18, 2.67, 3.44, 3.97].map(bt => bar(65, bt));

@@ -51,11 +51,11 @@
   // ---------- the camera: the usual drift, a surge into every downbeat, a whip into each new station ----------
   const WH = [34, 35, 36, 37, 40, 42, 44, 45, 46, 47, 48, 49, 50];
   const surge = t => { let s = 0; for (let n = 33; n <= 50; n++) s += 140 * easeOut(seg(t, bar(n) - .25, bar(n) + .35)); return s; };
-  const whip = t => WH.reduce((s, n) => s + 520 * easeIO(seg(t, bar(n) - .3, bar(n) + .05)), 0);
+  const whip = t => WH.reduce((s, n) => s + (520 + whipX(drift, n)) * easeIO(seg(t, bar(n) - .3, bar(n) + .05)), 0);
   const slowK = t => (1 - .6 * easeIO(seg(t, bar(50) + .1, bar(50, 1)))) * (1 - easeIO(seg(t, bar(51, 3), B52 + .4)));   // read slowly, then held: o1 starts from this board
   const DT = 1 / 240, DRIFT = (() => { const a = []; let x = 0; for (let tt = B32; tt <= B52 + 12; tt += DT) { a.push(x); x += 300 * slowK(tt) * DT; } return a; })();
   const drift = t => { const f = (t - B32) / DT, i = clamp(Math.floor(f), 0, DRIFT.length - 2); return lerp(DRIFT[i], DRIFT[i + 1], f - i); };
-  const camX = t => drift(pace(t)) + surge(t) + whip(t);
+  const DR = paced(drift, B32, B52 + 12), camX = t => DR(t) + RK() * surge(t) + whip(t);
   const camR = t => WH.reduce((r, n) => r + .03 * Math.sin(Math.PI * seg(t, bar(n) - .3, bar(n) + .05)) * (n % 2 ? 1 : -1), 0);
   const crane = t => -330 * easeIO(seg(t, bar(38, 2), bar(39, 2))) * (1 - easeIO(seg(t, bar(39, 3.2), bar(40) + .05)));   // up to the lanterns
   const STX = (n, b = 1.3) => camX(bar(n) + b) - 120;
@@ -256,7 +256,7 @@
     if (r(1.93)) text(S.joke, wx + ww / 2, wy + 74, { font: 'serif', w: 700, size: 28, col: '#111', align: 'center' });
     if (r(2.44)) { text(S.j1, wx + 24, wy + 130, { font: 'serif', w: 600, size: 15, col: '#333' }); shape(rrect(wx + 24, wy + 146, 220, 34, 8), 'btn1', { fill: '#10A37F', edge: 0, sharp: true }); text(S.punch, wx + 134, wy + 168, { font: 'serif', w: 600, size: 14, col: '#FFF', align: 'center' }); }
     if (r(2.93)) { for (let k = 0; k < 2; k++) { X.fillStyle = '#DDD'; X.fillRect(wx + 24, wy + 220 + k * 18, 280 - k * 60, 8); } shape(rrect(wx + 24, wy + 266, 220, 34, 8), 'btn2', { fill: '#10A37F', edge: 0, sharp: true }); text(S.punch, wx + 134, wy + 288, { font: 'serif', w: 600, size: 14, col: '#FFF', align: 'center' }); }
-    if (r(3.43)) { X.fillStyle = '#10A37F'; X.fillRect(sx, sy + sh - 54, sw, 54); text(S.demo, x, sy + sh - 18, { font: 'cn', w: 900, size: 30, col: '#FFFFFF', align: 'center' }); }
+    if (t > b + .15) { X.fillStyle = '#10A37F'; X.fillRect(sx, sy + sh - 54, sw, 54); text(S.demo, x, sy + sh - 18, { font: 'cn', w: 900, size: 30, col: '#FFFFFF', align: 'center' }); }   // the caption comes with the photo, so it is read before the whip
   }
   function calendar(t, x) {                                           // 14 March 2023, three stickers on the beats
     const b = bar(36), cw = 420, ch = 520, cx = x - cw / 2, cy = GROUND - 640;
@@ -382,7 +382,7 @@
       if (t < t0 + .3) light(px, GROUND - 60, 220, '#FFD9A0', 1 - (t - t0) / .3);
     });
     text(S.c3, x + 20, GROUND - 470, { font: 'serif', w: 700, size: 46, col: '#F2B49A', align: 'center', glow: .5, alpha: seg(t, bar(46) - .1, bar(46) + .2) });
-    text(S.c3L, x + 20, GROUND - 418, { font: 'cn', w: 700, size: 28, col: '#FFF1D0', align: 'center', glow: .3, alpha: seg(t, bar(46, 2.22), bar(46, 2.6)) });
+    text(S.c3L, x + 20, GROUND - 418, { font: 'cn', w: 700, size: 28, col: '#FFF1D0', align: 'center', glow: .3, alpha: seg(t, bar(46, .5), bar(46, .85)) });   // with the title, so it is read before the whip
   }
 
   // ---------- 2024.05: GPT-4o, a giant phone in voice mode ----------
