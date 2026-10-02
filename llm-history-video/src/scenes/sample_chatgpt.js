@@ -168,7 +168,7 @@
   // Clawd walks the road with the camera, hopping on the beat; it jumps at the Copilot accept and the chain-of-thought
   // star, and in bar 18 it steps into the crowd and raises the biggest ✓.
   function guide(t, cx) {
-    const atCrowd = ease(seg(t, bar(18) - .25, bar(18) + .1)), walkX = cx - 360 + walkAhead(t), crowdX = ST[2].x + 470;
+    const atCrowd = ease(seg(t, bar(18) - .25, bar(18) + .1)), walkX = cx - 360, crowdX = ST[2].x + 470;
     const x = lerp(walkX, crowdX, atCrowd), hop = [bar(16, 2.5), bar(17, 3)].reduce((h, t0) => Math.max(h, t > t0 && t < t0 + .45 ? Math.sin(Math.PI * (t - t0) / .45) * 70 : 0), 0);
     const beat = Math.floor(clamp((t - bar(18)) / BEAT, -1, 3.99)), up = t > bar(18) && beat % 2 === 1;
     const prop = up ? u2 => { shape(rrect(-1.6 * u2, -3.6 * u2, 3.4 * u2, 3.4 * u2, .5 * u2), 'cbig', { fill: P.cream, ink: '#120F18', lw: 1.6, sharp: true }); ink([[-.8 * u2, -2 * u2], [0, -1.2 * u2], [1.2 * u2, -2.9 * u2]], .55 * u2, '#4E8A3E', 'cbck', { taper: false }); } : null;

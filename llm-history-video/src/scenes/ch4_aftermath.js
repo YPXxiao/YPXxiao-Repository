@@ -259,7 +259,7 @@
       for (let i = 0; i < 9; i++) light(c - 1100 + frac(i / 9 + t * .06) * 2200, GROUND + 54, 50, P.amber, .5);
       if (t < B30 + 2) codeRed(t, CRX);
       if (t > B28 + 2) bingScreen(t, BX);
-      const look = t > bar(31, .5) ? 1 : 0, clX = c - 360 + walkAhead(t);
+      const look = t > bar(31, .5) ? 1 : 0, clX = c - 360;
       clawd(clX, GROUND + 16, 15, { arm: look ? .8 : .1, rim: '#CFE0FF', bounce: 1.6 });
       if (t > bar(31, 2.25) && t < B32) { const dy = 30 * frac((t - bar(31, 2.25)) * 1.4);     // Clawd, reading the egg, sweats
         shape([[clX + 70, GROUND - 120 + dy], [clX + 62, GROUND - 100 + dy], [clX + 70, GROUND - 92 + dy], [clX + 78, GROUND - 100 + dy]], 'sweat', { fill: '#BFE4FF', ink: '#07060C', lw: 1.4, emit: '#BFE4FF' }); }
