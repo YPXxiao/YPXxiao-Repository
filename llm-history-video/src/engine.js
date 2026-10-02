@@ -35,7 +35,10 @@ function kf(t, keys, e = ease) {
 // 30 fps comfort: when the film is rendered at 30 fps the hand-drawn boil changes 10 times a second and the grain and shakes
 // 15 (even cadences on 30 frames), and they follow the frame's own time, not each motion-blur sub-frame
 const FPS_Q = +new URLSearchParams(location.search).get('fps') || 0;   // render.mjs passes ?fps= so that load-time layout already knows
-const LOWFPS = () => (window.FPS || FPS_Q || 60) <= 30;
+// ?look=30: the 30 fps look at any output rate. A 60 fps render then draws every frame exactly as the 30 fps render would at
+// that moment, so a platform that cuts it to 30 fps shows the 30 fps cut, and 60 fps viewers get the same look, smoother.
+const LOOK30 = new URLSearchParams(location.search).get('look') === '30';
+const LOWFPS = () => LOOK30 || (window.FPS || FPS_Q || 60) <= 30;
 let FT = null;
 const shake = (t, amt) => { const f = Math.floor((FT ?? t) * (LOWFPS() ? 15 : 24)); return [(hash(f * 1.7) - .5) * 2 * amt, (hash(f * 2.3 + 9) - .5) * 2 * amt]; };
 // 30 fps reading pace: at 30 fps, text riding the road's steady 300 px/s moves 10 px a frame and doubles on screen. So on the 30 fps
