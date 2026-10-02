@@ -275,7 +275,7 @@ function burst(x, y, t, t0, o = {}) {
 // letters, staggered; once they land the word solidifies with a sheen sweeping across it.
 function lightType(str, cx, cy, t, t0, o = {}) {
   const lt = t - t0; if (lt < 0) return;
-  const f = { font: o.font || 'en', w: o.w || 900, size: o.size || 220, track: o.track ?? 8 }, pts = glyphPoints(str, f, o.step || 7), from = o.from || [cx, cy];
+  const f = { font: o.font === 'cn' && !CJK.test(str) ? 'serif' : o.font || 'en', w: o.w || 900, size: o.size || 220, track: o.track ?? 8 }, pts = glyphPoints(str, f, o.step || 7), from = o.from || [cx, cy];
   const land = o.land ?? 1.3, solid = seg(lt, land - .25, land + .2), A = o.alpha ?? 1; if (A <= .003) return;
   for (let i = 0; i < pts.length; i++) {
     const h = hash(i * 1.37), a = h * TAU, sp = 300 + 700 * hash(i + 9), d0 = .25 + .35 * hash(i + 4), k = easeIO(seg(lt, d0, d0 + .55 + .3 * hash(i + 2)));
@@ -369,5 +369,5 @@ function board(x, y, w, h, lines, o = {}) {
   shape(rrect(x, y, w, h, kind === 'paper' ? 4 : 10), key, { fill, ink, lw: 2, sharp: true, edge: 1.2, edgeW: 14 });
   if (kind === 'wood') for (let i = 1; i < 4; i++) { X.strokeStyle = 'rgba(70,40,20,.25)'; X.lineWidth = 1.2; X.beginPath(); X.moveTo(x + 10, y + h * i / 4 + Math.sin(i) * 3); X.lineTo(x + w - 10, y + h * i / 4 - Math.sin(i) * 3); X.stroke(); }
   X.restore();
-  if (k > .8) lines.forEach(([s, size, col, font, dy, wgt]) => text(s, x + w / 2, y + dy, { font: font || 'cn', w: wgt || 900, size, col: col || ink, align: 'center', track: font === 'en' || font === 'mono' ? 2 : 1 }));
+  if (k > .8) lines.forEach(([s, size, col, font, dy, wgt]) => text(s, x + w / 2, y + dy, { font: font || 'cn', w: wgt || 900, size, col: col || ink, align: 'center', track: font === 'en' || font === 'mono' ? 2 : 1, maxW: w - 28 }));
 }

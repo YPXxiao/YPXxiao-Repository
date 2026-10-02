@@ -344,7 +344,7 @@
       text(str, sx + 70, y, { font: 'cn', w: 500, size: 19, col: rgba('#444444', q) }); };
     step('正在搜索：东京 3 日行程', R1 + 90, bar(30, .99)); step('正在为你生成答案…', R1 + 120, bar(30, 1.5));
     if (t > bar(30, 1.98)) {                                                // Bing's answer: a white card, streaming in sixteenths
-      const n = Math.min(S.ba.length + S.ba2.length, Math.floor((t - bar(30, 1.98)) / (BEAT / 4)) * 3), a1 = S.ba.slice(0, n), a2 = n > S.ba.length ? S.ba2.slice(0, n - S.ba.length) : '';
+      const n = Math.min(zlen(S.ba) + zlen(S.ba2), Math.floor((t - bar(30, 1.98)) / (BEAT / 4)) * 3), a1 = part(S.ba, n), a2 = n > zlen(S.ba) ? part(S.ba2, n - zlen(S.ba)) : '';
       X.save(); X.shadowColor = 'rgba(30,40,80,.18)'; X.shadowBlur = 14; X.fillStyle = '#FFFFFF'; X.beginPath(); X.roundRect(sx + 40, R1 + 144, 640, 196, [18, 18, 18, 4]); X.fill(); X.restore();
       text(a1, sx + 66, R1 + 188, { font: 'cn', w: 700, size: 24, col: '#111111' });
       text(a2, sx + 66, R1 + 226, { font: 'cn', w: 500, size: 22, col: '#222222' });
@@ -360,10 +360,10 @@
     if (t > bar(31, .5)) { const w2 = measure(S.sq, qf) + 44, gb = X.createLinearGradient(sx + sw - 40 - w2, 0, sx + sw - 40, 0); gb.addColorStop(0, '#174AE4'); gb.addColorStop(1, '#7B57D9');
       X.fillStyle = gb; X.beginPath(); X.roundRect(sx + sw - 40 - w2, R2, w2, 52, [18, 18, 4, 18]); X.fill(); text(S.sq, sx + sw - 40 - w2 + 22, R2 + 35, { ...qf, col: '#FFFFFF' }); }
     if (t > bar(31, .97)) {
-      const f1 = { font: 'cn', w: 700, size: 24 }, n1 = Math.floor((t - bar(31, .97)) / (BEAT / 4)) * 3, a1 = S.sa1.slice(0, n1), a2 = t > bar(31, 1.74) ? S.sa2.slice(0, Math.floor((t - bar(31, 1.74)) / (BEAT / 4)) * 3) : '';
+      const f1 = { font: 'cn', w: 700, size: 24 }, n1 = Math.floor((t - bar(31, .97)) / (BEAT / 4)) * 3, a1 = part(S.sa1, n1), a2 = t > bar(31, 1.74) ? part(S.sa2, Math.floor((t - bar(31, 1.74)) / (BEAT / 4)) * 3) : '';
       X.save(); X.shadowColor = 'rgba(30,40,80,.18)'; X.shadowBlur = 14; X.fillStyle = '#FFFFFF'; X.beginPath(); X.roundRect(sx + 40, R2 + 74, 520, 110, [18, 18, 18, 4]); X.fill(); X.restore();
       text(a1, sx + 66, R2 + 118, { ...f1, col: '#111111' }); text(a2, sx + 66, R2 + 158, { ...f1, w: 500, col: '#222222' });
-      if (n1 >= S.sa1.length) { const hx = sx + 70 + measure(S.sa1, f1), hy = R2 + 108, hp = [];         // a small heart after it
+      if (n1 >= zlen(S.sa1)) { const hx = sx + 70 + measure(S.sa1, f1), hy = R2 + 108, hp = [];         // a small heart after it
         for (let i = 0; i <= 30; i++) { const a = i / 30 * TAU; hp.push([hx + 16 * Math.sin(a) ** 3 * .7, hy - (13 * Math.cos(a) - 5 * Math.cos(2 * a) - 2 * Math.cos(3 * a) - Math.cos(4 * a)) * .7]); }
         X.fillStyle = '#FF5A9A'; X.beginPath(); hp.forEach((q, i) => (i ? X.lineTo : X.moveTo).call(X, ...q)); X.closePath(); X.fill(); }
     }

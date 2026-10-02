@@ -128,7 +128,7 @@
     light(bx + bw / 2, by - 60, 520, '#FFE6B0', .35);                                             // a lamp over the board
     const chalk = '#E9E6D6', ca = easeOut(seg(t, b(0) - .1, b(.3)));
     text(S.cot, bx + 40, by + 70, { font: 'cn', w: 900, size: 54, col: chalk, alpha: ca });
-    text(S.cotEn, bx + 220, by + 66, { font: 'en', w: 700, size: 24, col: chalk, alpha: ca * .8, track: 3 });
+    if (CJK.test(S.cot)) text(S.cotEn, bx + 220, by + 66, { font: 'en', w: 700, size: 24, col: chalk, alpha: ca * .8, track: 3 });
     text(S.cotD, bx + 42, by + 112, { font: 'cn', w: 500, size: 26, col: chalk, alpha: easeOut(seg(t, b(.3), b(.6))) * .85 });
     for (let i = 0; i < 4; i++) {
       if (t < b(i)) continue;
@@ -214,11 +214,11 @@
   }
 
   // ---------- the page ----------
-  const CH = 4, STEP = BEAT / 4, NCH = Math.ceil([...ANS].length / CH);      // the answer: 4 characters per sixteenth
+  const STEP = BEAT / 4, NCH = Math.ceil(zlen(ANS) / 4), CH = [...ANS].length / NCH;   // the answer: a sixteenth per 4 characters of the Chinese
   const chunksAt = t => t < D0 ? 0 : Math.min(NCH, 1 + Math.floor((t - D0) / STEP));
   function uiState(t) {
     if (t < ENTER) return { mode: 'welcome', input: typed(Q, t, IN + .1, ENTER - .12), caret: frac(bpOf(t) * 2) < .55 };
-    const n = chunksAt(t), ans = [...ANS].slice(0, n * CH).join(''), lastT = D0 + (n - 1) * STEP;
+    const n = chunksAt(t), ans = [...ANS].slice(0, Math.round(n * CH)).join(''), lastT = D0 + (n - 1) * STEP;
     return { mode: 'chat', q: Q, answer: ans, waiting: t < D0, streaming: t >= D0 && n < NCH, caret: t > FREEZE && t < D0 ? true : frac(bpOf(t) * 2) < .55,
       fresh: n ? Math.exp(-(t - lastT) * 10) : 0, regen: seg(t, D0 + NCH * STEP, D0 + NCH * STEP + .3) };
   }

@@ -47,7 +47,7 @@
     s19: T_('2019.02'), g2: T_('GPT-2'), g2L: T_('“太危险”，暂不完整发布'),
     sl: T_('SCALING LAWS'), slD: T_('2020.01'), slL: T_('越大越强，而且可以预测'), cx: T_('算力 →'), cy: T_('损失'),
     g3: T_('GPT-3'), g3S: T_('1750 亿参数 · 2020.05'), g3L: T_('给几个例子，它就会'), icl: T_('上下文学习：不改一个参数，看几个例子就学会'),
-    title: T_('大模型编年史'), titleEn: T_('A CHRONICLE OF LARGE LANGUAGE MODELS'), titleY: T_('1948 — 2026'),
+    title: T_('大模型编年史'), titleEn: T_('A HISTORY OF LARGE LANGUAGE MODELS'), titleY: T_('1948 — 2026'),
     c1: T_('猫 → cat'), c2: T_('狗 → dog'), c3: T_('鸟 → '), bird: T_('bird'), q: T_('?'),
   };
   PAPER.forEach(l => T_(l[0])); ABSTRACT.split(' ').forEach(T_);
@@ -542,7 +542,7 @@
     if (t > bar(1) + .3) return;
     screen();
     const lift = (crane(t) + 420) * .78, out = 1 - seg(t, bar(0, 3.5), bar(1, .75)), y = 410 - lift;
-    lightType(S.title, W / 2, y, t, bar(0, .5), { from: [W / 2 - 590, 1180], font: 'cn', w: 900, size: 156, track: 30, land: bar(0, 2.5) - bar(0, .5), alpha: out });
+    lightType(S.title, W / 2, y, t, bar(0, .5), { from: [W / 2 - 590, 1180], font: 'en', w: 900, size: 112, track: 10, land: bar(0, 2.5) - bar(0, .5), alpha: out });
     const la = seg(t, bar(0, 2.5), bar(0, 3)) * out, rule = easeOut(seg(t, bar(0, 2.5), bar(0, 3.5)));
     text(S.titleEn, W / 2, y + 112, { font: 'mono', w: 500, size: 24, col: '#FFF1D0', align: 'center', track: 9, alpha: la });
     X.save(); X.globalAlpha = out; X.strokeStyle = rgba('#F2B655', .9); X.lineWidth = 2;

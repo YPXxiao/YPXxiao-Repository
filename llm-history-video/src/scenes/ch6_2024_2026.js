@@ -199,8 +199,8 @@
       } else { text(S.done, L + 50, 270, { font: 'ui', w: 600, size: 20, col: '#9B9B9B' }); const dw = measure(S.done, { font: 'ui', w: 600, size: 20 }); ink([[L + 60 + dw, 256], [L + 67 + dw, 263], [L + 60 + dw, 270]], 2.2, '#9B9B9B', 'chev2', { taper: false, wob: 0 }); }
     }
     if (o.ans) {                                                                  // the answer, with the three r's lit
-      const af = { font: 'ui', w: 400, size: 24 }, n = Math.floor(o.ans * [...S.a1].length);
-      text([...S.a1].slice(0, n).join(''), L + 50, 336, { ...af, col: '#ECECEC' });
+      const af = { font: 'ui', w: 400, size: 24 };
+      text(typed(S.a1, o.ans, 0, 1), L + 50, 336, { ...af, col: '#ECECEC' });
       if (o.ans >= 1) {
         const word = [...'strawberry'], f = { font: 'mono', w: 500, size: 40 }; let x = L + 50;
         word.forEach((ch, i) => { const cw = measure(ch, f) + 14, r = [2, 7, 8].indexOf(i), lit = r >= 0 ? o.lit[r] : 0;
@@ -771,7 +771,7 @@
     }
     if (n > 2) text(S.tea, x + 330, GROUND - 120 - Math.min(n, 7) * 40, { font: 'cn', w: 900, size: 32, col: '#FFF1D0', glow: .45, alpha: seg(t, cups[2], cups[2] + .3) });
     // the banner
-    shape(rect(x - 520, GROUND - 640, 620, 80), 'hbB', { fill: '#C0281E', ink: '#5A0A06', lw: 2, sharp: true }); text(S.hb, x - 210, GROUND - 588, { font: 'cn', w: 900, size: 34, col: '#FFE08A', align: 'center' });
+    shape(rect(x - 520, GROUND - 640, 620, 80), 'hbB', { fill: '#C0281E', ink: '#5A0A06', lw: 2, sharp: true }); text(S.hb, x - 210, GROUND - 588, { font: 'cn', w: 900, size: 34, col: '#FFE08A', align: 'center', maxW: 580 });
     for (const px of [x - 500, x + 80]) ink([[px, GROUND - 560], [px, GROUND + 14]], 8, '#3A2618', 'hbp' + px, { taper: false });
     // red packets snowing down, the three apps' marks on them
     for (let k = 0; k < 26; k++) {
@@ -792,7 +792,8 @@
     frame(...p1, 'po1'); frame(...p2, 'po2');
     if (u1 > 0) { const [px, py, pw, ph] = p1; X.save(); X.beginPath(); X.rect(px, py, pw, ph * u1); X.clip();
       const g = X.createLinearGradient(0, py, 0, py + ph); g.addColorStop(0, '#C0281E'); g.addColorStop(1, '#7A1010'); X.fillStyle = g; X.fillRect(px, py, pw, ph);
-      text(S.poster1, px + pw / 2, py + 110, { font: 'cn', w: 900, size: 64, col: '#FFE08A', align: 'center', track: 6 });
+      const pl = CJK.test(S.poster1) ? [S.poster1] : S.poster1.replace(' ', '\n').split('\n');           // HAPPY / NEW YEAR
+      pl.forEach((l, i) => text(l, px + pw / 2, py + 110 + (i - (pl.length - 1) / 2) * 66, { font: 'cn', w: 900, size: pl.length > 1 ? 56 : 64, col: '#FFE08A', align: 'center', track: 6, maxW: pw - 40 }));
       hand(px + pw / 2, py + 340, t); X.restore();
       drawLogo('nanobanana', X, px + 40, py + ph + 52, 44); text(S.nb, px + 70, py + ph + 62, { font: 'serif', w: 700, size: 26, col: '#FFF1D0', glow: .3 }); }
     if (u2 > 0) { const [px, py, pw, ph] = p2; X.save(); X.beginPath(); X.rect(px, py, pw, ph * u2); X.clip();

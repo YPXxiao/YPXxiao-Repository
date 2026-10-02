@@ -67,7 +67,17 @@ const P = { ink: '#1B1622', night: '#0E1022', indigo: '#1E2348', dusk: '#4A3F6B'
             cream: '#F6ECD8', bone: '#E9DFCC', clay: '#D97757', clayDk: '#A84D33', teal: '#3E8E8A', rose: '#D9708A', sap: '#6E9F58', sky: '#8EC3E6' };
 const FONT = { cn: '"Noto Serif SC"', en: '"Cinzel"', mono: '"JetBrains Mono"', serif: '"Source Serif 4"', chalk: '"Kalam", "ZCOOL KuaiLe"', ui: '"Inter", "Noto Sans SC"', term: '"JetBrains Mono", "Noto Sans SC"' };
 const TEXTS = [];
-const T_ = s => (TEXTS.push(s), s);
+// The English cut: every Chinese string has its English in data/en.js. T_() translates at the source, so typing, reveals and
+// measuring all work on the English; text() and measure() translate any literal that skipped T_(). ZH maps an English string
+// back to its Chinese, so a translation can keep to roughly the room its Chinese had (see enFit).
+const EN = window.EN || {}, ZH = {}, CJK = /[\u3400-\u9fff]/;
+const tr = s => EN[s] ?? s;
+const T_ = s => { const e = EN[s]; if (e != null) { ZH[e] = s; s = e; } TEXTS.push(s); return s; };
+// how many characters long the Chinese of s is (reveal rates were timed in Chinese characters)
+const zlen = s => [...(ZH[s] ?? s)].length;
+// the first n characters (counted as in the Chinese) of s, as a String that still knows its whole (.full) for fitting
+const part = (s, n) => { s = tr(String(s)); const c = [...s], m = Math.round(n * c.length / zlen(s)); if (m <= 0) return ''; if (m >= c.length) return s;
+  const r = new String(c.slice(0, m).join('')); r.full = s; return r; };
 
 // ---------- state for the frame being drawn ----------
 let T = 0, BOILN = 0;
@@ -155,9 +165,24 @@ function beam(x, y, a, s, L, col = P.amber, k = .5) {
 // ---------- type ----------
 // text(str, x, y, o): o = { font, w, size, col, align, alpha, track, glow (0..1, also feeds the bloom), base, rot, skew }
 function setFont(ctx, o) { ctx.font = `${o.w || 700} ${o.size || 48}px ${FONT[o.font || 'cn']}`; ctx.letterSpacing = (o.track || 0) + 'px'; }
-function measure(str, o) { X.save(); setFont(X, o); const w = X.measureText(str).width; X.restore(); return w; }
+function rawMeasure(str, o) { X.save(); setFont(X, o); const w = X.measureText(str).width; X.restore(); return w; }
+// translate str, set Latin in Source Serif where the Chinese used Noto Serif SC, and shrink a translation that runs wider
+// than 1.6× its Chinese (or than o.maxW), down to 62%. Returns [string, options].
+const FIT = new Map();
+function enFit(str, o) {
+  const s0 = String(str), s = tr(s0), full = String(str.full ?? s), font = o.font || 'cn';
+  const f = font === 'cn' && !CJK.test(full) ? { ...o, font: 'serif' } : o, zh = ZH[full] ?? (EN[s0] != null ? s0 : null);
+  if (!zh && !o.maxW) return [s, f];
+  const key = [full, f.font, f.w, f.size, f.track, o.maxW].join('|');
+  let k = FIT.get(key);
+  if (k == null) { let lim = Infinity; if (zh) lim = 1.6 * rawMeasure(zh, { ...o, font }); if (o.maxW) lim = Math.min(lim, o.maxW);
+    k = clamp(lim / rawMeasure(full, f), .62, 1); FIT.set(key, k); }
+  return [s, k === 1 ? f : { ...f, size: (f.size || 48) * k }];
+}
+function measure(str, o) { const [s, f] = enFit(str, o); return rawMeasure(s, f); }
 function text(str, x, y, o = {}) {
-  if (!str || (o.alpha ?? 1) <= .003) return;
+  if (!str || !String(str) || (o.alpha ?? 1) <= .003) return;
+  [str, o] = enFit(str, o);
   for (const ctx of o.glow ? [X, EM] : [X]) {
     ctx.save(); ctx.translate(x, y); if (o.rot) ctx.rotate(o.rot); if (o.skew) ctx.transform(1, 0, o.skew, 1, 0, 0); if (o.scale) ctx.scale(o.scale, o.scale);
     setFont(ctx, o); ctx.textAlign = o.align || 'left'; ctx.textBaseline = o.base || 'alphabetic'; ctx.globalAlpha = clamp(o.alpha ?? 1);
@@ -165,7 +190,14 @@ function text(str, x, y, o = {}) {
     ctx.fillStyle = o.col || P.cream; ctx.fillText(str, 0, 0); ctx.restore();
   }
 }
-const typed = (s, t, a, b) => [...s].slice(0, Math.floor([...s].length * seg(t, a, b))).join('');
+const typed = (s, t, a, b) => { s = tr(String(s)); return part(s, Math.floor(zlen(s) * seg(t, a, b))); };
+// wrap s (or the shown part of it) into lines no wider than maxW: words for English, characters for Chinese. Wrapping the
+// whole string and then cutting keeps lines from jumping while it types.
+function wrapLines(s, maxW, f) {
+  const full = String(s.full ?? s), shown = String(s).length, units = CJK.test(full) ? [...full] : full.split(/(?<= )/), lines = [];
+  let cur = ''; for (const u of units) { if (cur && measure((cur + u).trimEnd(), f) > maxW) { lines.push(cur); cur = u; } else cur += u; } if (cur) lines.push(cur);
+  let left = shown; return lines.map(l => { const v = l.slice(0, Math.max(0, left)); left -= l.length; return v.trimEnd(); }).filter(v => v.length);
+}
 
 // ---------- layers (parallax, fog, depth of field) ----------
 // layer(depth, fn, o): draws fn(cx) through a camera that pans `depth` times as fast as the main camera, on its own
@@ -293,7 +325,7 @@ window.addEventListener('load', async () => {
   accC = mk(); accX = accC.getContext('2d'); bloomC = mk(W / 4, H / 4); bloomX = bloomC.getContext('2d');
   paperC = makePaper(); grainC = [1, 2, 3, 4].map(makeGrain); vignC = makeVignette();
   const all = [...new Set(TEXTS.join('') + '0123456789.,·—?？!！、，…%+−× ')].join('');
-  for (const [fam, ws] of [[FONT.cn, [500, 700, 900]], [FONT.en, [700, 900]], [FONT.mono, [400, 500]], [FONT.serif, [600, 700]], ['"Inter"', [400, 600]], ['"Noto Sans SC"', [400, 700]], [FONT.chalk, [400, 700]]]) for (const w of ws) await document.fonts.load(`${w} 40px ${fam}`, all);
+  for (const [fam, ws] of [[FONT.cn, [500, 700, 900]], [FONT.en, [700, 900]], [FONT.mono, [400, 500]], [FONT.serif, [400, 500, 600, 700, 900]], ['"Inter"', [400, 600]], ['"Noto Sans SC"', [400, 700]], [FONT.chalk, [400, 700]]]) for (const w of ws) await document.fonts.load(`${w} 40px ${fam}`, all);
   await loadLogos(); await loadPhotos();
   window.ready = true;
   if (!location.search.includes('render')) devUI();

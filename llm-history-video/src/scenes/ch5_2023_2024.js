@@ -365,8 +365,8 @@
     X.fillStyle = '#E8C0A0'; X.beginPath(); X.arc(vx, wy - 110 * ws, 10 * ws, 0, TAU); X.fill(); X.fillStyle = '#0A0A10'; X.beginPath(); X.arc(vx, wy - 114 * ws, 10 * ws, Math.PI, TAU); X.fill();
     X.fillStyle = 'rgba(0,0,0,.35)'; X.fillRect(vx - 4 * ws, wy, 8 * ws, 40 * ws);
     X.strokeStyle = 'rgba(200,210,255,.28)'; X.lineWidth = 1; for (let k = 0; k < 60; k++) { const rx = sx + hash(k * 3.3) * sw, ry = sy + frac(hash(k * 1.1) + (t - b) * 1.6) * sh; X.beginPath(); X.moveTo(rx, ry); X.lineTo(rx - 4, ry + 18); X.stroke(); }
-    const pq = [...S.soraP], n = Math.min(pq.length, Math.floor(Math.max(0, t - bar(45, .19)) / (BEAT / 4)) * 2);   // the prompt, as the subtitle
-    X.fillStyle = 'rgba(0,0,0,.55)'; X.fillRect(sx, sy + sh - 52, sw, 52); text(pq.slice(0, n).join(''), x, sy + sh - 18, { font: 'cn', w: 500, size: 22, col: '#FFFFFF', align: 'center' });
+    const n = Math.floor(Math.max(0, t - bar(45, .19)) / (BEAT / 4)) * 2;   // the prompt, as the subtitle
+    X.fillStyle = 'rgba(0,0,0,.55)'; X.fillRect(sx, sy + sh - 52, sw, 52); text(part(S.soraP, n), x, sy + sh - 18, { font: 'cn', w: 500, size: 22, col: '#FFFFFF', align: 'center' });
     X.restore();
     EM.fillStyle = rgba('#B07AFF', .15); EM.fillRect(sx, sy, sw, sh);
   }
@@ -395,9 +395,9 @@
     const lvl = Math.max(snare(t, 7), kick(t, 6)), r = 70 * (1 + .22 * lvl + .05 * Math.sin(t * 9));       // the orb, breathing on the notes
     const g = X.createRadialGradient(x - 20, py + 250 - 20, 10, x, py + 250, r); g.addColorStop(0, '#FFFFFF'); g.addColorStop(.6, '#D8E8FF'); g.addColorStop(1, '#8FB8FF');
     X.fillStyle = g; X.beginPath(); X.arc(x, py + 250, r, 0, TAU); X.fill(); light(x, py + 250, r * 3, '#A8C8FF', .9); EM.fillStyle = '#C8DCFF'; EM.beginPath(); EM.arc(x, py + 250, r, 0, TAU); EM.fill();
-    const u = typed(S.g4oU, t, bar(47, .17), bar(47, .9)), a = t > bar(47, 1.2) ? [...S.g4oA].slice(0, Math.floor((t - bar(47, 1.2)) / (BEAT / 4)) * 2).join('') : '';
+    const u = typed(S.g4oU, t, bar(47, .17), bar(47, .9)), a = t > bar(47, 1.2) ? part(S.g4oA, Math.floor((t - bar(47, 1.2)) / (BEAT / 4)) * 2) : '';
     text(u, x, py + 400, { font: 'cn', w: 500, size: 19, col: '#9A9AA8', align: 'center' });
-    const lines = a.length > 13 ? [a.slice(0, 13), a.slice(13)] : [a]; lines.forEach((l, i) => text(l, x, py + 440 + i * 30, { font: 'cn', w: 700, size: 21, col: '#FFFFFF', align: 'center' }));
+    const af = { font: 'cn', w: 700, size: 21 }; if (a) wrapLines(a, pw - 40, af).forEach((l, i) => text(l, x, py + 440 + i * 30, { ...af, col: '#FFFFFF', align: 'center' }));
     text(S.g4oL, x, py + ph - 40, { font: 'cn', w: 700, size: 18, col: '#CFE0FF', align: 'center', alpha: seg(t, bar(47, 2.45), bar(47, 2.8)) });
   }
 
@@ -471,7 +471,7 @@
     screen();
     const b = bar(37), out = 1 - seg(t, bar(38, 3), bar(39) - .1);
     if (t > b && out > 0) {
-      lightType(S.bm, W / 2, 150, t, b, { font: 'cn', w: 900, size: 120, track: 20, from: [W / 2, 700], land: 1.0, alpha: out });
+      lightType(S.bm, W / 2, 150, t, b, { font: 'en', w: 900, size: 104, track: 10, from: [W / 2, 700], land: 1.0, alpha: out });
       text(S.bmL, W / 2, 240, { font: 'cn', w: 700, size: 30, col: '#FFE6B0', align: 'center', glow: .3, alpha: seg(t, bar(37, 1.5), bar(37, 2)) * out });
     }
     // the seals, in screen space, each held until its station has passed
