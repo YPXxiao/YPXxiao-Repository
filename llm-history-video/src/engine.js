@@ -172,7 +172,7 @@ const FIT = new Map();
 function enFit(str, o) {
   const s0 = String(str), s = tr(s0), full = String(str.full ?? s), font = o.font || 'cn';
   const f = font === 'cn' && !CJK.test(full) ? { ...o, font: 'serif' } : o, zh = ZH[full] ?? (EN[s0] != null ? s0 : null);
-  if (!zh && !o.maxW) return [s, f];
+  if ((!zh || o.fit === false) && !o.maxW) return [s, f];   // fit: false where the box grows with its text (pills, bubbles)
   const key = [full, f.font, f.w, f.size, f.track, o.maxW].join('|');
   let k = FIT.get(key);
   if (k == null) { let lim = Infinity; if (zh) lim = 1.6 * rawMeasure(zh, { ...o, font }); if (o.maxW) lim = Math.min(lim, o.maxW);
@@ -273,9 +273,10 @@ function hud(t, h) {
   light(px, yy, 28, P.amber, a); light(px, yy, 8, '#FFF4D8', a);
   text(h.date || '', 96, H - 58, { font: 'mono', w: 500, size: 30, col: P.cream, alpha: a, track: 3 });
   if (h.chapter) text(h.chapter, 96, H - 98, { font: 'mono', w: 400, size: 13, col, alpha: a * .9, track: 4 });
-  text('大模型编年史', W - 96, H - 58, { font: 'cn', w: 700, size: 20, col, alpha: a, align: 'right', track: 6 });
+  const tf = { font: 'cn', w: 700, size: 20, track: 6 }, tw = measure('大模型编年史', tf);
+  text('大模型编年史', W - 96, H - 58, { ...tf, col, alpha: a, align: 'right' });
   text(CREDIT, W - 96, H - 98, { font: 'term', w: 400, size: 14, col, alpha: a * .9, align: 'right', track: 3 });   // with the title: shown when it is, hidden when it is not
-  if (h.metric) text(h.metric, W - 300, H - 58, { font: 'mono', w: 500, size: 22, col: P.amber, alpha: a, align: 'right', track: 2, glow: .3 });
+  if (h.metric) text(h.metric, Math.min(W - 300, W - 96 - tw - 36), H - 58, { font: 'mono', w: 500, size: 22, col: P.amber, alpha: a, align: 'right', track: 2, glow: .3 });
 }
 
 // ---------- scenes, frames, motion blur ----------

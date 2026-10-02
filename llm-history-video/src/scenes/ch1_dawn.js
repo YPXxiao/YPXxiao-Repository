@@ -54,7 +54,7 @@
   ['I · 前世', 'II · 架构', 'III · 规模', 'R', 'S', 'D', 'N', 'Google', 'OpenAI', '大模型编年史'].forEach(T_);
   const WORDS = ['Attention', 'is', 'all', 'you', 'need', 'the', 'cat', 'sat', 'on', 'mat', 'it', 'was', 'tired', '注意力', '就是', '一切',
     'Query', 'Key', 'Value', 'self', 'token', 'next', 'word', 'language', 'model', '我', '你', '它', 'love', 'dream', 'light', 'read',
-    'the', 'world', 'and', 'then', '世界', '语言', 'learn', 'sun', 'rise', 'every', 'word', 'sees', 'every', 'other', 'word', '!'].map(T_);
+    'the', 'world', 'and', 'then', '世界', '语言', 'learn', 'sun', 'rise', 'every', 'word', 'sees', 'every', 'other', 'word', '!'].map(w => CJK.test(w) && EN[w] != null ? null : T_(w));   // the English cut leaves the Chinese words out (their English is already here), keeping everyone else's place
 
   // ---------- the camera ----------
   const speed = t => t < bar(4) ? 280 * t : 280 * bar(4) + 300 * (t - bar(4));
@@ -241,7 +241,7 @@
     if (on > 0 && col < 1) {                                        // every token to every other, weights from a hash
       X.save(); X.globalCompositeOperation = 'lighter';
       for (let i = 0; i < pos.length; i++) for (let j = i + 1; j < pos.length; j++) {
-        const wgt = hash(i * 31 + j * 7); if (wgt < .78) continue;
+        const wgt = hash(i * 31 + j * 7); if (wgt < .78 || !TOK[i].w || !TOK[j].w) continue;
         const a = (wgt - .78) / .22 * on * (1 - col) * (.45 + .55 * kick(t, 5));
         X.strokeStyle = rgba(hc, .5 * a); X.lineWidth = .6 + 2 * a; X.beginPath(); X.moveTo(...pos[i]); X.lineTo(...pos[j]); X.stroke();
         EM.strokeStyle = rgba(hc, .8 * a); EM.lineWidth = 1.4; EM.beginPath(); EM.moveTo(...pos[i]); EM.lineTo(...pos[j]); EM.stroke();
@@ -250,6 +250,7 @@
     }
     const vis = seg(t, b4 - .5, b4) * (1 - seg(col, .75, 1));
     TOK.forEach((o, i) => {
+      if (!o.w) return;
       const [x, y] = pos[i], f = { font: /[一-鿿]/.test(o.w) ? 'cn' : 'serif', w: 700, size: 22 }, tw = measure(o.w, f) + 24;
       X.save(); X.globalAlpha = vis; X.fillStyle = on > 0 ? 'rgba(30,22,10,.55)' : 'rgba(20,20,40,.45)'; X.beginPath(); X.roundRect(x - tw / 2, y - 18, tw, 30, 15); X.fill();
       X.strokeStyle = on > 0 ? rgba(hc, .85) : 'rgba(200,200,255,.35)'; X.lineWidth = 1.2; X.stroke(); X.restore();
@@ -289,14 +290,14 @@
   // a line of text on a dark glass plate, readable over a bright sky or dark roofs alike
   function caption(str, x, y, o = {}) {
     const a = o.alpha ?? 1; if (a <= .003) return;
-    const f = { font: o.font || 'cn', w: o.w || 700, size: o.size || 30, track: o.track || 0 }, tw = measure(str, f) + f.size * 1.2, h = f.size * 1.55, sc = o.scale || 1;
+    const f = { font: o.font || 'cn', w: o.w || 700, size: o.size || 30, track: o.track || 0, fit: false }, tw = measure(str, f) + f.size * 1.2, h = f.size * 1.55, sc = o.scale || 1;
     X.save(); X.globalAlpha = a * .82; X.translate(x, y); X.scale(sc, sc); X.fillStyle = '#14101C'; X.beginPath(); X.roundRect(-tw / 2, -h / 2, tw, h, h / 2); X.fill();
     X.globalAlpha = a; X.strokeStyle = rgba(o.rim || '#D8B46A', .8); X.lineWidth = 1.4; X.stroke(); X.restore();
     text(str, x, y + f.size * .36 * sc, { ...f, col: o.col || '#FFF1D0', align: 'center', alpha: a, glow: o.glow ?? .2, scale: sc });
   }
   // a word in the air: a dark glass pill with a gold rim
   function pill(w, x, y, o = {}) {
-    const f = { font: /[一-鿿，]/.test(w) ? 'cn' : 'serif', w: 700, size: o.size || 34 }, tw = Math.max(measure(w, f) + 30, f.size * 1.4), h = f.size * 1.3, a = o.alpha ?? 1, on = o.on ?? 0;
+    const f = { font: /[一-鿿，]/.test(w) ? 'cn' : 'serif', w: 700, size: o.size || 34, fit: false }, tw = Math.max(measure(w, f) + 30, f.size * 1.4), h = f.size * 1.3, a = o.alpha ?? 1, on = o.on ?? 0;
     X.save(); X.globalAlpha = a; X.fillStyle = mix('#1A1626', '#5A3A10', on * .6); X.beginPath(); X.roundRect(x - tw / 2, y - h / 2, tw, h, h / 2); X.fill();
     X.strokeStyle = rgba(mix('#B8B4D8', '#FFD890', Math.min(1, on + .3)), .9); X.lineWidth = 1.6 + 1.6 * on; X.stroke(); X.restore();
     if (on > .3) light(x, y, tw, '#FFC46B', .5 * on * a);
@@ -305,7 +306,7 @@
   }
   // lay a row of words out centred on x; returns their centres
   function row(words, x, size, gap = 12) {
-    const ws = words.map(w => Math.max(measure(w, { font: /[一-鿿，]/.test(w) ? 'cn' : 'serif', w: 700, size }) + 30, size * 1.4));
+    const ws = words.map(w => Math.max(measure(w, { font: /[一-鿿，]/.test(w) ? 'cn' : 'serif', w: 700, size, fit: false }) + 30, size * 1.4));
     let cx = x - (ws.reduce((a, b) => a + b, 0) + gap * (ws.length - 1)) / 2; return ws.map(w => { const c = cx + w / 2; cx += w + gap; return c; });
   }
   // a point along the arc of attention between two words

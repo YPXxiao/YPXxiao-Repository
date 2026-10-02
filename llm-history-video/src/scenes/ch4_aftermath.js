@@ -384,7 +384,7 @@
       const q = backOut(seg(t, bar(31, 1.99), bar(31, 1.99) + .18)), nx = sx + sw - 70, ny = sy + 40;
       X.save(); X.translate(nx, ny); X.rotate(.09); X.scale(q, q);
       X.fillStyle = 'rgba(0,0,0,.25)'; X.fillRect(-118, -54, 240, 118); X.fillStyle = '#FFE58A'; X.fillRect(-124, -60, 240, 118); X.restore();
-      text(S.eggN, nx - 4, ny - 6, { font: 'cn', w: 900, size: 28, col: '#7A3A10', align: 'center', rot: .09, scale: q });
+      text(S.eggN, nx - 4, ny - 6, { font: 'cn', w: 900, size: 28, col: '#7A3A10', align: 'center', rot: .09, scale: q, maxW: 210 });
       text(S.eggD, nx - 4, ny + 30, { font: 'mono', w: 500, size: 18, col: '#3A2210', align: 'center', rot: .09, scale: q });
     }
   }

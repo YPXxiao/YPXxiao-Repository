@@ -160,8 +160,9 @@
     if (lg !== 'doubaoGirl') drawLogo(lg, X, x, y, 44 * s, lg === 'grok' ? '#111111' : null);
     if (name) {                                                       // the slip
       const ty = y + h / 2 + 18 * s; ink([[x, y + h / 2 + 8 * s], [x, ty]], 1.4, '#3A2618', 'slip' + x % 9, { taper: false });
-      X.fillStyle = '#F4E6C8'; X.fillRect(x - 46 * s, ty, 92 * s, 52 * s);
-      text(name, x, ty + 22 * s, { font: /[一-鿿]/.test(name) ? 'cn' : 'serif', w: 700, size: 17 * s, col: '#3A1A08', align: 'center' });
+      const nf = { font: /[一-鿿]/.test(name) ? 'cn' : 'serif', w: 700, size: 17 * s, fit: false }, sw = Math.max(92 * s, measure(name, nf) + 16 * s);   // the slip widens for a longer name
+      X.fillStyle = '#F4E6C8'; X.fillRect(x - sw / 2, ty, sw, 52 * s);
+      text(name, x, ty + 22 * s, { ...nf, col: '#3A1A08', align: 'center' });
       text(date + (mark ? ' ' + mark : ''), x, ty + 42 * s, { font: 'mono', w: 500, size: 14 * s, col: mark ? '#B0281F' : '#6A3A18', align: 'center' });
     }
   }
@@ -322,7 +323,7 @@
       const q = easeOut(seg(t, bar(40, 2) + i * .12, bar(40, 3.2) + i * .12)), px = x + dx * lerp(1.8, 1, q);
       person(px, GROUND + 14 + (i % 2) * 10, 96, { pose: t > bar(41, 2.96) ? 'cheer' : 'stand', col: c, key: 'cr' + i, flip: dx > 0, phase: i * .3 });
     });
-    text(S.coup, x - 120, GROUND - 520, { font: 'cn', w: 700, size: 26, col: '#FFF1D0', align: 'center', glow: .3, alpha: seg(t, bar(40, .98), bar(40, 1.3)) * (1 - seg(t, bar(42) - .5, bar(42) - .2)) });
+    text(S.coup, x - 40, GROUND - 520, { font: 'cn', w: 700, size: 26, col: '#FFF1D0', align: 'center', glow: .3, maxW: 520, alpha: seg(t, bar(40, .98), bar(40, 1.3)) * (1 - seg(t, bar(42) - .5, bar(42) - .2)) });
   }
 
   // ---------- 2024.02: Gemini 1.5, a bookshelf poured into the star ----------
@@ -366,7 +367,7 @@
     X.fillStyle = 'rgba(0,0,0,.35)'; X.fillRect(vx - 4 * ws, wy, 8 * ws, 40 * ws);
     X.strokeStyle = 'rgba(200,210,255,.28)'; X.lineWidth = 1; for (let k = 0; k < 60; k++) { const rx = sx + hash(k * 3.3) * sw, ry = sy + frac(hash(k * 1.1) + (t - b) * 1.6) * sh; X.beginPath(); X.moveTo(rx, ry); X.lineTo(rx - 4, ry + 18); X.stroke(); }
     const n = Math.floor(Math.max(0, t - bar(45, .19)) / (BEAT / 4)) * 2;   // the prompt, as the subtitle
-    X.fillStyle = 'rgba(0,0,0,.55)'; X.fillRect(sx, sy + sh - 52, sw, 52); text(part(S.soraP, n), x, sy + sh - 18, { font: 'cn', w: 500, size: 22, col: '#FFFFFF', align: 'center' });
+    X.fillStyle = 'rgba(0,0,0,.55)'; X.fillRect(sx, sy + sh - 52, sw, 52); text(part(S.soraP, n), x, sy + sh - 18, { maxW: sw - 40, font: 'cn', w: 500, size: 22, col: '#FFFFFF', align: 'center' });
     X.restore();
     EM.fillStyle = rgba('#B07AFF', .15); EM.fillRect(sx, sy, sw, sh);
   }
@@ -398,7 +399,7 @@
     const u = typed(S.g4oU, t, bar(47, .17), bar(47, .9)), a = t > bar(47, 1.2) ? part(S.g4oA, Math.floor((t - bar(47, 1.2)) / (BEAT / 4)) * 2) : '';
     text(u, x, py + 400, { font: 'cn', w: 500, size: 19, col: '#9A9AA8', align: 'center' });
     const af = { font: 'cn', w: 700, size: 21 }; if (a) wrapLines(a, pw - 40, af).forEach((l, i) => text(l, x, py + 440 + i * 30, { ...af, col: '#FFFFFF', align: 'center' }));
-    text(S.g4oL, x, py + ph - 40, { font: 'cn', w: 700, size: 18, col: '#CFE0FF', align: 'center', alpha: seg(t, bar(47, 2.45), bar(47, 2.8)) });
+    text(S.g4oL, x, py + ph - 40, { font: 'cn', w: 700, size: 18, col: '#CFE0FF', align: 'center', maxW: pw - 36, alpha: seg(t, bar(47, 2.45), bar(47, 2.8)) });
   }
 
   // ---------- 2024: Cursor, Tab on the kick ----------
@@ -412,7 +413,7 @@
     drawLogo('claude', X, sx + sw - 196, sy + 64, 22); text(S.curM, sx + sw - 178, sy + 70, { font: 'mono', w: 400, size: 13, col: '#C8C8D0' });
     X.fillStyle = '#2A2A30'; X.beginPath(); X.roundRect(sx + sw - 206, sy + 90, 190, 70, 8); X.fill();
     const code = [['// ', S.curC], ['export function ', 'useUserCount() {'], ['  const [n, setN] = ', 'useState(0);'], ['  useEffect(() => {', '']], ghost = ['    fetch("/api/users")', '      .then(r => r.json())', '      .then(d => setN(d.count));', '  }, []);', '  return n;', '}'];
-    code.forEach(([a, b2], i) => { text(a + b2, sx + 190, sy + 70 + i * 28, { font: 'mono', w: 400, size: 15, col: i === 0 ? '#6A9955' : '#D4D4D4' }); });
+    code.forEach(([a, b2], i) => { text(a + b2, sx + 190, sy + 70 + i * 28, { font: 'mono', w: 400, size: 15, col: i === 0 ? '#6A9955' : '#D4D4D4', maxW: i === 0 ? 470 : 0 }); });
     const gh = t > bar(48, .68), acc = t > bar(48, 1.48), fl = acc ? Math.exp(-(t - bar(48, 1.48)) * 5) : 0;
     if (gh) ghost.forEach((l, i) => { if (!acc && t < bar(48, .68) + i * .05) return; text(l, sx + 190, sy + 182 + i * 28, { font: 'mono', w: 400, size: 15, col: acc ? '#D4D4D4' : '#5E5E68' }); });
     if (gh && !acc) { X.fillStyle = '#3A3A44'; X.beginPath(); X.roundRect(sx + 520, sy + 150, 56, 22, 5); X.fill(); text('Tab', sx + 548, sy + 166, { font: 'mono', w: 500, size: 13, col: '#D4D4D4', align: 'center' }); }
