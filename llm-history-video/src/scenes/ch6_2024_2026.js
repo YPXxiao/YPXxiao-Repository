@@ -146,7 +146,7 @@
   // Clawd: walks with the camera carrying a little lamp; jumps into the terminal at bar 60 and back out; at the end of the road
   // it stops, the lamp goes out, it sets the stone down, looks at us and winks
   function guide(t, c) {
-    const x0 = c - 360, LO = bar(72, 1.03), lampOn = 1 - seg(t, LO, LO + .5);
+    const x0 = c - 360 + walkAhead(t), LO = bar(72, 1.03), lampOn = 1 - seg(t, LO, LO + .5);
     const lamp = u => { ink([[0, 0], [0, 1.3 * u]], .25 * u, '#2A2018', 'lampw', { taper: false }); shape(rrect(-.9 * u, 1.3 * u, 1.8 * u, 2.2 * u, .5 * u), 'lampb', { fill: mix('#6A5A48', '#FFE2A0', lampOn), ink: '#2A2018', lw: 1.2, emit: lampOn > .05 ? '#FFC46B' : null, emitA: lampOn });
       if (lampOn > .02) light(0, 2.4 * u, 160 * lampOn, '#FFC46B', .9 * lampOn);
       else if (t < LO + 1.6) { const q = seg(t, LO + .5, LO + 1.6); X.strokeStyle = rgba('#E8E0D0', .5 * (1 - q)); X.lineWidth = 1.5; X.beginPath(); X.moveTo(0, 1.2 * u); X.quadraticCurveTo(8 * Math.sin(q * 6), -10 - 30 * q, 4, -50 * q - 10); X.stroke(); } };

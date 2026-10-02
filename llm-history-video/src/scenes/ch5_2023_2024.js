@@ -128,7 +128,7 @@
 
   // Clawd walks with the camera; it hops at the burst and looks up at Claude's sticker; with its hand over its face at 9.11
   function guide(t, c) {
-    const x = c - 360, hop = [B32, bar(36, .99), bar(46)].reduce((h, t0) => Math.max(h, t > t0 && t < t0 + .45 ? Math.sin(Math.PI * (t - t0) / .45) * 70 : 0), 0);
+    const x = c - 360 + walkAhead(t), hop = [B32, bar(36, .99), bar(46)].reduce((h, t0) => Math.max(h, t > t0 && t < t0 + .45 ? Math.sin(Math.PI * (t - t0) / .45) * 70 : 0), 0);
     const palm = t > bar(50, 3.44) && t < bar(51, 1);
     clawd(x, GROUND + 16 - hop, 15, { arm: palm ? 1.25 : t > bar(36, .99) && t < bar(36, 2.5) ? .9 : hop > 0 ? .8 : .1, rim: '#CFE0FF', bounce: 1.6 });
     if (t > bar(42) && t < bar(44) - .2) NEW.forEach((m, i) => {                         // the new faces, falling in beside Clawd

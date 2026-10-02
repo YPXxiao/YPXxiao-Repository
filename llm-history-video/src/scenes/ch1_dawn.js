@@ -159,7 +159,7 @@
 
   // Clawd walks the road with the camera, carrying a lamp until the sun is up
   function guide(t, c, k, q) {
-    const x = c - lerp(590, 360, q), lampK = 1 - seg(k, .35, .5), hop = [bar(3, 3.45), bar(4), bar(8), bar(12), bar(14)].reduce((h, t0) => Math.max(h, t > t0 && t < t0 + .45 ? Math.sin(Math.PI * (t - t0) / .45) * 70 : 0), 0);
+    const x = c - lerp(590, 360, q) + walkAhead(t), lampK = 1 - seg(k, .35, .5), hop = [bar(3, 3.45), bar(4), bar(8), bar(12), bar(14)].reduce((h, t0) => Math.max(h, t > t0 && t < t0 + .45 ? Math.sin(Math.PI * (t - t0) / .45) * 70 : 0), 0);
     const strike = seg(t, bar(0), bar(0, .5));                                // the lamp catches at the start
     const prop = lampK > .02 ? u => { ink([[0, 0], [0, -1.2 * u]], .25 * u, '#2A1E14', 'lampH', { taper: false });
       shape(rrect(-1 * u, -3.4 * u, 2 * u, 2.4 * u, .4 * u), 'lantern', { fill: mix('#3A2A1A', '#FFE3A0', strike * lampK), ink: '#120F18', lw: 1.4, sharp: true, emit: strike > .5 ? '#FFC46B' : null });
